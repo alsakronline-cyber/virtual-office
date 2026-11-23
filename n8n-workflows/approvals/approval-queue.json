@@ -1,0 +1,79 @@
+{
+  "name": "CEO Approval Queue",
+  "description": "Tracks all pending approvals and notifies CEO via Telegram/WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approval-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"message\": \"Approval request received by CEO queue\", \"timestamp\": $now } } }"
+      },
+      "id": "webhook-trigger",
+      "name": "Approval Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "collection": "approvals"
+      },
+      "id": "save-approval",
+      "name": "Save Approval to GitHub Issues",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json[\"chatId\"]}}",
+        "text": "=== CEO APPROVAL REQUIRED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nAction: {{ $json[\"actionType\"] }}\\nPriority: {{ $json[\"priority\"] }}\\nRequested by: {{ $json[\"requestedBy\"] }}\\n\\nDescription:\\n{{ $json[\"description\"] }}\\n\\nImpact:\\n{{ $json[\"impact\"] }}\\n\\nApprove/Reject via GitHub Issues link: {{ $json[\"githubIssueUrl\"] }}",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo",
+      "name": "Notify CEO (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    },
+    {
+      "parameters": {
+        "waitFor": "manualApproval",
+        "timeout": 172800
+      },
+      "id": "wait-for-ceo",
+      "name": "Wait for CEO Decision",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Approval Webhook Trigger": {
+      "main": [[{ "node": "Save Approval to GitHub Issues" }]]
+    },
+    "Save Approval to GitHub Issues": {
+      "main": [[{ "node": "Notify CEO (Telegram)" }]]
+    },
+    "Notify CEO (Telegram)": {
+      "main": [[{ "node": "Wait for CEO Decision" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "approval-queue-workflow",
+  "tags": []
+}

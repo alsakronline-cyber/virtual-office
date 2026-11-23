@@ -1,0 +1,68 @@
+{
+  "name": "Research Workflow",
+  "description": "Conducts market research, competitor analysis, and AI tool assessment",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "research-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"researchId\": $json[\"researchId\"], \"message\": \"Research request received\" } } }"
+      },
+      "id": "research-webhook",
+      "name": "Research Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Research: {{ $json[\"researchId\"] }}",
+        "body": "=== Research Started ===\\n\\nResearch ID: {{ $json[\"researchId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nFocus: {{ $json[\"focusArea\" ]}}\\nScope: {{ $json[\"researchScope\" ]}}\\nMethodology: Market analysis, competitor benchmarking, AI tool assessment\\n\\nNext step: Strategy development",
+        "labels": ["research", "in-progress"]
+      },
+      "id": "create-github-research",
+      "name": "Create GitHub Research",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== RESEARCH STARTED ===\\n\\nResearch ID: {{ $json[\"researchId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nFocus: {{ $json[\"focusArea\" ]}}\\nMethodology: Market analysis, competitor benchmarking, AI tool assessment\\n\\nStatus: In progress - awaiting findings",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-research",
+      "name": "Notify CEO of Research Start",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Research Webhook": {
+      "main": [[{ "node": "Create GitHub Research" }]]
+    },
+    "Create GitHub Research": {
+      "main": [[{ "node": "Notify CEO of Research Start" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "research-workflow",
+  "tags": []
+}

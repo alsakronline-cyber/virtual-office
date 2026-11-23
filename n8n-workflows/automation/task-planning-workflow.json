@@ -1,0 +1,68 @@
+{
+  "name": "Task Planning Workflow",
+  "description": "Task planning and assignment after strategy approval",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "task-planning-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"taskPlanId\": $json[\"taskPlanId\"], \"message\": \"Task plan received\" } } }"
+      },
+      "id": "task-planning-webhook",
+      "name": "Task Planning Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Task Plan: {{ $json[\"taskPlanId\"] }}",
+        "body": "=== Task Plan Created ===\\n\\nPlan ID: {{ $json[\"taskPlanId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nStrategy: {{ $json[\"strategyId\"] }}\\nObjectives: {{ $json[\"objectives\"] }}\\nTasks: {{ $json[\"tasks\"] }}\\nAssignees: {{ $json[\"assignees\"] }}\\n\\nStatus: AWAITING APPROVAL",
+        "labels": ["task-plan", "pending-approval"]
+      },
+      "id": "create-github-taskplan",
+      "name": "Create GitHub Task Plan",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== TASK PLAN AWAITING APPROVAL ===\\n\\nPlan ID: {{ $json[\"taskPlanId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nStrategy: {{ $json[\"strategyId\"] }}\\nTasks: {{ $json[\"tasks\"] }}\\n\\nStatus: AWAITING CEO APPROVAL",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-taskplan",
+      "name": "Notify CEO for Task Plan Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Task Planning Webhook": {
+      "main": [[{ "node": "Create GitHub Task Plan" }]]
+    },
+    "Create GitHub Task Plan": {
+      "main": [[{ "node": "Notify CEO for Task Plan Approval" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "task-planning-workflow",
+  "tags": []
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Orchestrator Workflow",
+  "description": "Orchestrates the entire client case lifecycle",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-start",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"case-started\", \"message\": \"Case workflow initiated\" } } }"
+      },
+      "id": "case-start-webhook",
+      "name": "Case Start Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Case Workflow: {{ $json[\"caseId\"] }} - Initialization",
+        "body": "=== Case Workflow Started ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\nStart Date: {{ $json[\"startDate\"] }}\\n\\nWorkflow Status: AWAITING INTAKE",
+        "labels": ["orchestration", "initialization"]
+      },
+      "id": "create-github-case",
+      "name": "Create GitHub Case",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== CASE WORKFLOW INITIATED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\n\\nWorkflow status: Awaiting intake.\\n\\nNext step: Intake Webhook ({{ $json[\"caseId\"] }}).\\n\\nNote: CEO approval required for budget allocation.",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-orchestration",
+      "name": "Notify CEO of Orchestration Start",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Case Start Webhook": {
+      "main": [[{ "node": "Create GitHub Case" }], [{ "node": "Notify CEO of Orchestration Start" }]]
+    },
+    "Create GitHub Case": {
+      "main": [[{ "node": "Notify CEO of Orchestration Start" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "orchestrator-workflow",
+  "tags": []
+}

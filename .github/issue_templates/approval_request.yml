@@ -1,0 +1,81 @@
+name: CEO Approval Request
+description: Request CEO approval for external action
+title: "[APPROVAL] "
+labels: ["approval-required"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## CEO Approval Required
+        This action requires explicit CEO approval before execution.
+
+  - type: dropdown
+    id: action-type
+    attributes:
+      label: Action Type
+      description: What type of action needs approval?
+      options:
+        - publish-content
+        - purchase-tool
+        - modify-client-system
+        - access-client-data
+        - financial-transaction
+        - regulatory-change
+        - other
+    validations:
+      required: true
+
+  - type: input
+    id: case-id
+    attributes:
+      label: Case ID
+      description: Client case identifier (e.g., C001)
+      placeholder: C001
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What action needs approval and why?
+      placeholder: Describe the action, context, and rationale
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact Assessment
+      description: What are the consequences of this action?
+      placeholder: Client impact, cost, timeline, risk
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: How urgent is this approval?
+      options:
+        - critical (client delivery)
+        - high (purchases)
+        - medium (schedule changes)
+        - low (routine adjustments)
+    validations:
+      required: true
+
+  - type: input
+    id: requested-by
+    attributes:
+      label: Requested By
+      description: Which agent/manager is requesting approval?
+      placeholder: marketing-manager, ai-ml-manager, automation-manager
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I confirm this action cannot be completed without CEO approval
+          required: true

@@ -1,0 +1,68 @@
+{
+  "name": "Strategy Workflow",
+  "description": "Strategy development and CEO approval",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "strategy-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"strategyId\": $json[\"strategyId\"], \"message\": \"Strategy request received\" } } }"
+      },
+      "id": "strategy-webhook",
+      "name": "Strategy Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Strategy: {{ $json[\"strategyId\"] }} - Pending CEO Approval",
+        "body": "=== Strategy Document ===\\n\\nStrategy ID: {{ $json[\"strategyId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nApproach: {{ $json[\"approach\"] }}\\nObjectives: {{ $json[\"objectives\"] }}\\nKPIs: {{ $json[\"kpis\"] }}\\nResource Plan: {{ $json[\"resourcePlan\"] }}\\n\\nStatus: AWAITING CEO APPROVAL\\n\\nNext step: Task Planning (after CEO approval)",
+        "labels": ["strategy", "needs-ceo-approval"]
+      },
+      "id": "create-github-strategy",
+      "name": "Create GitHub Strategy",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== STRATEGY AWAITING CEO APPROVAL ===\\n\\nStrategy ID: {{ $json[\"strategyId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nApproach: {{ $json[\"approach\"] }}\\n\\nCEO: Please review and approve the strategy document in GitHub Issues before task planning begins.",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-strategy",
+      "name": "Notify CEO for Strategy Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Strategy Webhook": {
+      "main": [[{ "node": "Create GitHub Strategy" }]]
+    },
+    "Create GitHub Strategy": {
+      "main": [[{ "node": "Notify CEO for Strategy Approval" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "strategy-workflow",
+  "tags": []
+}

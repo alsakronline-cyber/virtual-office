@@ -1,0 +1,68 @@
+{
+  "name": "Client Intake Workflow",
+  "description": "Handles client intake, initial screening, and case creation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "client-intake",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"caseId\": $json[\"caseId\"], \"message\": \"Intake received, case created\" } } }"
+      },
+      "id": "intake-webhook",
+      "name": "Intake Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "New Client Case: {{ $json[\"clientName\"] }}",
+        "body": "=== Client Case Created ===\\n\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nScope: {{ $json[\"scope\"] }}\\nTimeline: {{ $json[\"timeline\"] }}\\nBudget: {{ $json[\"budget\"] }}\\nContact: {{ $json[\"contact\"] }}\\n\\nNext step: Research Team review",
+        "labels": ["client-intake", "needs-research"]
+      },
+      "id": "create-github-case",
+      "name": "Create GitHub Case",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== NEW CLIENT INTAKE ===\\n\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nStatus: Awaiting CEO budget negotiation\\n\\nCEO: Please review and approve budget before work begins.",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-intake",
+      "name": "Notify CEO of New Case",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Intake Webhook": {
+      "main": [[{ "node": "Create GitHub Case" }]]
+    },
+    "Create GitHub Case": {
+      "main": [[{ "node": "Notify CEO of New Case" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "client-intake-workflow",
+  "tags": []
+}

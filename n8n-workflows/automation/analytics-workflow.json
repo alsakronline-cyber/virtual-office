@@ -1,0 +1,68 @@
+{
+  "name": "Analytics Workflow",
+  "description": "Performance tracking and KPI reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analytics-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"analyticsId\": $json[\"analyticsId\"], \"message\": \"Analytics request received\" } } }"
+      },
+      "id": "analytics-webhook",
+      "name": "Analytics Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Analytics Report: {{ $json[\"analyticsId\"] }}",
+        "body": "=== Analytics Report ===\\n\\nAnalytics ID: {{ $json[\"analyticsId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nKPIs Tracked: {{ $json[\"kpis\"] }}\\nData Period: {{ $json[\"period\"] }}\\n\\nStatus: AWAITING CEO REVIEW\\n\\nNext step: CEO Review",
+        "labels": ["analytics", "in-progress"]
+      },
+      "id": "create-github-analytics",
+      "name": "Create GitHub Analytics",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== ANALYTICS REPORT READY ===\\n\\nAnalytics ID: {{ $json[\"analyticsId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nKPIs Tracked: {{ $json[\"kpis\"] }}\\n\\nStatus: Awaiting CEO Review",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-analytics",
+      "name": "Notify CEO of Analytics Ready",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Analytics Webhook": {
+      "main": [[{ "node": "Create GitHub Analytics" }]]
+    },
+    "Create GitHub Analytics": {
+      "main": [[{ "node": "Notify CEO of Analytics Ready" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "analytics-workflow",
+  "tags": []
+}

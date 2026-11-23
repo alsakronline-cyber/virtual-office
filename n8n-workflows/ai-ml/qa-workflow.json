@@ -1,0 +1,48 @@
+{
+  "name": "Quality Assurance Workflow",
+  "description": "Quality checks and compliance verification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qa-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"qaId\": $json[\"qaId\"], \"message\": \"QA request received\" } } }"
+      },
+      "id": "qa-webhook",
+      "name": "QA Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "QA Report: {{ $json[\"qaId\"] }} - {{ $json[\"qualityScore\"] }}",
+        "body": "=== Quality Assurance Report ===\\n\\nQA ID: {{ $json[\"qaId\"] }}\\nDraft ID: {{ $json[\"draftId\"] }}\\nQuality Score: {{ $json[\"qualityScore\"] }}\\nIssues Found: {{ $json[\"issuesFound\"] }}\\nCompliance Check: {{ $json[\"complianceCheck\"] }}\\n\\nStatus: {{ $json[\"status\"] }}\\n\\nNext step: Analytics (if approved) or revision (if rejected)",
+        "labels": ["qa", $json[\"status\"] == \"approved\" ? \"approved\" : "needs-revision"]
+      },
+      "id": "create-github-qa",
+      "name": "Create GitHub QA Report",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    }
+  ],
+  "connections": {
+    "QA Webhook": {
+      "main": [[{ "node": "Create GitHub QA Report" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "qa-workflow",
+  "tags": []
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Reporting Workflow",
+  "description": "Final client report generation and delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "report-request",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"received\", \"reportId\": $json[\"reportId\"], \"message\": \"Report request received\" } } }"
+      },
+      "id": "report-webhook",
+      "name": "Report Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Final Report: {{ $json[\"reportId\"] }} - AWAITING CEO APPROVAL",
+        "body": "=== FINAL CLIENT REPORT ===\\n\\nReport ID: {{ $json[\"reportId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nSummary: {{ $json[\"summary\"] }}\\nRecommendations: {{ $json[\"recommendations\"] }}\\nNext Steps: {{ $json[\"nextSteps\"] }}\\n\\nStatus: AWAITING CEO APPROVAL FOR CLIENT DELIVERY",
+        "labels": ["report", "needs-ceo-approval"]
+      },
+      "id": "create-github-report",
+      "name": "Create GitHub Report",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== FINAL REPORT AWAITING CEO APPROVAL ===\\n\\nReport ID: {{ $json[\"reportId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\n\\nCEO: Please review and approve the final report for client delivery.",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-report",
+      "name": "Notify CEO for Report Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [750, 300],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Report Webhook": {
+      "main": [[{ "node": "Create GitHub Report" }]]
+    },
+    "Create GitHub Report": {
+      "main": [[{ "node": "Notify CEO for Report Approval" }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "id": "reporting-workflow",
+  "tags": []
+}

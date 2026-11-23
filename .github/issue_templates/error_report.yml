@@ -1,0 +1,75 @@
+name: Error Report
+description: Report an error or issue in the virtual office system
+title: "[ERROR] "
+labels: ["error-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Error Report
+        Document errors for post-mortem analysis and continuous improvement.
+
+  - type: dropdown
+    id: error-type
+    attributes:
+      label: Error Type
+      options:
+        - workflow-failure
+        - agent-error
+        - api-limit-exceeded
+        - approval-timeout
+        - data-quality
+        - integration-failure
+        - other
+    validations:
+      required: true
+
+  - type: input
+    id: case-id
+    attributes:
+      label: Case ID (if applicable)
+      placeholder: C001
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Error Description
+      description: What happened? Include error messages, stack traces, logs
+    validations:
+      required: true
+
+  - type: textarea
+    id: root-cause
+    attributes:
+      label: Root Cause Analysis
+      description: What caused this error? (Fill in after investigation)
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: What was affected? Client cases, data, timelines?
+
+  - type: textarea
+    id: resolution
+    attributes:
+      label: Resolution
+      description: How was this fixed? What changes prevent recurrence?
+
+  - type: input
+    id: reported-by
+    attributes:
+      label: Reported By
+      placeholder: marketing-manager, ai-ml-manager, automation-manager, CEO
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: followup
+    attributes:
+      label: Follow-up Required
+      options:
+        - label: Procedure update needed
+        - label: Tool configuration change needed
+        - label: Training update needed
+        - label: No follow-up needed
