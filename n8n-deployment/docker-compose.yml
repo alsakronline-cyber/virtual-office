@@ -35,14 +35,14 @@ services:
       # n8n Configuration
       N8N_HOST: ${N8N_HOST}
       N8N_PORT: 5678
-      N8N_PROTOCOL: https
+      N8N_PROTOCOL: http
       NODE_ENV: production
 
       # Security
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
 
       # Webhook URL (for callbacks)
-      WEBHOOK_URL: https://${N8N_HOST}/
+      WEBHOOK_URL: http://${N8N_HOST}/
 
       # Timezone
       GENERIC_TIMEZONE: UTC
