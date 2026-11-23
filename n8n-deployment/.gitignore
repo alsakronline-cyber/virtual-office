@@ -1,0 +1,15 @@
+# Environment variables
+.env
+*.env
+*.key
+
+# Docker volumes
+**/data/
+**/volumes/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
