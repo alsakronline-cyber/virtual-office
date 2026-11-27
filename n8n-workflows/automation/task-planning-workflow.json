@@ -14,7 +14,10 @@
       "name": "Task Planning Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "Task Plan: {{ $json[\"taskPlanId\"] }}",
         "body": "=== Task Plan Created ===\\n\\nPlan ID: {{ $json[\"taskPlanId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nStrategy: {{ $json[\"strategyId\"] }}\\nObjectives: {{ $json[\"objectives\"] }}\\nTasks: {{ $json[\"tasks\"] }}\\nAssignees: {{ $json[\"assignees\"] }}\\n\\nStatus: AWAITING APPROVAL",
-        "labels": ["task-plan", "pending-approval"]
+        "labels": [
+          "task-plan",
+          "pending-approval"
+        ]
       },
       "id": "create-github-taskplan",
       "name": "Create GitHub Task Plan",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,7 +54,10 @@
       "name": "Notify CEO for Task Plan Approval",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -53,16 +65,33 @@
   ],
   "connections": {
     "Task Planning Webhook": {
-      "main": [[{ "node": "Create GitHub Task Plan" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Task Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Create GitHub Task Plan": {
-      "main": [[{ "node": "Notify CEO for Task Plan Approval" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO for Task Plan Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "task-planning-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "task-planning-workflow"
 }

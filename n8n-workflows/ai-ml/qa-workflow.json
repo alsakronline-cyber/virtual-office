@@ -14,7 +14,10 @@
       "name": "QA Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,18 @@
         "repository": "virtual-office",
         "title": "QA Report: {{ $json[\"qaId\"] }} - {{ $json[\"qualityScore\"] }}",
         "body": "=== Quality Assurance Report ===\\n\\nQA ID: {{ $json[\"qaId\"] }}\\nDraft ID: {{ $json[\"draftId\"] }}\\nQuality Score: {{ $json[\"qualityScore\"] }}\\nIssues Found: {{ $json[\"issuesFound\"] }}\\nCompliance Check: {{ $json[\"complianceCheck\"] }}\\n\\nStatus: {{ $json[\"status\"] }}\\n\\nNext step: Analytics (if approved) or revision (if rejected)",
-        "labels": ["qa", $json[\"status\"] == \"approved\" ? \"approved\" : "needs-revision"]
+        "labels": [
+          "qa"
+        ]
       },
       "id": "create-github-qa",
       "name": "Create GitHub QA Report",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -36,13 +44,22 @@
   ],
   "connections": {
     "QA Webhook": {
-      "main": [[{ "node": "Create GitHub QA Report" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub QA Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "qa-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "qa-workflow"
 }

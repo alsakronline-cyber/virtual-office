@@ -14,7 +14,10 @@
       "name": "Draft Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "Draft: {{ $json[\"draftId\"] }} - Needs QA Review",
         "body": "=== Draft Created ===\\n\\nDraft ID: {{ $json[\"draftId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nContent Type: {{ $json[\"contentType\"] }}\\nContent: {{ $json[\"contentSummary\"] }}\\n\\nStatus: AWAITING QA REVIEW\\n\\nNext step: QA specialist review",
-        "labels": ["draft", "needs-qa"]
+        "labels": [
+          "draft",
+          "needs-qa"
+        ]
       },
       "id": "create-github-draft",
       "name": "Create GitHub Draft",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -36,13 +45,22 @@
   ],
   "connections": {
     "Draft Webhook": {
-      "main": [[{ "node": "Create GitHub Draft" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "draft-creation-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "draft-creation-workflow"
 }

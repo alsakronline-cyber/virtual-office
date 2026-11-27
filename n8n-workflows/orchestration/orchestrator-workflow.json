@@ -14,7 +14,10 @@
       "name": "Case Start Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "Case Workflow: {{ $json[\"caseId\"] }} - Initialization",
         "body": "=== Case Workflow Started ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\nStart Date: {{ $json[\"startDate\"] }}\\n\\nWorkflow Status: AWAITING INTAKE",
-        "labels": ["orchestration", "initialization"]
+        "labels": [
+          "orchestration",
+          "initialization"
+        ]
       },
       "id": "create-github-case",
       "name": "Create GitHub Case",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,7 +54,10 @@
       "name": "Notify CEO of Orchestration Start",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -53,16 +65,40 @@
   ],
   "connections": {
     "Case Start Webhook": {
-      "main": [[{ "node": "Create GitHub Case" }], [{ "node": "Notify CEO of Orchestration Start" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Case",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify CEO of Orchestration Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Create GitHub Case": {
-      "main": [[{ "node": "Notify CEO of Orchestration Start" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO of Orchestration Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "orchestrator-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "orchestrator-workflow"
 }

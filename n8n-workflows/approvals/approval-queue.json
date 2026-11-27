@@ -14,7 +14,10 @@
       "name": "Approval Webhook Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -25,7 +28,10 @@
       "name": "Save Approval to GitHub Issues",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -42,7 +48,10 @@
       "name": "Notify CEO (Telegram)",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -56,24 +65,52 @@
       "name": "Wait for CEO Decision",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [1000, 300]
+      "position": [
+        1000,
+        300
+      ]
     }
   ],
   "connections": {
     "Approval Webhook Trigger": {
-      "main": [[{ "node": "Save Approval to GitHub Issues" }]]
+      "main": [
+        [
+          {
+            "node": "Save Approval to GitHub Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Save Approval to GitHub Issues": {
-      "main": [[{ "node": "Notify CEO (Telegram)" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Notify CEO (Telegram)": {
-      "main": [[{ "node": "Wait for CEO Decision" }]]
+      "main": [
+        [
+          {
+            "node": "Wait for CEO Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "approval-queue-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "approval-queue"
 }

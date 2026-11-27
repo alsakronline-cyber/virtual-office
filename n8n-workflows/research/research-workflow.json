@@ -1,6 +1,6 @@
 {
   "name": "Research Workflow",
-  "description": "Conducts market research, competitor analysis, and AI tool assessment",
+  "description": "Conducts market research, competitor analysis, and AI tool assessment; dispatches findings to Strategy team",
   "nodes": [
     {
       "parameters": {
@@ -14,7 +14,10 @@
       "name": "Research Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "Research: {{ $json[\"researchId\"] }}",
         "body": "=== Research Started ===\\n\\nResearch ID: {{ $json[\"researchId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nFocus: {{ $json[\"focusArea\" ]}}\\nScope: {{ $json[\"researchScope\" ]}}\\nMethodology: Market analysis, competitor benchmarking, AI tool assessment\\n\\nNext step: Strategy development",
-        "labels": ["research", "in-progress"]
+        "labels": [
+          "research",
+          "in-progress"
+        ]
       },
       "id": "create-github-research",
       "name": "Create GitHub Research",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,24 +54,94 @@
       "name": "Notify CEO of Research Start",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_PUBLIC_URL || 'https://n8n.alsakronline.com' }}/webhook/strategy-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ strategyId: 'S-' + $json.caseId, caseId: $json.caseId, clientName: $json.clientName, approach: $json.focusArea, objectives: $json.researchScope, kpis: [], resourcePlan: {} }) }}"
+      },
+      "id": "dispatch-to-strategy",
+      "name": "Dispatch to Strategy Team",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ]
     }
   ],
   "connections": {
     "Research Webhook": {
-      "main": [[{ "node": "Create GitHub Research" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Create GitHub Research": {
-      "main": [[{ "node": "Notify CEO of Research Start" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO of Research Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO of Research Start": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to Strategy Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch to Strategy Team": {
+      "main": [
+        [
+          {
+            "node": "Strategy Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub Strategy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "research-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "research-workflow"
 }

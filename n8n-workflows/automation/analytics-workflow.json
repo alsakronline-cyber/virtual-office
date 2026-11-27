@@ -14,7 +14,10 @@
       "name": "Analytics Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "Analytics Report: {{ $json[\"analyticsId\"] }}",
         "body": "=== Analytics Report ===\\n\\nAnalytics ID: {{ $json[\"analyticsId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nKPIs Tracked: {{ $json[\"kpis\"] }}\\nData Period: {{ $json[\"period\"] }}\\n\\nStatus: AWAITING CEO REVIEW\\n\\nNext step: CEO Review",
-        "labels": ["analytics", "in-progress"]
+        "labels": [
+          "analytics",
+          "in-progress"
+        ]
       },
       "id": "create-github-analytics",
       "name": "Create GitHub Analytics",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,7 +54,10 @@
       "name": "Notify CEO of Analytics Ready",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -53,16 +65,33 @@
   ],
   "connections": {
     "Analytics Webhook": {
-      "main": [[{ "node": "Create GitHub Analytics" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Create GitHub Analytics": {
-      "main": [[{ "node": "Notify CEO of Analytics Ready" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO of Analytics Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "analytics-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "analytics-workflow"
 }

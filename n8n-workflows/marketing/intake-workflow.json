@@ -1,6 +1,6 @@
 {
   "name": "Client Intake Workflow",
-  "description": "Handles client intake, initial screening, and case creation",
+  "description": "Handles client intake, initial screening, and case creation; dispatches approved cases to the Research Team",
   "nodes": [
     {
       "parameters": {
@@ -14,7 +14,10 @@
       "name": "Intake Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "New Client Case: {{ $json[\"clientName\"] }}",
         "body": "=== Client Case Created ===\\n\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nScope: {{ $json[\"scope\"] }}\\nTimeline: {{ $json[\"timeline\"] }}\\nBudget: {{ $json[\"budget\"] }}\\nContact: {{ $json[\"contact\"] }}\\n\\nNext step: Research Team review",
-        "labels": ["client-intake", "needs-research"]
+        "labels": [
+          "client-intake",
+          "needs-research"
+        ]
       },
       "id": "create-github-case",
       "name": "Create GitHub Case",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,24 +54,94 @@
       "name": "Notify CEO of New Case",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_PUBLIC_URL || 'https://n8n.alsakronline.com' }}/webhook/research-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ researchId: 'R-' + $json.caseId, caseId: $json.caseId, clientName: $json.clientName, focusArea: 'Marketing research', researchScope: $json.scope }) }}"
+      },
+      "id": "dispatch-to-research",
+      "name": "Dispatch to Research Team",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ]
     }
   ],
   "connections": {
     "Intake Webhook": {
-      "main": [[{ "node": "Create GitHub Case" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Create GitHub Case": {
-      "main": [[{ "node": "Notify CEO of New Case" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO of New Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO of New Case": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to Research Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch to Research Team": {
+      "main": [
+        [
+          {
+            "node": "Research Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "client-intake-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "intake-workflow"
 }

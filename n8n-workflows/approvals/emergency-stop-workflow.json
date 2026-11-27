@@ -14,7 +14,10 @@
       "name": "Emergency Stop Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "collection": "emergency-stops",
         "title": "Emergency Stop Activated: {{ $json[\"caseId\"] }}",
         "body": "=== EMERGENCY STOP ACTIVATED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nAction: Global stop\\nTime: {{ $now }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}",
-        "labels": ["emergency", "stopped"]
+        "labels": [
+          "emergency",
+          "stopped"
+        ]
       },
       "id": "save-emergency-stop",
       "name": "Save Emergency Stop",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,7 +54,10 @@
       "name": "Notify CEO of Emergency",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -59,24 +71,59 @@
       "name": "Wait for Reset",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [1000, 300]
+      "position": [
+        1000,
+        300
+      ]
     }
   ],
   "connections": {
     "Emergency Stop Webhook": {
-      "main": [[{ "node": "Save Emergency Stop" }], [{ "node": "Notify CEO of Emergency" }]]
+      "main": [
+        [
+          {
+            "node": "Save Emergency Stop",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify CEO of Emergency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Save Emergency Stop": {
-      "main": [[{ "node": "Notify CEO of Emergency" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO of Emergency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Notify CEO of Emergency": {
-      "main": [[{ "node": "Wait for Reset" }]]
+      "main": [
+        [
+          {
+            "node": "Wait for Reset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "emergency-stop-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "emergency-stop-workflow"
 }

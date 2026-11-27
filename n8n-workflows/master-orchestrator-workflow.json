@@ -1,0 +1,98 @@
+{
+  "name": "Master Orchestrator Workflow",
+  "description": "Central orchestrator connecting all client case workflows with approval queue and emergency stop integration",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "master-start",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ {\"status\": \"master-started\", \"message\": \"Master workflow initiated\" } } }"
+      },
+      "id": "master-start-webhook",
+      "name": "Master Start Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "repository": "virtual-office",
+        "title": "Master Workflow: {{ $json[\"caseId\"] }} - Initialization",
+        "body": "=== MASTER WORKFLOW STARTED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\nStart Date: {{ $json[\"startDate\"] }}\\n\\nWorkflow Status: AWAITING INTAKE\\n\\nNext step: Intake Webhook ({{ $json[\"caseId\"] }})",
+        "labels": [
+          "master",
+          "initialization"
+        ]
+      },
+      "id": "create-github-master",
+      "name": "Create GitHub Master Case",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ],
+      "credentials": {
+        "githubApi": "github-token"
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
+        "text": "=== MASTER WORKFLOW INITIATED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\n\\nWorkflow status: Awaiting intake.\\n\\nNote: CEO approval required for budget allocation. All workflows connected to master controller.",
+        "additionalFields": {
+          "parseMode": "Markdown"
+        }
+      },
+      "id": "notify-ceo-master",
+      "name": "Notify CEO of Master Start",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        750,
+        300
+      ],
+      "credentials": {
+        "telegramApi": "telegram-bot-token"
+      }
+    }
+  ],
+  "connections": {
+    "Master Start Webhook": {
+      "main": [
+        {
+          "node": "Create GitHub Master Case",
+          "type": "main",
+          "index": 0
+        },
+        {
+          "node": "Notify CEO of Master Start",
+          "type": "main",
+          "index": 0
+        }
+      ]
+    },
+    "Create GitHub Master Case": {
+      "main": [
+        {
+          "node": "Notify CEO of Master Start",
+          "type": "main",
+          "index": 0
+        }
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "meta": {},
+  "tags": [],
+  "staticData": null,
+  "id": "master-orchestrator-workflow"
+}

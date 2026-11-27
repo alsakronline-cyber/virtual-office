@@ -14,7 +14,10 @@
       "name": "Report Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,13 +25,19 @@
         "repository": "virtual-office",
         "title": "Final Report: {{ $json[\"reportId\"] }} - AWAITING CEO APPROVAL",
         "body": "=== FINAL CLIENT REPORT ===\\n\\nReport ID: {{ $json[\"reportId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nSummary: {{ $json[\"summary\"] }}\\nRecommendations: {{ $json[\"recommendations\"] }}\\nNext Steps: {{ $json[\"nextSteps\"] }}\\n\\nStatus: AWAITING CEO APPROVAL FOR CLIENT DELIVERY",
-        "labels": ["report", "needs-ceo-approval"]
+        "labels": [
+          "report",
+          "needs-ceo-approval"
+        ]
       },
       "id": "create-github-report",
       "name": "Create GitHub Report",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [500, 300],
+      "position": [
+        500,
+        300
+      ],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -45,7 +54,10 @@
       "name": "Notify CEO for Report Approval",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [750, 300],
+      "position": [
+        750,
+        300
+      ],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -53,16 +65,33 @@
   ],
   "connections": {
     "Report Webhook": {
-      "main": [[{ "node": "Create GitHub Report" }]]
+      "main": [
+        [
+          {
+            "node": "Create GitHub Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Create GitHub Report": {
-      "main": [[{ "node": "Notify CEO for Report Approval" }]]
+      "main": [
+        [
+          {
+            "node": "Notify CEO for Report Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {},
   "versionId": "1",
   "meta": {},
-  "id": "reporting-workflow",
-  "tags": []
+  "tags": [],
+  "staticData": null,
+  "id": "reporting-workflow"
 }
