@@ -14,10 +14,7 @@
       "name": "Strategy Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [
-        250,
-        300
-      ]
+      "position": [250, 300]
     },
     {
       "parameters": {
@@ -25,19 +22,13 @@
         "repository": "virtual-office",
         "title": "Strategy: {{ $json[\"strategyId\"] }} - Pending CEO Approval",
         "body": "=== Strategy Document ===\\n\\nStrategy ID: {{ $json[\"strategyId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nApproach: {{ $json[\"approach\"] }}\\nObjectives: {{ $json[\"objectives\"] }}\\nKPIs: {{ $json[\"kpis\"] }}\\nResource Plan: {{ $json[\"resourcePlan\"] }}\\n\\nStatus: AWAITING CEO APPROVAL\\n\\nNext step: Task Planning (after CEO approval)",
-        "labels": [
-          "strategy",
-          "needs-ceo-approval"
-        ]
+        "labels": ["strategy", "needs-ceo-approval"]
       },
       "id": "create-github-strategy",
       "name": "Create GitHub Strategy",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
-      "position": [
-        500,
-        300
-      ],
+      "position": [500, 300],
       "credentials": {
         "githubApi": "github-token"
       }
@@ -54,10 +45,7 @@
       "name": "Notify CEO for Strategy Approval",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [
-        750,
-        300
-      ],
+      "position": [750, 300],
       "credentials": {
         "telegramApi": "telegram-bot-token"
       }
@@ -74,60 +62,20 @@
       "name": "Dispatch to Task Planning",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1000,
-        300
-      ]
+      "position": [1000, 300]
     }
   ],
   "connections": {
     "Strategy Webhook": {
-      "main": [
-        [
-          {
-            "node": "Create GitHub Strategy",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      }
+      "main": [[{"node": "Create GitHub Strategy", "type": "main", "index": 0}]]
     },
     "Create GitHub Strategy": {
-      "main": [
-        [
-          {
-            "node": "Notify CEO for Strategy Approval",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      },
-      "additional": {
-        "dispatch-to-task-planning": {
-          "parameters": {
-            "method": "POST",
-            "url": "={{ $env.N8N_PUBLIC_URL || 'https://n8n.alsakronline.com' }}/webhook/task-planning-request",
-            "sendBody": true,
-            "specifyBody": "json",
-            "jsonBody": "={{ JSON.stringify({ taskPlanId: 'TP-' + $json.caseId, caseId: $json.caseId, clientName: $json.clientName, strategyId: $json.strategyId, objectives: $json.objectives, tasks: [], assignees: [] }) }}"
-          },
-          "id": "dispatch-to-task-planning",
-          "name": "Dispatch to Task Planning",
-          "type": "n8n-nodes-base.httpRequest",
-          "typeVersion": 4.2,
-          "position": [
-            1000,
-            300
-          ]
-        }
-      }
+      "main": [[{"node": "Notify CEO for Strategy Approval", "type": "main", "index": 0}]]
+    },
+    "Notify CEO for Strategy Approval": {
+      "main": [[{"node": "Dispatch to Task Planning", "type": "main", "index": 0}]]
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
   "id": "strategy-workflow"
 }
