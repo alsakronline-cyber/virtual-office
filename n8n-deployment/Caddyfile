@@ -1,4 +1,4 @@
-# HTTP only for IP address (no auto-HTTPS for IPs)
+# HTTP on port 80 (Qualifay's nginx was stopped)
 :80 {
     encode gzip zstd
     reverse_proxy n8n:5678
