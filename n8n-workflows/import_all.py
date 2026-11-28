@@ -4,8 +4,8 @@ import glob
 import urllib.request
 import urllib.error
 
-API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MjhkY2I5Zi00OWZjLTQ5MTUtODQwOC03OWVkNzMyZWQyMDIiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiOWI1OTlhODQtY2E5OS00MjUxLThiZjUtODhjYThhMDQ5OWUyIiwiaWF0IjoxNzk1Nzg0MTM3fQ.g3S0HAx5GH17dBarIFQIhHIoy8HOUpLCxhnxzDOGgQ0"
-URL = "https://n8n.alsakronline.com/api/v1/workflows"
+API_KEY = os.environ.get("N8N_API_KEY", "").strip()
+URL = os.environ.get("N8N_API_URL", "https://n8n.alsakronline.com/api/v1/workflows")
 
 def fix_connections(connections):
     fixed = {}
@@ -46,6 +46,8 @@ def post_workflow(data):
         return e.code, e.read().decode("utf-8")
 
 def main():
+    if not API_KEY:
+        raise SystemExit("Error: Set N8N_API_KEY environment variable before running.")
     root = "."
     files = glob.glob("*/*.json")
     print(f"Found {len(files)} workflow files.")

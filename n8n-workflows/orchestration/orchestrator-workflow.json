@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'Marketing & automation case',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    initiatedBy: raw.initiatedBy || 'Orchestrator',\n    startDate: raw.startDate || new Date().toISOString(),\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'Marketing & automation case',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    initiatedBy: raw.initiatedBy || 'Orchestrator',\n    startDate: raw.startDate || new Date().toISOString(),\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n  }\n}];"
       },
       "id": "normalize-orch",
       "name": "Normalize Input",
@@ -96,7 +96,7 @@
         "url": "http://127.0.0.1:5678/webhook/client-intake",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, scope: $(\"Normalize Input\").first().json.scope, timeline: $(\"Normalize Input\").first().json.timeline, budget: $(\"Normalize Input\").first().json.budget, contact: $(\"Normalize Input\").first().json.contact, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, source: \"orchestrator\" }) }}",
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, scope: $(\"Normalize Input\").first().json.scope, timeline: $(\"Normalize Input\").first().json.timeline, budget: $(\"Normalize Input\").first().json.budget, contact: $(\"Normalize Input\").first().json.contact, deliverToClient: $(\"Normalize Input\").first().json.deliverToClient, clientWhatsApp: $(\"Normalize Input\").first().json.clientWhatsApp, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, source: \"orchestrator\" }) }}",
         "options": {
           "timeout": 20000
         }

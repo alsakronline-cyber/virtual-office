@@ -26,6 +26,7 @@ CREDS = {
     "evolution": {"httpHeaderAuth": {"id": "lcwcNIUzl6Bw1cwY", "name": "Evolution API"}},
     "n8n_api": {"httpHeaderAuth": {"id": "93WQxDJB8IKZx4UX", "name": "n8n Local API"}},
     "openrouter": {"openRouterApi": {"id": "nP6xMOBjUa0Ijbzn", "name": "OpenRouter account"}},
+    "office_auth": {"httpBasicAuth": {"id": "tOnXvzzerkAyxFVB", "name": "Virtual Office Dashboard"}},
 }
 
 EXTRACT_JSON_JS = """
@@ -184,6 +185,27 @@ def github_comment_node(nid, name, issue_number_expr, body_expr, pos):
         "typeVersion": 1,
         "position": pos,
         "credentials": CREDS["github"],
+    }
+
+
+def github_close_issue_node(nid, name, issue_number_expr, pos):
+    return {
+        "parameters": {
+            "authentication": "accessToken",
+            "resource": "issue",
+            "operation": "edit",
+            "owner": GITHUB_OWNER,
+            "repository": GITHUB_REPO,
+            "issueNumber": issue_number_expr,
+            "editFields": {"state": "closed"},
+        },
+        "id": nid,
+        "name": name,
+        "type": "n8n-nodes-base.github",
+        "typeVersion": 1,
+        "position": pos,
+        "credentials": CREDS["github"],
+        "onError": "continueRegularOutput",
     }
 
 
@@ -585,26 +607,32 @@ return [{
         "Comment Approved on GitHub Issue",
         '={{ $("Create Approval GitHub Issue").first().json.number }}',
         '={{ "✅ APPROVED by CEO at " + new Date().toISOString() + "\\nGate: " + $("Normalize Approval").first().json.gateName + "\\nProceeding to next stage: " + ($("Normalize Approval").first().json.nextWebhookPath || "none") }}',
-        [1780, 180],
+        [1760, 180],
+    )
+    n_gh_close_ok = github_close_issue_node(
+        "close-approved-issue",
+        "Close Approved GitHub Issue",
+        '={{ $("Create Approval GitHub Issue").first().json.number }}',
+        [1920, 180],
     )
     n_tg_ok = telegram_send_node(
         "notify-approved-tg",
         "Notify CEO Approved (Telegram)",
         '={{ "✅ Approved: " + $("Normalize Approval").first().json.gateName + " for " + $("Normalize Approval").first().json.caseId + ". Advancing pipeline." }}',
-        [2000, 180],
+        [2100, 180],
     )
     n_if_next = if_boolean_true(
         "has-next-stage",
         "Has Next Stage?",
         '={{ Boolean($("Normalize Approval").first().json.nextWebhookPath) }}',
-        [2220, 180],
+        [2300, 180],
     )
     n_next = http_post_internal(
         "dispatch-next-stage",
         "Dispatch Next Stage",
         '={{ "http://127.0.0.1:5678/webhook/" + $("Normalize Approval").first().json.nextWebhookPath }}',
         '={{ JSON.stringify($("Normalize Approval").first().json.nextPayload || {}) }}',
-        [2440, 140],
+        [2520, 140],
         is_expr_url=True,
     )
     n_gh_no = github_comment_node(
@@ -612,19 +640,25 @@ return [{
         "Comment Rejected on GitHub Issue",
         '={{ $("Create Approval GitHub Issue").first().json.number }}',
         '={{ "❌ " + (String($("Wait for CEO Decision").first().json.query?.decision || "").toLowerCase() === "rejected" ? "REJECTED by CEO" : "TIMED OUT (48h)") + " at " + new Date().toISOString() + "\\nGate: " + $("Normalize Approval").first().json.gateName + "\\nPipeline halted." }}',
-        [1780, 440],
+        [1760, 440],
+    )
+    n_gh_close_no = github_close_issue_node(
+        "close-rejected-issue",
+        "Close Rejected GitHub Issue",
+        '={{ $("Create Approval GitHub Issue").first().json.number }}',
+        [1920, 440],
     )
     n_tg_no = telegram_send_node(
         "notify-rejected-tg",
         "Notify CEO Rejected (Telegram)",
         '={{ "❌ Halted at " + $("Normalize Approval").first().json.gateName + " for " + $("Normalize Approval").first().json.caseId + " (" + (String($("Wait for CEO Decision").first().json.query?.decision || "").toLowerCase() === "rejected" ? "rejected by CEO" : "48h timeout") + ")." }}',
-        [2000, 440],
+        [2100, 440],
     )
     n_wa_no = whatsapp_send_node(
         "notify-rejected-wa",
         "Notify CEO Rejected (WhatsApp)",
         '"Halted at " + $("Normalize Approval").first().json.gateName + " for case " + $("Normalize Approval").first().json.caseId + "."',
-        [2220, 440],
+        [2300, 440],
     )
 
     conns = conn_chain(
@@ -642,10 +676,12 @@ return [{
             [{"node": "Comment Rejected on GitHub Issue", "type": "main", "index": 0}],
         ]
     }
-    conns["Comment Approved on GitHub Issue"] = {"main": [[{"node": "Notify CEO Approved (Telegram)", "type": "main", "index": 0}]]}
+    conns["Comment Approved on GitHub Issue"] = {"main": [[{"node": "Close Approved GitHub Issue", "type": "main", "index": 0}]]}
+    conns["Close Approved GitHub Issue"] = {"main": [[{"node": "Notify CEO Approved (Telegram)", "type": "main", "index": 0}]]}
     conns["Notify CEO Approved (Telegram)"] = {"main": [[{"node": "Has Next Stage?", "type": "main", "index": 0}]]}
     conns["Has Next Stage?"] = {"main": [[{"node": "Dispatch Next Stage", "type": "main", "index": 0}], []]}
-    conns["Comment Rejected on GitHub Issue"] = {"main": [[{"node": "Notify CEO Rejected (Telegram)", "type": "main", "index": 0}]]}
+    conns["Comment Rejected on GitHub Issue"] = {"main": [[{"node": "Close Rejected GitHub Issue", "type": "main", "index": 0}]]}
+    conns["Close Rejected GitHub Issue"] = {"main": [[{"node": "Notify CEO Rejected (Telegram)", "type": "main", "index": 0}]]}
     conns["Notify CEO Rejected (Telegram)"] = {"main": [[{"node": "Notify CEO Rejected (WhatsApp)", "type": "main", "index": 0}]]}
 
     save(
@@ -653,8 +689,8 @@ return [{
         wrap_workflow(
             "approval-queue",
             "CEO Approval Queue",
-            "Tracks pending CEO approvals via GitHub Issues + Telegram inline buttons + WhatsApp alerts and gates downstream stages",
-            [n_trig, n_norm, n_gh, n_tg, n_wa, n_wait, n_if_dec, n_gh_ok, n_tg_ok, n_if_next, n_next, n_gh_no, n_tg_no, n_wa_no],
+            "Tracks pending CEO approvals via GitHub Issues + Telegram inline buttons + WhatsApp alerts and auto-closes resolved approval issues",
+            [n_trig, n_norm, n_gh, n_tg, n_wa, n_wait, n_if_dec, n_gh_ok, n_gh_close_ok, n_tg_ok, n_if_next, n_next, n_gh_no, n_gh_close_no, n_tg_no, n_wa_no],
             conns,
         ),
     )
@@ -794,6 +830,8 @@ return [{
     serviceType: raw.serviceType || 'Marketing + AI Automation',
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || '',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     source: raw.source || 'webhook',
   }
 }];
@@ -833,7 +871,7 @@ return [{
         "dispatch-gate1-approval",
         "Request CEO Gate 1 Approval",
         "approval-request",
-        '={{ JSON.stringify({ caseId: $("Normalize Input").first().json.caseId, clientName: $("Normalize Input").first().json.clientName, gateName: "Gate 1: Budget & Scope", actionType: "approve-case-intake", priority: "high", requestedBy: "Client Intake Workflow", description: "Budget: " + $("Normalize Input").first().json.budget + " | Timeline: " + $("Normalize Input").first().json.timeline + " | Scope: " + $("Normalize Input").first().json.scope, impact: "Approving starts AI Research -> AI Strategy pipeline.", parentIssueNumber: $("Create GitHub Case").first().json.number, parentIssueUrl: $("Create GitHub Case").first().json.html_url, nextWebhookPath: "research-request", nextPayload: { researchId: "R-" + $("Normalize Input").first().json.caseId, caseId: $("Normalize Input").first().json.caseId, clientName: $("Normalize Input").first().json.clientName, focusArea: $("Normalize Input").first().json.serviceType, researchScope: $("Normalize Input").first().json.scope, budget: $("Normalize Input").first().json.budget, timeline: $("Normalize Input").first().json.timeline, contact: $("Normalize Input").first().json.contact, mediaNeeded: $("Normalize Input").first().json.mediaNeeded, mediaBrief: $("Normalize Input").first().json.mediaBrief, parentIssueNumber: $("Create GitHub Case").first().json.number, parentIssueUrl: $("Create GitHub Case").first().json.html_url } }) }}',
+        '={{ JSON.stringify({ caseId: $("Normalize Input").first().json.caseId, clientName: $("Normalize Input").first().json.clientName, gateName: "Gate 1: Budget & Scope", actionType: "approve-case-intake", priority: "high", requestedBy: "Client Intake Workflow", description: "Budget: " + $("Normalize Input").first().json.budget + " | Timeline: " + $("Normalize Input").first().json.timeline + " | Scope: " + $("Normalize Input").first().json.scope, impact: "Approving starts AI Research -> AI Strategy pipeline.", parentIssueNumber: $("Create GitHub Case").first().json.number, parentIssueUrl: $("Create GitHub Case").first().json.html_url, nextWebhookPath: "research-request", nextPayload: { researchId: "R-" + $("Normalize Input").first().json.caseId, caseId: $("Normalize Input").first().json.caseId, clientName: $("Normalize Input").first().json.clientName, focusArea: $("Normalize Input").first().json.serviceType, researchScope: $("Normalize Input").first().json.scope, budget: $("Normalize Input").first().json.budget, timeline: $("Normalize Input").first().json.timeline, contact: $("Normalize Input").first().json.contact, deliverToClient: $("Normalize Input").first().json.deliverToClient, clientWhatsApp: $("Normalize Input").first().json.clientWhatsApp, mediaNeeded: $("Normalize Input").first().json.mediaNeeded, mediaBrief: $("Normalize Input").first().json.mediaBrief, parentIssueNumber: $("Create GitHub Case").first().json.number, parentIssueUrl: $("Create GitHub Case").first().json.html_url } }) }}',
         [1340, 200],
     )
     n_paused_tg = telegram_send_node(
@@ -880,6 +918,9 @@ return [{
     researchScope: raw.researchScope || raw.scope || 'Market analysis & tool benchmarking',
     budget: raw.budget || 'TBD',
     timeline: raw.timeline || 'TBD',
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || '',
     parentIssueNumber: raw.parentIssueNumber || null,
@@ -984,7 +1025,7 @@ return [{{
         "dispatch-to-strategy",
         "Dispatch to Strategy Team",
         "strategy-request",
-        '={{ JSON.stringify({ strategyId: "S-" + $("Parse Research AI Output").first().json.caseId, caseId: $("Parse Research AI Output").first().json.caseId, clientName: $("Parse Research AI Output").first().json.clientName, approach: $("Parse Research AI Output").first().json.focusArea, objectives: $("Parse Research AI Output").first().json.researchScope, researchFindings: $("Parse Research AI Output").first().json.researchFindings, researchSummary: $("Parse Research AI Output").first().json.researchSummary, budget: $("Parse Research AI Output").first().json.budget, timeline: $("Parse Research AI Output").first().json.timeline, mediaNeeded: $("Parse Research AI Output").first().json.mediaNeeded, mediaBrief: $("Parse Research AI Output").first().json.mediaBrief, parentIssueNumber: $("Parse Research AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Research AI Output").first().json.parentIssueUrl }) }}',
+        '={{ JSON.stringify({ strategyId: "S-" + $("Parse Research AI Output").first().json.caseId, caseId: $("Parse Research AI Output").first().json.caseId, clientName: $("Parse Research AI Output").first().json.clientName, approach: $("Parse Research AI Output").first().json.focusArea, objectives: $("Parse Research AI Output").first().json.researchScope, researchFindings: $("Parse Research AI Output").first().json.researchFindings, researchSummary: $("Parse Research AI Output").first().json.researchSummary, budget: $("Parse Research AI Output").first().json.budget, timeline: $("Parse Research AI Output").first().json.timeline, contact: $("Parse Research AI Output").first().json.contact, deliverToClient: $("Parse Research AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse Research AI Output").first().json.clientWhatsApp, mediaNeeded: $("Parse Research AI Output").first().json.mediaNeeded, mediaBrief: $("Parse Research AI Output").first().json.mediaBrief, parentIssueNumber: $("Parse Research AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Research AI Output").first().json.parentIssueUrl }) }}',
         [1760, 300],
     )
 
@@ -1030,6 +1071,9 @@ return [{
     researchFindings: typeof raw.researchFindings === 'object' ? JSON.stringify(raw.researchFindings) : (raw.researchFindings || '{}'),
     budget: raw.budget || 'TBD',
     timeline: raw.timeline || 'TBD',
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || '',
     parentIssueNumber: raw.parentIssueNumber || null,
@@ -1134,7 +1178,7 @@ return [{{
         "dispatch-gate2-approval",
         "Request CEO Gate 2 Approval",
         "approval-request",
-        '={{ JSON.stringify({ caseId: $("Parse Strategy AI Output").first().json.caseId, clientName: $("Parse Strategy AI Output").first().json.clientName, gateName: "Gate 2: Strategy Approval", actionType: "approve-strategy", priority: "high", requestedBy: "Marketing Manager AI (" + $("Parse Strategy AI Output").first().json.aiStatus.toUpperCase() + ")", description: $("Parse Strategy AI Output").first().json.executiveSummary, impact: "Approving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report.", parentIssueNumber: $("Create GitHub Strategy").first().json.number, parentIssueUrl: $("Create GitHub Strategy").first().json.html_url, nextWebhookPath: "task-planning-request", nextPayload: { taskPlanId: "TP-" + $("Parse Strategy AI Output").first().json.caseId, caseId: $("Parse Strategy AI Output").first().json.caseId, clientName: $("Parse Strategy AI Output").first().json.clientName, strategyId: $("Parse Strategy AI Output").first().json.strategyId, strategySummary: $("Parse Strategy AI Output").first().json.executiveSummary, objectives: $("Parse Strategy AI Output").first().json.objectivesText, channels: $("Parse Strategy AI Output").first().json.channelsList, kpis: $("Parse Strategy AI Output").first().json.kpisList, budget: $("Parse Strategy AI Output").first().json.budget, timeline: $("Parse Strategy AI Output").first().json.timeline, mediaNeeded: $("Parse Strategy AI Output").first().json.mediaNeeded, mediaBrief: $("Parse Strategy AI Output").first().json.mediaBrief, parentIssueNumber: $("Parse Strategy AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Strategy AI Output").first().json.parentIssueUrl } }) }}',
+        '={{ JSON.stringify({ caseId: $("Parse Strategy AI Output").first().json.caseId, clientName: $("Parse Strategy AI Output").first().json.clientName, gateName: "Gate 2: Strategy Approval", actionType: "approve-strategy", priority: "high", requestedBy: "Marketing Manager AI (" + $("Parse Strategy AI Output").first().json.aiStatus.toUpperCase() + ")", description: $("Parse Strategy AI Output").first().json.executiveSummary, impact: "Approving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report.", parentIssueNumber: $("Create GitHub Strategy").first().json.number, parentIssueUrl: $("Create GitHub Strategy").first().json.html_url, nextWebhookPath: "task-planning-request", nextPayload: { taskPlanId: "TP-" + $("Parse Strategy AI Output").first().json.caseId, caseId: $("Parse Strategy AI Output").first().json.caseId, clientName: $("Parse Strategy AI Output").first().json.clientName, strategyId: $("Parse Strategy AI Output").first().json.strategyId, strategySummary: $("Parse Strategy AI Output").first().json.executiveSummary, objectives: $("Parse Strategy AI Output").first().json.objectivesText, channels: $("Parse Strategy AI Output").first().json.channelsList, kpis: $("Parse Strategy AI Output").first().json.kpisList, budget: $("Parse Strategy AI Output").first().json.budget, timeline: $("Parse Strategy AI Output").first().json.timeline, contact: $("Parse Strategy AI Output").first().json.contact, deliverToClient: $("Parse Strategy AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse Strategy AI Output").first().json.clientWhatsApp, mediaNeeded: $("Parse Strategy AI Output").first().json.mediaNeeded, mediaBrief: $("Parse Strategy AI Output").first().json.mediaBrief, parentIssueNumber: $("Parse Strategy AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Strategy AI Output").first().json.parentIssueUrl } }) }}',
         [1340, 300],
     )
 
@@ -1178,6 +1222,9 @@ return [{
     channels: Array.isArray(raw.channels) ? raw.channels.join(', ') : (raw.channels || 'Primary digital channels'),
     kpis: Array.isArray(raw.kpis) ? raw.kpis : ['Lead volume', 'Conversion rate'],
     timeline: raw.timeline || 'TBD',
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || '',
     parentIssueNumber: raw.parentIssueNumber || null,
@@ -1227,7 +1274,7 @@ const md = [
   execSum,
   '',
   '## Task Breakdown',
-  ...tasks.map(t => `- [ ] **${{t.id || 'T'}}: ${{t.title}}** — Owner: \`${{t.owner}}\` | Deliverable: ${{t.deliverable}} | ETA: ${{t.eta}}`),
+  ...tasks.map(t => `- [ ] **${{t.id || 'T'}}: ${{t.title}}** — Owner: \\`${{t.owner}}\\` | Deliverable: ${{t.deliverable}} | ETA: ${{t.eta}}`),
   '',
   '## Automation Hooks',
   ...hooks.map(h => `- ${{h}}`),
@@ -1285,7 +1332,7 @@ return [{{
         "dispatch-to-draft",
         "Dispatch to Draft Creation",
         "draft-request",
-        '={{ JSON.stringify({ draftId: "D-" + $("Parse Task Plan AI Output").first().json.caseId, caseId: $("Parse Task Plan AI Output").first().json.caseId, clientName: $("Parse Task Plan AI Output").first().json.clientName, strategySummary: $("Parse Task Plan AI Output").first().json.strategySummary, executionSummary: $("Parse Task Plan AI Output").first().json.executionSummary, tasks: $("Parse Task Plan AI Output").first().json.tasks, kpis: $("Parse Task Plan AI Output").first().json.kpis, mediaNeeded: $("Parse Task Plan AI Output").first().json.mediaNeeded, mediaBrief: $("Parse Task Plan AI Output").first().json.mediaBrief, parentIssueNumber: $("Parse Task Plan AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Task Plan AI Output").first().json.parentIssueUrl }) }}',
+        '={{ JSON.stringify({ draftId: "D-" + $("Parse Task Plan AI Output").first().json.caseId, caseId: $("Parse Task Plan AI Output").first().json.caseId, clientName: $("Parse Task Plan AI Output").first().json.clientName, strategySummary: $("Parse Task Plan AI Output").first().json.strategySummary, executionSummary: $("Parse Task Plan AI Output").first().json.executionSummary, tasks: $("Parse Task Plan AI Output").first().json.tasks, kpis: $("Parse Task Plan AI Output").first().json.kpis, contact: $("Parse Task Plan AI Output").first().json.contact, deliverToClient: $("Parse Task Plan AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse Task Plan AI Output").first().json.clientWhatsApp, mediaNeeded: $("Parse Task Plan AI Output").first().json.mediaNeeded, mediaBrief: $("Parse Task Plan AI Output").first().json.mediaBrief, parentIssueNumber: $("Parse Task Plan AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Task Plan AI Output").first().json.parentIssueUrl }) }}',
         [1760, 300],
     )
 
@@ -1328,8 +1375,13 @@ return [{
     strategySummary: raw.strategySummary || 'Integrated marketing & automation deliverables',
     executionSummary: raw.executionSummary || 'Campaign & automation draft package',
     kpis: Array.isArray(raw.kpis) ? raw.kpis : ['Lead volume', 'Conversion rate'],
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || 'None',
+    revisionCount: Number(raw.revisionCount || 0),
+    qaFeedback: String(raw.qaFeedback || ''),
     parentIssueNumber: raw.parentIssueNumber || null,
     parentIssueUrl: raw.parentIssueUrl || '',
   }
@@ -1344,7 +1396,8 @@ return [{
         '"aiDisclosure":"AI-assisted draft prepared for human QA & CEO review.",'
         '"flowMediaSpec":{"needed":true,"mode":"image","estimatedCredits":0,"scenes":[{"prompt":"detailed visual prompt","type":"image","model":"Nano Banana Pro","aspect_ratio":"16:9","max_credits":0}]}}\n\n'
         'INPUT:\nClient: {{ $json.clientName }}\nStrategy: {{ $json.strategySummary }}\n'
-        'Task Plan: {{ $json.executionSummary }}\nMedia Needed: {{ $json.mediaNeeded }}\nMedia Brief: {{ $json.mediaBrief }}'
+        'Task Plan: {{ $json.executionSummary }}\nMedia Needed: {{ $json.mediaNeeded }}\nMedia Brief: {{ $json.mediaBrief }}\n'
+        'Revision Attempt: {{ $json.revisionCount }}\nPrevious QA Feedback to Fix (if any): {{ $json.qaFeedback || "None" }}'
     )
 
     parse_js = f"""
@@ -1424,6 +1477,7 @@ const flowJsonBlock = JSON.stringify({
 const draftMarkdown = [
   `=== Draft Created (AI Status: ${d.aiStatus.toUpperCase()}) ===`,
   `Draft ID: ${d.draftId} | Case: ${d.caseId} | Client: ${d.clientName}`,
+  d.revisionCount > 0 ? `Revision Attempt: ${d.revisionCount} (QA Feedback Addressed)` : '',
   `Content Type: ${d.contentType}`,
   '',
   `## ${d.headline}`,
@@ -1499,7 +1553,7 @@ return [{
         "dispatch-to-qa",
         "Dispatch to QA",
         "qa-request",
-        '={{ JSON.stringify({ qaId: "QA-" + $("Finalize Draft & Flow Job").first().json.caseId, draftId: $("Finalize Draft & Flow Job").first().json.draftId, caseId: $("Finalize Draft & Flow Job").first().json.caseId, clientName: $("Finalize Draft & Flow Job").first().json.clientName, contentType: $("Finalize Draft & Flow Job").first().json.contentType, headline: $("Finalize Draft & Flow Job").first().json.headline, deliverableCopy: $("Finalize Draft & Flow Job").first().json.deliverableCopy, aiDisclosure: $("Finalize Draft & Flow Job").first().json.aiDisclosure, mediaStatus: $("Finalize Draft & Flow Job").first().json.mediaStatus, draftIssueUrl: $("Create GitHub Draft").first().json.html_url, strategySummary: $("Finalize Draft & Flow Job").first().json.strategySummary, kpis: $("Finalize Draft & Flow Job").first().json.kpis, parentIssueNumber: $("Finalize Draft & Flow Job").first().json.parentIssueNumber, parentIssueUrl: $("Finalize Draft & Flow Job").first().json.parentIssueUrl }) }}',
+        '={{ JSON.stringify({ qaId: "QA-" + $("Finalize Draft & Flow Job").first().json.caseId, draftId: $("Finalize Draft & Flow Job").first().json.draftId, caseId: $("Finalize Draft & Flow Job").first().json.caseId, clientName: $("Finalize Draft & Flow Job").first().json.clientName, contentType: $("Finalize Draft & Flow Job").first().json.contentType, headline: $("Finalize Draft & Flow Job").first().json.headline, deliverableCopy: $("Finalize Draft & Flow Job").first().json.deliverableCopy, aiDisclosure: $("Finalize Draft & Flow Job").first().json.aiDisclosure, mediaStatus: $("Finalize Draft & Flow Job").first().json.mediaStatus, draftIssueUrl: $("Create GitHub Draft").first().json.html_url, strategySummary: $("Finalize Draft & Flow Job").first().json.strategySummary, executionSummary: $("Finalize Draft & Flow Job").first().json.executionSummary, kpis: $("Finalize Draft & Flow Job").first().json.kpis, mediaNeeded: $("Finalize Draft & Flow Job").first().json.mediaNeeded, mediaBrief: $("Finalize Draft & Flow Job").first().json.mediaBrief, revisionCount: $("Finalize Draft & Flow Job").first().json.revisionCount, contact: $("Finalize Draft & Flow Job").first().json.contact, deliverToClient: $("Finalize Draft & Flow Job").first().json.deliverToClient, clientWhatsApp: $("Finalize Draft & Flow Job").first().json.clientWhatsApp, parentIssueNumber: $("Finalize Draft & Flow Job").first().json.parentIssueNumber, parentIssueUrl: $("Finalize Draft & Flow Job").first().json.parentIssueUrl }) }}',
         [2220, 300],
     )
 
@@ -1554,7 +1608,14 @@ return [{
     mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',
     draftIssueUrl: raw.draftIssueUrl || '',
     strategySummary: raw.strategySummary || '',
+    executionSummary: raw.executionSummary || 'Campaign & automation draft package',
     kpis: Array.isArray(raw.kpis) ? raw.kpis : ['Lead volume', 'Conversion rate'],
+    mediaNeeded: Boolean(raw.mediaNeeded),
+    mediaBrief: raw.mediaBrief || '',
+    revisionCount: Number(raw.revisionCount || 0),
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     statusOverride: raw.status ? String(raw.status).toLowerCase() : '',
     parentIssueNumber: raw.parentIssueNumber || null,
     parentIssueUrl: raw.parentIssueUrl || '',
@@ -1591,10 +1652,16 @@ const finalStatus = inp.statusOverride === 'needs-revision' ? 'needs-revision' :
 const issues = Array.isArray(parsed.issuesFound) ? parsed.issuesFound : [];
 const recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : fallback.recommendations;
 const qaSummary = String(parsed.qaSummary || fallback.qaSummary);
+const canAutoRevise = (finalStatus === 'needs-revision') && (inp.revisionCount < 2);
+const nextRevisionCount = inp.revisionCount + 1;
+const qaFeedbackText = [
+  issues.length ? 'Issues: ' + issues.join('; ') : '',
+  recs.length ? 'Recommendations: ' + recs.join('; ') : '',
+].filter(Boolean).join(' | ') || qaSummary;
 
 const md = [
   `=== Quality Assurance Report (AI Status: ${{aiStatus.toUpperCase()}}) ===`,
-  `QA ID: ${{inp.qaId}} | Draft ID: ${{inp.draftId}} | Case: ${{inp.caseId}}`,
+  `QA ID: ${{inp.qaId}} | Draft ID: ${{inp.draftId}} | Case: ${{inp.caseId}} (Revision: ${{inp.revisionCount}})`,
   `Client: ${{inp.clientName}} | Draft Issue: ${{inp.draftIssueUrl || 'N/A'}}`,
   '',
   `- **Quality Score:** ${{score}}/100`,
@@ -1619,6 +1686,9 @@ return [{{
     complianceCheck: compliance,
     issuesFound: issues.length ? issues.join('; ') : 'None',
     status: finalStatus,
+    canAutoRevise,
+    nextRevisionCount,
+    qaFeedbackText,
     qaSummary,
     qaMarkdown: md,
   }}
@@ -1656,20 +1726,39 @@ return [{{
         "dispatch-to-analytics",
         "Dispatch to Analytics",
         "analytics-request",
-        '={{ JSON.stringify({ analyticsId: "A-" + $("Parse QA AI Output").first().json.caseId, caseId: $("Parse QA AI Output").first().json.caseId, clientName: $("Parse QA AI Output").first().json.clientName, kpis: $("Parse QA AI Output").first().json.kpis, qaScore: $("Parse QA AI Output").first().json.qualityScore, qaSummary: $("Parse QA AI Output").first().json.qaSummary, deliverableHeadline: $("Parse QA AI Output").first().json.headline, mediaStatus: $("Parse QA AI Output").first().json.mediaStatus, strategySummary: $("Parse QA AI Output").first().json.strategySummary, period: "Initial Delivery Baseline", parentIssueNumber: $("Parse QA AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse QA AI Output").first().json.parentIssueUrl }) }}',
-        [1560, 200],
+        '={{ JSON.stringify({ analyticsId: "A-" + $("Parse QA AI Output").first().json.caseId, caseId: $("Parse QA AI Output").first().json.caseId, clientName: $("Parse QA AI Output").first().json.clientName, kpis: $("Parse QA AI Output").first().json.kpis, qaScore: $("Parse QA AI Output").first().json.qualityScore, qaSummary: $("Parse QA AI Output").first().json.qaSummary, deliverableHeadline: $("Parse QA AI Output").first().json.headline, mediaStatus: $("Parse QA AI Output").first().json.mediaStatus, strategySummary: $("Parse QA AI Output").first().json.strategySummary, contact: $("Parse QA AI Output").first().json.contact, deliverToClient: $("Parse QA AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse QA AI Output").first().json.clientWhatsApp, period: "Initial Delivery Baseline", parentIssueNumber: $("Parse QA AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse QA AI Output").first().json.parentIssueUrl }) }}',
+        [1560, 180],
+    )
+    n_if_revise = if_boolean_true(
+        "can-auto-revise-if",
+        "Can Auto-Revise?",
+        '={{ Boolean($("Parse QA AI Output").first().json.canAutoRevise) }}',
+        [1560, 440],
+    )
+    n_autorev_tg = telegram_send_node(
+        "notify-auto-revise-tg",
+        "Notify CEO Auto-Revision (Telegram)",
+        '={{ "🔄 AI QA flagged revision for " + $("Parse QA AI Output").first().json.caseId + " (Score: " + $("Parse QA AI Output").first().json.qualityScore + "/100). Auto-revising draft (attempt " + $("Parse QA AI Output").first().json.nextRevisionCount + "/2).\\nFeedback: " + $("Parse QA AI Output").first().json.qaFeedbackText }}',
+        [1800, 340],
+    )
+    n_autorev_dispatch = http_post_internal(
+        "dispatch-auto-revision",
+        "Dispatch Auto-Revision to Draft",
+        "draft-request",
+        '={{ JSON.stringify({ draftId: "D-" + $("Parse QA AI Output").first().json.caseId + "-R" + $("Parse QA AI Output").first().json.nextRevisionCount, caseId: $("Parse QA AI Output").first().json.caseId, clientName: $("Parse QA AI Output").first().json.clientName, strategySummary: $("Parse QA AI Output").first().json.strategySummary, executionSummary: $("Parse QA AI Output").first().json.executionSummary, kpis: $("Parse QA AI Output").first().json.kpis, mediaNeeded: $("Parse QA AI Output").first().json.mediaNeeded, mediaBrief: $("Parse QA AI Output").first().json.mediaBrief, revisionCount: $("Parse QA AI Output").first().json.nextRevisionCount, qaFeedback: $("Parse QA AI Output").first().json.qaFeedbackText, contact: $("Parse QA AI Output").first().json.contact, deliverToClient: $("Parse QA AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse QA AI Output").first().json.clientWhatsApp, parentIssueNumber: $("Parse QA AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse QA AI Output").first().json.parentIssueUrl }) }}',
+        [2040, 340],
     )
     n_rev_tg = telegram_send_node(
         "notify-qa-revision",
         "Notify CEO QA Revision Needed (Telegram)",
-        '={{ "⚠️ AI QA flagged revision needed for case " + $("Parse QA AI Output").first().json.caseId + " (Score: " + $("Parse QA AI Output").first().json.qualityScore + "/100).\\nIssues: " + $("Parse QA AI Output").first().json.issuesFound + "\\nIssue: " + $("Create GitHub QA Report").first().json.html_url }}',
-        [1560, 420],
+        '={{ "⚠️ AI QA flagged revision needed for case " + $("Parse QA AI Output").first().json.caseId + " after max auto-revisions (Score: " + $("Parse QA AI Output").first().json.qualityScore + "/100).\\nIssues: " + $("Parse QA AI Output").first().json.issuesFound + "\\nIssue: " + $("Create GitHub QA Report").first().json.html_url }}',
+        [1800, 560],
     )
     n_rev_wa = whatsapp_send_node(
         "notify-qa-revision-wa",
         "Notify CEO QA Revision Needed (WhatsApp)",
-        '"QA flagged revision for case " + $("Parse QA AI Output").first().json.caseId + " (Score " + $("Parse QA AI Output").first().json.qualityScore + "/100): " + $("Parse QA AI Output").first().json.issuesFound',
-        [1780, 420],
+        '"QA halted after max revisions for case " + $("Parse QA AI Output").first().json.caseId + " (Score " + $("Parse QA AI Output").first().json.qualityScore + "/100): " + $("Parse QA AI Output").first().json.issuesFound',
+        [2040, 560],
     )
 
     conns = conn_chain("QA Webhook", "Normalize Input", "AI QA & Compliance Agent", "Parse QA AI Output", "Create GitHub QA Report", "QA Passed?")
@@ -1677,9 +1766,16 @@ return [{{
     conns["QA Passed?"] = {
         "main": [
             [{"node": "Dispatch to Analytics", "type": "main", "index": 0}],
+            [{"node": "Can Auto-Revise?", "type": "main", "index": 0}],
+        ]
+    }
+    conns["Can Auto-Revise?"] = {
+        "main": [
+            [{"node": "Notify CEO Auto-Revision (Telegram)", "type": "main", "index": 0}],
             [{"node": "Notify CEO QA Revision Needed (Telegram)", "type": "main", "index": 0}],
         ]
     }
+    conns["Notify CEO Auto-Revision (Telegram)"] = {"main": [[{"node": "Dispatch Auto-Revision to Draft", "type": "main", "index": 0}]]}
     conns["Notify CEO QA Revision Needed (Telegram)"] = {"main": [[{"node": "Notify CEO QA Revision Needed (WhatsApp)", "type": "main", "index": 0}]]}
 
     save(
@@ -1687,8 +1783,8 @@ return [{{
         wrap_workflow(
             "qa-workflow",
             "Quality Assurance Workflow",
-            "AI/ML Manager QA & compliance check routes approved drafts to Analytics or alerts CEO on revision needed",
-            [n_trig, n_norm, n_llm_model, n_llm, n_parse, n_gh, n_if, n_next, n_rev_tg, n_rev_wa],
+            "AI/ML Manager QA & compliance check routes approved drafts to Analytics, auto-revises up to 2x, or escalates to CEO",
+            [n_trig, n_norm, n_llm_model, n_llm, n_parse, n_gh, n_if, n_next, n_if_revise, n_autorev_tg, n_autorev_dispatch, n_rev_tg, n_rev_wa],
             conns,
         ),
     )
@@ -1713,6 +1809,9 @@ return [{
     deliverableHeadline: raw.deliverableHeadline || '',
     mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',
     strategySummary: raw.strategySummary || '',
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     parentIssueNumber: raw.parentIssueNumber || null,
     parentIssueUrl: raw.parentIssueUrl || '',
   }
@@ -1816,7 +1915,7 @@ return [{{
         [1760, 300],
     )
     # Clean expression without invalid cross-workflow node lookup:
-    n_next["parameters"]["jsonBody"] = '={{ JSON.stringify({ reportId: "REP-" + $("Parse Analytics AI Output").first().json.caseId, caseId: $("Parse Analytics AI Output").first().json.caseId, clientName: $("Parse Analytics AI Output").first().json.clientName, strategySummary: $("Parse Analytics AI Output").first().json.strategySummary, deliverableHeadline: $("Parse Analytics AI Output").first().json.deliverableHeadline, qaScore: $("Parse Analytics AI Output").first().json.qaScore, qaSummary: $("Parse Analytics AI Output").first().json.qaSummary, mediaStatus: $("Parse Analytics AI Output").first().json.mediaStatus, analyticsSummary: $("Parse Analytics AI Output").first().json.analyticsSummary, kpiPlan: $("Parse Analytics AI Output").first().json.kpiPlan, parentIssueNumber: $("Parse Analytics AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Analytics AI Output").first().json.parentIssueUrl }) }}'
+    n_next["parameters"]["jsonBody"] = '={{ JSON.stringify({ reportId: "REP-" + $("Parse Analytics AI Output").first().json.caseId, caseId: $("Parse Analytics AI Output").first().json.caseId, clientName: $("Parse Analytics AI Output").first().json.clientName, strategySummary: $("Parse Analytics AI Output").first().json.strategySummary, deliverableHeadline: $("Parse Analytics AI Output").first().json.deliverableHeadline, qaScore: $("Parse Analytics AI Output").first().json.qaScore, qaSummary: $("Parse Analytics AI Output").first().json.qaSummary, mediaStatus: $("Parse Analytics AI Output").first().json.mediaStatus, analyticsSummary: $("Parse Analytics AI Output").first().json.analyticsSummary, kpiPlan: $("Parse Analytics AI Output").first().json.kpiPlan, contact: $("Parse Analytics AI Output").first().json.contact, deliverToClient: $("Parse Analytics AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse Analytics AI Output").first().json.clientWhatsApp, parentIssueNumber: $("Parse Analytics AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Analytics AI Output").first().json.parentIssueUrl }) }}'
 
     conns = conn_chain(
         "Analytics Webhook",
@@ -1860,6 +1959,9 @@ return [{
     qaSummary: raw.qaSummary || 'Passed QA & compliance checks',
     mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',
     analyticsSummary: raw.analyticsSummary || 'KPI plan ready',
+    contact: raw.contact || 'Not provided',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
     parentIssueNumber: raw.parentIssueNumber || null,
     parentIssueUrl: raw.parentIssueUrl || '',
   }
@@ -1949,7 +2051,7 @@ return [{{
         "dispatch-gate3-approval",
         "Request CEO Gate 3 Approval",
         "approval-request",
-        '={{ JSON.stringify({ caseId: $("Parse Report AI Output").first().json.caseId, clientName: $("Parse Report AI Output").first().json.clientName, gateName: "Gate 3: Final Delivery & Publishing", actionType: "approve-final-delivery", priority: "critical", requestedBy: "Reporting AI (" + $("Parse Report AI Output").first().json.aiStatus.toUpperCase() + ")", description: $("Parse Report AI Output").first().json.executiveSummary, impact: "Approving closes the case and authorizes external delivery/publishing.", parentIssueNumber: $("Create GitHub Report").first().json.number, parentIssueUrl: $("Create GitHub Report").first().json.html_url, nextWebhookPath: "case-close", nextPayload: { caseId: $("Parse Report AI Output").first().json.caseId, clientName: $("Parse Report AI Output").first().json.clientName, reportId: $("Parse Report AI Output").first().json.reportId, reportIssueUrl: $("Create GitHub Report").first().json.html_url, parentIssueNumber: $("Parse Report AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Report AI Output").first().json.parentIssueUrl } }) }}',
+        '={{ JSON.stringify({ caseId: $("Parse Report AI Output").first().json.caseId, clientName: $("Parse Report AI Output").first().json.clientName, gateName: "Gate 3: Final Delivery & Publishing", actionType: "approve-final-delivery", priority: "critical", requestedBy: "Reporting AI (" + $("Parse Report AI Output").first().json.aiStatus.toUpperCase() + ")", description: $("Parse Report AI Output").first().json.executiveSummary, impact: "Approving closes the case and authorizes external delivery/publishing.", parentIssueNumber: $("Create GitHub Report").first().json.number, parentIssueUrl: $("Create GitHub Report").first().json.html_url, nextWebhookPath: "case-close", nextPayload: { caseId: $("Parse Report AI Output").first().json.caseId, clientName: $("Parse Report AI Output").first().json.clientName, reportId: $("Parse Report AI Output").first().json.reportId, reportIssueUrl: $("Create GitHub Report").first().json.html_url, deliverableHeadline: $("Parse Report AI Output").first().json.deliverableHeadline, executiveSummary: $("Parse Report AI Output").first().json.executiveSummary, contact: $("Parse Report AI Output").first().json.contact, deliverToClient: $("Parse Report AI Output").first().json.deliverToClient, clientWhatsApp: $("Parse Report AI Output").first().json.clientWhatsApp, parentIssueNumber: $("Parse Report AI Output").first().json.parentIssueNumber, parentIssueUrl: $("Parse Report AI Output").first().json.parentIssueUrl } }) }}',
         [1340, 300],
     )
 
@@ -1995,6 +2097,8 @@ return [{
     startDate: raw.startDate || new Date().toISOString(),
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || '',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
   }
 }];
 """.strip()
@@ -2025,7 +2129,7 @@ return [{
         "dispatch-to-intake",
         "Dispatch to Client Intake",
         "client-intake",
-        '={{ JSON.stringify({ caseId: $("Normalize Input").first().json.caseId, clientName: $("Normalize Input").first().json.clientName, scope: $("Normalize Input").first().json.scope, timeline: $("Normalize Input").first().json.timeline, budget: $("Normalize Input").first().json.budget, contact: $("Normalize Input").first().json.contact, mediaNeeded: $("Normalize Input").first().json.mediaNeeded, mediaBrief: $("Normalize Input").first().json.mediaBrief, source: "orchestrator" }) }}',
+        '={{ JSON.stringify({ caseId: $("Normalize Input").first().json.caseId, clientName: $("Normalize Input").first().json.clientName, scope: $("Normalize Input").first().json.scope, timeline: $("Normalize Input").first().json.timeline, budget: $("Normalize Input").first().json.budget, contact: $("Normalize Input").first().json.contact, deliverToClient: $("Normalize Input").first().json.deliverToClient, clientWhatsApp: $("Normalize Input").first().json.clientWhatsApp, mediaNeeded: $("Normalize Input").first().json.mediaNeeded, mediaBrief: $("Normalize Input").first().json.mediaBrief, source: "orchestrator" }) }}',
         [1080, 300],
     )
 
@@ -2060,12 +2164,16 @@ return [{
     initiatedBy: raw.initiatedBy || 'Master Orchestrator',
     mediaNeeded: Boolean(raw.mediaNeeded),
     mediaBrief: raw.mediaBrief || '',
+    deliverToClient: Boolean(raw.deliverToClient),
+    clientWhatsApp: raw.clientWhatsApp || '',
   }
 }];
 """.strip()
 
     norm_close_js = """
 const raw = $input.first().json.body ?? $input.first().json;
+const rawPhone = String(raw.clientWhatsApp || raw.contact || '').replace(/\\D/g, '');
+const deliverFlag = Boolean(raw.deliverToClient);
 return [{
   json: {
     caseId: raw.caseId || 'C-UNKNOWN',
@@ -2073,6 +2181,11 @@ return [{
     reportId: raw.reportId || 'N/A',
     reportIssueUrl: raw.reportIssueUrl || '',
     parentIssueUrl: raw.parentIssueUrl || '',
+    deliverableHeadline: raw.deliverableHeadline || 'Client Deliverable Package',
+    executiveSummary: raw.executiveSummary || 'All agreed deliverables completed and approved.',
+    deliverToClient: deliverFlag,
+    clientWhatsApp: rawPhone,
+    shouldDeliverClient: deliverFlag && rawPhone.length >= 10,
     closedAt: new Date().toISOString(),
   }
 }];
@@ -2122,10 +2235,41 @@ return [{
         '"CASE CLOSED: " + $("Normalize Close Input").first().json.caseId + " (" + $("Normalize Close Input").first().json.clientName + "). All 3 CEO gates passed! Summary: " + $("Create GitHub Closure Summary").first().json.html_url',
         [1080, 440],
     )
+    n_if_client = if_boolean_true(
+        "deliver-to-client-if",
+        "Deliver to Client?",
+        '={{ Boolean($("Normalize Close Input").first().json.shouldDeliverClient) }}',
+        [1300, 440],
+    )
+    n_client_wa = {
+        "parameters": {
+            "method": "POST",
+            "url": "https://api.alsakronline.com/message/sendText/alsakr",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpHeaderAuth",
+            "sendBody": True,
+            "specifyBody": "json",
+            "jsonBody": '={{ JSON.stringify({ number: $("Normalize Close Input").first().json.clientWhatsApp, text: "Hello " + $("Normalize Close Input").first().json.clientName + ",\\n\\nYour project (" + $("Normalize Close Input").first().json.caseId + ") — " + $("Normalize Close Input").first().json.deliverableHeadline + " — is complete and approved for delivery.\\n\\nSummary:\\n" + $("Normalize Close Input").first().json.executiveSummary + "\\n\\n— Al Sakr Virtual Office" }) }}',
+            "options": {"timeout": 15000},
+        },
+        "id": "send-client-delivery-wa",
+        "name": "Send Client Delivery Summary (WhatsApp)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [1520, 380],
+        "credentials": CREDS["evolution"],
+        "onError": "continueRegularOutput",
+    }
 
     conns = {}
     conns.update(conn_chain("Master Start Webhook", "Normalize Start Input", "Dispatch to Client Intake"))
-    conns.update(conn_chain("Case Close Webhook", "Normalize Close Input", "Create GitHub Closure Summary", "Notify CEO Case Closed (Telegram)", "Notify CEO Case Closed (WhatsApp)"))
+    conns.update(conn_chain("Case Close Webhook", "Normalize Close Input", "Create GitHub Closure Summary", "Notify CEO Case Closed (Telegram)", "Notify CEO Case Closed (WhatsApp)", "Deliver to Client?"))
+    conns["Deliver to Client?"] = {
+        "main": [
+            [{"node": "Send Client Delivery Summary (WhatsApp)", "type": "main", "index": 0}],
+            [],
+        ]
+    }
 
     save(
         "master-orchestrator-workflow.json",
@@ -2133,7 +2277,7 @@ return [{
             "master-orchestrator-workflow",
             "Master Orchestrator Workflow",
             "Single-entry master controller (/webhook/master-start) and Gate 3 case closure handler (/webhook/case-close)",
-            [n_start_trig, n_start_norm, n_start_dispatch, n_close_trig, n_close_norm, n_close_gh, n_close_tg, n_close_wa],
+            [n_start_trig, n_start_norm, n_start_dispatch, n_close_trig, n_close_norm, n_close_gh, n_close_tg, n_close_wa, n_if_client, n_client_wa],
             conns,
         ),
     )
@@ -2302,7 +2446,7 @@ const cpuPct = Number(oci.cpuPct || 0);
 const memPct = Number(oci.memPct || 0);
 
 const recs = [];
-if (diskPct >= 80) recs.push(`OCI root disk at ${diskPct}% (${oci.diskFreeGb || '?'} GB free) — archive ~2.0 GB legacy SQLite backups in /home/ubuntu/.`);
+if (diskPct >= 80) recs.push(`OCI root disk at ${diskPct}% (${oci.diskFreeGb || '?'} GB free) — review Docker images/volumes and logs.`);
 if (Number(k.pendingApprovals || 0) > 0) recs.push(`${k.pendingApprovals} pending CEO approval gate(s) awaiting review.`);
 if (Number(ft.n8nExecutionsToday || 0) >= 400) recs.push(`n8n daily executions approaching 450/500 guardrail (${ft.n8nExecutionsToday}).`);
 if (!recs.length) recs.push('All systems operating well within $0/month free-tier caps.');
@@ -2373,6 +2517,8 @@ return [{ json: { today, markdown, shortSummary } }];
         "parameters": {
             "method": "GET",
             "url": "https://n8n.alsakronline.com/office/api/overview?refresh=1",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpBasicAuth",
             "options": {"timeout": 20000},
         },
         "id": "fetch-live-overview",
@@ -2380,6 +2526,7 @@ return [{ json: { today, markdown, shortSummary } }];
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.2,
         "position": [440, 300],
+        "credentials": CREDS["office_auth"],
         "onError": "continueRegularOutput",
     }
     n_comp = code_node("compose-weekly", "Compose Weekly Review", compose_js, [680, 300])

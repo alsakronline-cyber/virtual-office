@@ -231,10 +231,12 @@ def get_oci_metrics():
 
 def fetch_n8n_data():
     if not N8N_API_KEY:
-        return [], []
+        return [], [], 0
     headers = {"X-N8N-API-KEY": N8N_API_KEY}
     workflows = []
     executions = []
+    execs_today = 0
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     try:
         _, wf_resp = http_json(f"{N8N_API_URL}/workflows?limit=100", headers=headers, timeout=10)
         for w in wf_resp.get("data", []):
@@ -250,9 +252,11 @@ def fetch_n8n_data():
         pass
 
     try:
-        _, ex_resp = http_json(f"{N8N_API_URL}/executions?limit=100", headers=headers, timeout=10)
+        _, ex_resp = http_json(f"{N8N_API_URL}/executions?limit=250", headers=headers, timeout=10)
         wf_names = {w["id"]: w["name"] for w in workflows}
         for e in ex_resp.get("data", []):
+            if str(e.get("startedAt") or "").startswith(today):
+                execs_today += 1
             if e.get("workflowId") in VO_WORKFLOW_IDS:
                 executions.append({
                     "id": e.get("id"),
@@ -265,39 +269,64 @@ def fetch_n8n_data():
                 })
     except Exception:
         pass
-    return workflows, executions
+    return workflows, executions, execs_today
 
 
-def get_free_tier_status(force=False):
+def get_free_tier_status(n8n_execs_today=0, force=False):
     now = time.time()
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    flow_credits_today = 0
+    cached_flow = None
     with _CACHE_LOCK:
-        if not force and (now - _FREETIER_CACHE["ts"] < 15) and _FREETIER_CACHE["data"]:
-            return _FREETIER_CACHE["data"]
-    data = {
-        "allowed": True,
-        "n8nExecutionsToday": 0,
-        "n8nLimit": 500,
-        "n8nThreshold": 450,
-        "flowCreditsToday": 0,
-        "flowLimit": 50,
-        "flowThreshold": 45,
-        "warning": "Within free-tier limits",
+        if not force and (now - _FREETIER_CACHE["ts"] < 30) and isinstance(_FREETIER_CACHE["data"], dict):
+            if _FREETIER_CACHE["data"].get("date") == today:
+                cached_flow = _FREETIER_CACHE["data"].get("flowCreditsToday")
+
+    if cached_flow is None:
+        flow_credits_today = 0
+        if N8N_API_KEY:
+            try:
+                _, wf = http_json(
+                    f"{N8N_API_URL}/workflows/xM0NGZV634M9H9AQ",
+                    headers={"X-N8N-API-KEY": N8N_API_KEY},
+                    timeout=8,
+                )
+                sd = wf.get("staticData") if isinstance(wf, dict) else {}
+                by_date = (sd or {}).get("global", {}).get("flowCreditsByDate", {})
+                if isinstance(by_date, dict):
+                    flow_credits_today = int(by_date.get(today, 0) or 0)
+            except Exception:
+                flow_credits_today = 0
+        with _CACHE_LOCK:
+            _FREETIER_CACHE["ts"] = now
+            _FREETIER_CACHE["data"] = {"date": today, "flowCreditsToday": flow_credits_today}
+    else:
+        flow_credits_today = int(cached_flow or 0)
+
+    n8n_limit = 500
+    n8n_threshold = 450
+    flow_limit = 50
+    flow_threshold = 45
+    n8n_blocked = n8n_execs_today >= n8n_threshold
+    flow_blocked = flow_credits_today >= flow_threshold
+    allowed = not (n8n_blocked or flow_blocked)
+
+    warnings = []
+    if n8n_blocked:
+        warnings.append(f"n8n executions reached {n8n_execs_today}/{n8n_limit} (90% threshold {n8n_threshold})")
+    if flow_blocked:
+        warnings.append(f"Google Flow credits {flow_credits_today} >= {flow_threshold}/{flow_limit} (90% threshold)")
+
+    return {
+        "allowed": allowed,
+        "n8nExecutionsToday": n8n_execs_today,
+        "n8nLimit": n8n_limit,
+        "n8nThreshold": n8n_threshold,
+        "flowCreditsToday": flow_credits_today,
+        "flowLimit": flow_limit,
+        "flowThreshold": flow_threshold,
+        "warning": "; ".join(warnings) if warnings else "Within free-tier limits",
     }
-    try:
-        _, resp = http_json(
-            f"{N8N_WEBHOOK_BASE}/free-tier-check",
-            method="POST",
-            body={"action": "status", "resource": "all", "caseId": "DASHBOARD"},
-            timeout=8,
-        )
-        if isinstance(resp, dict) and "n8nLimit" in resp:
-            data = resp
-    except Exception:
-        pass
-    with _CACHE_LOCK:
-        _FREETIER_CACHE["ts"] = now
-        _FREETIER_CACHE["data"] = data
-    return data
 
 
 def get_cached_github_issues(force=False):
@@ -379,13 +408,13 @@ def merge_clients_and_cases(crm_clients, parsed_cases):
 
 
 def build_overview(force_refresh=False):
-    workflows, executions = fetch_n8n_data()
+    workflows, executions, execs_today = fetch_n8n_data()
     agents = enrich_agents_with_n8n(load_agents(AGENTS_DIR), workflows, executions)
     issues = get_cached_github_issues(force=force_refresh)
     parsed = parse_cases_from_issues(issues)
     crm_clients = db_list_clients()
     clients = merge_clients_and_cases(crm_clients, parsed["cases"])
-    free_tier = get_free_tier_status(force=force_refresh)
+    free_tier = get_free_tier_status(n8n_execs_today=execs_today, force=force_refresh)
     oci = get_oci_metrics()
     reports = read_reports(REPORTS_DIR)
 

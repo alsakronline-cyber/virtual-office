@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'Marketing & automation case',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    initiatedBy: raw.initiatedBy || 'Master Orchestrator',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'Marketing & automation case',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    initiatedBy: raw.initiatedBy || 'Master Orchestrator',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n  }\n}];"
       },
       "id": "normalize-master-start",
       "name": "Normalize Start Input",
@@ -74,7 +74,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nreturn [{\n  json: {\n    caseId: raw.caseId || 'C-UNKNOWN',\n    clientName: raw.clientName || 'Unnamed Client',\n    reportId: raw.reportId || 'N/A',\n    reportIssueUrl: raw.reportIssueUrl || '',\n    parentIssueUrl: raw.parentIssueUrl || '',\n    closedAt: new Date().toISOString(),\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst rawPhone = String(raw.clientWhatsApp || raw.contact || '').replace(/\\D/g, '');\nconst deliverFlag = Boolean(raw.deliverToClient);\nreturn [{\n  json: {\n    caseId: raw.caseId || 'C-UNKNOWN',\n    clientName: raw.clientName || 'Unnamed Client',\n    reportId: raw.reportId || 'N/A',\n    reportIssueUrl: raw.reportIssueUrl || '',\n    parentIssueUrl: raw.parentIssueUrl || '',\n    deliverableHeadline: raw.deliverableHeadline || 'Client Deliverable Package',\n    executiveSummary: raw.executiveSummary || 'All agreed deliverables completed and approved.',\n    deliverToClient: deliverFlag,\n    clientWhatsApp: rawPhone,\n    shouldDeliverClient: deliverFlag && rawPhone.length >= 10,\n    closedAt: new Date().toISOString(),\n  }\n}];"
       },
       "id": "normalize-case-close",
       "name": "Normalize Close Input",
@@ -166,6 +166,69 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-deliver-to-client-if",
+              "leftValue": "={{ Boolean($(\"Normalize Close Input\").first().json.shouldDeliverClient) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "deliver-to-client-if",
+      "name": "Deliver to Client?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $(\"Normalize Close Input\").first().json.clientWhatsApp, text: \"Hello \" + $(\"Normalize Close Input\").first().json.clientName + \",\\n\\nYour project (\" + $(\"Normalize Close Input\").first().json.caseId + \") \u2014 \" + $(\"Normalize Close Input\").first().json.deliverableHeadline + \" \u2014 is complete and approved for delivery.\\n\\nSummary:\\n\" + $(\"Normalize Close Input\").first().json.executiveSummary + \"\\n\\n\u2014 Al Sakr Virtual Office\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "send-client-delivery-wa",
+      "name": "Send Client Delivery Summary (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        380
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -233,6 +296,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Notify CEO Case Closed (WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "Deliver to Client?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver to Client?": {
+      "main": [
+        [
+          {
+            "node": "Send Client Delivery Summary (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

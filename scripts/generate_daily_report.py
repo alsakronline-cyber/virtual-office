@@ -8,6 +8,7 @@ Usage:
     python scripts/generate_daily_report.py --snapshot-only
 """
 import argparse
+import base64
 import datetime
 import json
 import os
@@ -33,13 +34,19 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 CEO_PHONE = os.environ.get("CEO_PHONE", "+201023798567")
 OCI_OVERVIEW_URL = os.environ.get("OCI_OVERVIEW_URL", "https://n8n.alsakronline.com/office/api/overview")
+OFFICE_AUTH_USER = os.environ.get("OFFICE_AUTH_USER", "").strip()
+OFFICE_AUTH_PASS = os.environ.get("OFFICE_AUTH_PASS", "").strip()
 GUARDRAIL_URL = os.environ.get("GUARDRAIL_URL", "https://n8n.alsakronline.com/webhook/free-tier-check")
 
 
 def fetch_live_oci_snapshot():
+    headers = {}
+    if OFFICE_AUTH_USER and OFFICE_AUTH_PASS:
+        token = base64.b64encode(f"{OFFICE_AUTH_USER}:{OFFICE_AUTH_PASS}".encode("utf-8")).decode("ascii")
+        headers["Authorization"] = f"Basic {token}"
     try:
-        _, data = http_json(OCI_OVERVIEW_URL, timeout=10)
-        if isinstance(data, dict) and "agents" in data:
+        status, data = http_json(OCI_OVERVIEW_URL, headers=headers, timeout=10)
+        if 200 <= status < 300 and isinstance(data, dict) and "agents" in data:
             return data
     except Exception:
         pass

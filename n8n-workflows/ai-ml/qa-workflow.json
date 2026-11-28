@@ -1,7 +1,7 @@
 {
   "id": "qa-workflow",
   "name": "Quality Assurance Workflow",
-  "description": "AI/ML Manager QA & compliance check routes approved drafts to Analytics or alerts CEO on revision needed",
+  "description": "AI/ML Manager QA & compliance check routes approved drafts to Analytics, auto-revises up to 2x, or escalates to CEO",
   "nodes": [
     {
       "parameters": {
@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    qaId: raw.qaId || `QA-${caseId}`,\n    draftId: raw.draftId || `D-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    contentType: raw.contentType || 'Deliverable Draft',\n    headline: raw.headline || 'Draft Headline',\n    deliverableCopy: raw.deliverableCopy || '',\n    aiDisclosure: raw.aiDisclosure || '',\n    mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',\n    draftIssueUrl: raw.draftIssueUrl || '',\n    strategySummary: raw.strategySummary || '',\n    kpis: Array.isArray(raw.kpis) ? raw.kpis : ['Lead volume', 'Conversion rate'],\n    statusOverride: raw.status ? String(raw.status).toLowerCase() : '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    qaId: raw.qaId || `QA-${caseId}`,\n    draftId: raw.draftId || `D-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    contentType: raw.contentType || 'Deliverable Draft',\n    headline: raw.headline || 'Draft Headline',\n    deliverableCopy: raw.deliverableCopy || '',\n    aiDisclosure: raw.aiDisclosure || '',\n    mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',\n    draftIssueUrl: raw.draftIssueUrl || '',\n    strategySummary: raw.strategySummary || '',\n    executionSummary: raw.executionSummary || 'Campaign & automation draft package',\n    kpis: Array.isArray(raw.kpis) ? raw.kpis : ['Lead volume', 'Conversion rate'],\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    revisionCount: Number(raw.revisionCount || 0),\n    contact: raw.contact || 'Not provided',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n    statusOverride: raw.status ? String(raw.status).toLowerCase() : '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-qa",
       "name": "Normalize Input",
@@ -75,7 +75,7 @@
     },
     {
       "parameters": {
-        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  qualityScore: 85,\n  complianceCheck: 'PASS',\n  issuesFound: [],\n  recommendations: ['Confirm final metrics placeholders with client before launch'],\n  status: 'approved',\n  qaSummary: `Draft ${inp.draftId} passed baseline compliance and quality checks.`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst score = Number.isFinite(Number(parsed.qualityScore)) ? Number(parsed.qualityScore) : 85;\nconst compliance = String(parsed.complianceCheck || 'PASS').toUpperCase();\nconst computedStatus = (score >= 70 && compliance === 'PASS') ? 'approved' : 'needs-revision';\nconst finalStatus = inp.statusOverride === 'needs-revision' ? 'needs-revision' : (inp.statusOverride === 'approved' ? 'approved' : computedStatus);\nconst issues = Array.isArray(parsed.issuesFound) ? parsed.issuesFound : [];\nconst recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : fallback.recommendations;\nconst qaSummary = String(parsed.qaSummary || fallback.qaSummary);\n\nconst md = [\n  `=== Quality Assurance Report (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `QA ID: ${inp.qaId} | Draft ID: ${inp.draftId} | Case: ${inp.caseId}`,\n  `Client: ${inp.clientName} | Draft Issue: ${inp.draftIssueUrl || 'N/A'}`,\n  '',\n  `- **Quality Score:** ${score}/100`,\n  `- **Compliance Check:** ${compliance}`,\n  `- **Verdict:** ${finalStatus.toUpperCase()}`,\n  '',\n  '## Summary',\n  qaSummary,\n  '',\n  '## Issues Found',\n  ...(issues.length ? issues.map(i => `- ${i}`) : ['- None']),\n  '',\n  '## Recommendations',\n  ...recs.map(r => `- ${r}`),\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    qualityScore: score,\n    complianceCheck: compliance,\n    issuesFound: issues.length ? issues.join('; ') : 'None',\n    status: finalStatus,\n    qaSummary,\n    qaMarkdown: md,\n  }\n}];"
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  qualityScore: 85,\n  complianceCheck: 'PASS',\n  issuesFound: [],\n  recommendations: ['Confirm final metrics placeholders with client before launch'],\n  status: 'approved',\n  qaSummary: `Draft ${inp.draftId} passed baseline compliance and quality checks.`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst score = Number.isFinite(Number(parsed.qualityScore)) ? Number(parsed.qualityScore) : 85;\nconst compliance = String(parsed.complianceCheck || 'PASS').toUpperCase();\nconst computedStatus = (score >= 70 && compliance === 'PASS') ? 'approved' : 'needs-revision';\nconst finalStatus = inp.statusOverride === 'needs-revision' ? 'needs-revision' : (inp.statusOverride === 'approved' ? 'approved' : computedStatus);\nconst issues = Array.isArray(parsed.issuesFound) ? parsed.issuesFound : [];\nconst recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : fallback.recommendations;\nconst qaSummary = String(parsed.qaSummary || fallback.qaSummary);\nconst canAutoRevise = (finalStatus === 'needs-revision') && (inp.revisionCount < 2);\nconst nextRevisionCount = inp.revisionCount + 1;\nconst qaFeedbackText = [\n  issues.length ? 'Issues: ' + issues.join('; ') : '',\n  recs.length ? 'Recommendations: ' + recs.join('; ') : '',\n].filter(Boolean).join(' | ') || qaSummary;\n\nconst md = [\n  `=== Quality Assurance Report (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `QA ID: ${inp.qaId} | Draft ID: ${inp.draftId} | Case: ${inp.caseId} (Revision: ${inp.revisionCount})`,\n  `Client: ${inp.clientName} | Draft Issue: ${inp.draftIssueUrl || 'N/A'}`,\n  '',\n  `- **Quality Score:** ${score}/100`,\n  `- **Compliance Check:** ${compliance}`,\n  `- **Verdict:** ${finalStatus.toUpperCase()}`,\n  '',\n  '## Summary',\n  qaSummary,\n  '',\n  '## Issues Found',\n  ...(issues.length ? issues.map(i => `- ${i}`) : ['- None']),\n  '',\n  '## Recommendations',\n  ...recs.map(r => `- ${r}`),\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    qualityScore: score,\n    complianceCheck: compliance,\n    issuesFound: issues.length ? issues.join('; ') : 'None',\n    status: finalStatus,\n    canAutoRevise,\n    nextRevisionCount,\n    qaFeedbackText,\n    qaSummary,\n    qaMarkdown: md,\n  }\n}];"
       },
       "id": "parse-qa",
       "name": "Parse QA AI Output",
@@ -155,7 +155,7 @@
         "url": "http://127.0.0.1:5678/webhook/analytics-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ analyticsId: \"A-\" + $(\"Parse QA AI Output\").first().json.caseId, caseId: $(\"Parse QA AI Output\").first().json.caseId, clientName: $(\"Parse QA AI Output\").first().json.clientName, kpis: $(\"Parse QA AI Output\").first().json.kpis, qaScore: $(\"Parse QA AI Output\").first().json.qualityScore, qaSummary: $(\"Parse QA AI Output\").first().json.qaSummary, deliverableHeadline: $(\"Parse QA AI Output\").first().json.headline, mediaStatus: $(\"Parse QA AI Output\").first().json.mediaStatus, strategySummary: $(\"Parse QA AI Output\").first().json.strategySummary, period: \"Initial Delivery Baseline\", parentIssueNumber: $(\"Parse QA AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse QA AI Output\").first().json.parentIssueUrl }) }}",
+        "jsonBody": "={{ JSON.stringify({ analyticsId: \"A-\" + $(\"Parse QA AI Output\").first().json.caseId, caseId: $(\"Parse QA AI Output\").first().json.caseId, clientName: $(\"Parse QA AI Output\").first().json.clientName, kpis: $(\"Parse QA AI Output\").first().json.kpis, qaScore: $(\"Parse QA AI Output\").first().json.qualityScore, qaSummary: $(\"Parse QA AI Output\").first().json.qaSummary, deliverableHeadline: $(\"Parse QA AI Output\").first().json.headline, mediaStatus: $(\"Parse QA AI Output\").first().json.mediaStatus, strategySummary: $(\"Parse QA AI Output\").first().json.strategySummary, contact: $(\"Parse QA AI Output\").first().json.contact, deliverToClient: $(\"Parse QA AI Output\").first().json.deliverToClient, clientWhatsApp: $(\"Parse QA AI Output\").first().json.clientWhatsApp, period: \"Initial Delivery Baseline\", parentIssueNumber: $(\"Parse QA AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse QA AI Output\").first().json.parentIssueUrl }) }}",
         "options": {
           "timeout": 20000
         }
@@ -166,13 +166,90 @@
       "typeVersion": 4.2,
       "position": [
         1560,
-        200
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-can-auto-revise-if",
+              "leftValue": "={{ Boolean($(\"Parse QA AI Output\").first().json.canAutoRevise) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "can-auto-revise-if",
+      "name": "Can Auto-Revise?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        440
       ]
     },
     {
       "parameters": {
         "chatId": "1896671921",
-        "text": "={{ \"\u26a0\ufe0f AI QA flagged revision needed for case \" + $(\"Parse QA AI Output\").first().json.caseId + \" (Score: \" + $(\"Parse QA AI Output\").first().json.qualityScore + \"/100).\\nIssues: \" + $(\"Parse QA AI Output\").first().json.issuesFound + \"\\nIssue: \" + $(\"Create GitHub QA Report\").first().json.html_url }}",
+        "text": "={{ \"\ud83d\udd04 AI QA flagged revision for \" + $(\"Parse QA AI Output\").first().json.caseId + \" (Score: \" + $(\"Parse QA AI Output\").first().json.qualityScore + \"/100). Auto-revising draft (attempt \" + $(\"Parse QA AI Output\").first().json.nextRevisionCount + \"/2).\\nFeedback: \" + $(\"Parse QA AI Output\").first().json.qaFeedbackText }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "notify-auto-revise-tg",
+      "name": "Notify CEO Auto-Revision (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1800,
+        340
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/draft-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ draftId: \"D-\" + $(\"Parse QA AI Output\").first().json.caseId + \"-R\" + $(\"Parse QA AI Output\").first().json.nextRevisionCount, caseId: $(\"Parse QA AI Output\").first().json.caseId, clientName: $(\"Parse QA AI Output\").first().json.clientName, strategySummary: $(\"Parse QA AI Output\").first().json.strategySummary, executionSummary: $(\"Parse QA AI Output\").first().json.executionSummary, kpis: $(\"Parse QA AI Output\").first().json.kpis, mediaNeeded: $(\"Parse QA AI Output\").first().json.mediaNeeded, mediaBrief: $(\"Parse QA AI Output\").first().json.mediaBrief, revisionCount: $(\"Parse QA AI Output\").first().json.nextRevisionCount, qaFeedback: $(\"Parse QA AI Output\").first().json.qaFeedbackText, contact: $(\"Parse QA AI Output\").first().json.contact, deliverToClient: $(\"Parse QA AI Output\").first().json.deliverToClient, clientWhatsApp: $(\"Parse QA AI Output\").first().json.clientWhatsApp, parentIssueNumber: $(\"Parse QA AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse QA AI Output\").first().json.parentIssueUrl }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "dispatch-auto-revision",
+      "name": "Dispatch Auto-Revision to Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2040,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "1896671921",
+        "text": "={{ \"\u26a0\ufe0f AI QA flagged revision needed for case \" + $(\"Parse QA AI Output\").first().json.caseId + \" after max auto-revisions (Score: \" + $(\"Parse QA AI Output\").first().json.qualityScore + \"/100).\\nIssues: \" + $(\"Parse QA AI Output\").first().json.issuesFound + \"\\nIssue: \" + $(\"Create GitHub QA Report\").first().json.html_url }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -182,8 +259,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1560,
-        420
+        1800,
+        560
       ],
       "credentials": {
         "telegramApi": {
@@ -200,7 +277,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"QA flagged revision for case \" + $(\"Parse QA AI Output\").first().json.caseId + \" (Score \" + $(\"Parse QA AI Output\").first().json.qualityScore + \"/100): \" + $(\"Parse QA AI Output\").first().json.issuesFound }) }}",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"QA halted after max revisions for case \" + $(\"Parse QA AI Output\").first().json.caseId + \" (Score \" + $(\"Parse QA AI Output\").first().json.qualityScore + \"/100): \" + $(\"Parse QA AI Output\").first().json.issuesFound }) }}",
         "options": {
           "timeout": 15000
         }
@@ -210,8 +287,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1780,
-        420
+        2040,
+        560
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -300,7 +377,36 @@
         ],
         [
           {
+            "node": "Can Auto-Revise?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can Auto-Revise?": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Auto-Revision (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Notify CEO QA Revision Needed (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Auto-Revision (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Auto-Revision to Draft",
             "type": "main",
             "index": 0
           }

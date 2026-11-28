@@ -1,45 +1,37 @@
 {
   "mode": "snapshot",
-  "generatedAt": "2026-11-28T17:22:13.252921+00:00",
+  "generatedAt": "2026-11-28T22:02:03.887381+00:00",
   "repo": "alsakronline-cyber/virtual-office",
   "n8nUrl": "https://n8n.alsakronline.com",
   "oci": {
     "cpuCores": 4,
-    "load1": 1.94,
-    "cpuPct": 48.5,
+    "load1": 1.92,
+    "cpuPct": 48.0,
     "memTotalGb": 23.4,
-    "memUsedGb": 12.1,
-    "memPct": 51.6,
+    "memUsedGb": 11.8,
+    "memPct": 50.4,
     "diskTotalGb": 96.7,
-    "diskUsedGb": 82.2,
-    "diskFreeGb": 14.5,
-    "diskPct": 85.0,
-    "uptimeDays": 143.9
+    "diskUsedGb": 80.3,
+    "diskFreeGb": 16.4,
+    "diskPct": 83.0,
+    "uptimeDays": 144.1
   },
   "freeTier": {
     "allowed": true,
-    "action": "status",
-    "resource": "all",
-    "caseId": "DASHBOARD",
-    "date": "2026-11-28",
-    "n8nBlocked": false,
-    "flowBlocked": false,
-    "n8nExecutionsToday": 82,
+    "n8nExecutionsToday": 103,
     "n8nLimit": 500,
     "n8nThreshold": 450,
     "flowCreditsToday": 0,
-    "flowRequested": 0,
     "flowLimit": 50,
     "flowThreshold": 45,
-    "warning": "Within free-tier limits",
-    "shouldAlert": false
+    "warning": "Within free-tier limits"
   },
   "kpis": {
     "activeWorkflows": 15,
     "totalWorkflows": 15,
     "totalClients": 3,
-    "totalCases": 4,
-    "activeCases": 2,
+    "totalCases": 5,
+    "activeCases": 3,
     "closedCases": 2,
     "pendingApprovals": 1,
     "openFlowJobs": 1,
@@ -50,91 +42,91 @@
       "id": "analytics-workflow",
       "name": "Analytics Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.441Z"
+      "updatedAt": "2026-11-28T22:00:24.568Z"
     },
     {
       "id": "approval-queue",
       "name": "CEO Approval Queue",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.322Z"
+      "updatedAt": "2026-11-28T22:00:24.025Z"
     },
     {
       "id": "intake-workflow",
       "name": "Client Intake Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:21.188Z"
+      "updatedAt": "2026-11-28T22:00:26.106Z"
     },
     {
       "id": "draft-creation-workflow",
       "name": "Draft Creation Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:21.085Z"
+      "updatedAt": "2026-11-28T22:00:25.883Z"
     },
     {
       "id": "emergency-stop-workflow",
       "name": "Emergency Stop Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:22.260Z"
+      "updatedAt": "2026-11-28T22:00:24.358Z"
     },
     {
       "id": "xM0NGZV634M9H9AQ",
       "name": "Free Tier Guardrail",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.573Z"
+      "updatedAt": "2026-11-28T22:00:24.784Z"
     },
     {
       "id": "iQsv9f1VWtG4azYD",
       "name": "Master Orchestrator Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:19.964Z"
+      "updatedAt": "2026-11-28T22:00:26.341Z"
     },
     {
       "id": "orchestrator-workflow",
       "name": "Orchestrator Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:21.298Z"
+      "updatedAt": "2026-11-28T22:00:26.533Z"
     },
     {
       "id": "qa-workflow",
       "name": "Quality Assurance Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.216Z"
+      "updatedAt": "2026-11-28T22:00:23.744Z"
     },
     {
       "id": "reporting-workflow",
       "name": "Reporting Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.677Z"
+      "updatedAt": "2026-11-28T22:00:25.004Z"
     },
     {
       "id": "research-workflow",
       "name": "Research Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:22.156Z"
+      "updatedAt": "2026-11-28T22:01:01.758Z"
     },
     {
       "id": "strategy-workflow",
       "name": "Strategy Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.791Z"
+      "updatedAt": "2026-11-28T22:00:25.204Z"
     },
     {
       "id": "task-planning-workflow",
       "name": "Task Planning Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:20.890Z"
+      "updatedAt": "2026-11-28T22:00:25.427Z"
     },
     {
       "id": "gSbaZfzzzjoQGvlc",
       "name": "Telegram CEO Intake",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:21.421Z"
+      "updatedAt": "2026-11-28T22:01:04.096Z"
     },
     {
       "id": "Mg05HCGSeLZUnyoJ",
       "name": "Weekly CEO Review Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T13:52:21.024Z"
+      "updatedAt": "2026-11-28T22:00:25.629Z"
     }
   ],
   "agents": [
@@ -321,10 +313,10 @@
         "row": 0
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 53,
-      "totalRuns": 53,
+      "runsToday": 72,
+      "totalRuns": 72,
       "successRate": 100,
-      "lastRunAt": "2026-11-28T14:13:23.984Z",
+      "lastRunAt": "2026-11-28T22:01:47.609Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -504,10 +496,10 @@
         "row": 1
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 5,
-      "totalRuns": 5,
+      "runsToday": 6,
+      "totalRuns": 6,
       "successRate": 100,
-      "lastRunAt": "2026-11-28T13:53:02.710Z",
+      "lastRunAt": "2026-11-28T22:01:33.769Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -1703,6 +1695,62 @@
   ],
   "cases": [
     {
+      "caseId": "TEST-CLOSE-001",
+      "clientName": "Smoke Test",
+      "serviceType": "",
+      "budget": "",
+      "timeline": "",
+      "contact": "",
+      "scope": "",
+      "mediaNeeded": false,
+      "mediaBrief": "",
+      "mediaStatus": "",
+      "qaScore": null,
+      "aiStatus": "",
+      "createdAt": "2026-11-28T22:01:40Z",
+      "updatedAt": "2026-11-28T22:01:45Z",
+      "stages": {
+        "gate1": {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 37,
+          "title": "[APPROVAL] Auto-Close Verification: TEST-CLOSE-001 (Smoke Test)",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/37",
+          "createdAt": "2026-11-28T22:01:40Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: TEST-CLOSE-001\nClient: Smoke Test\nGate: Auto-Close Verification\nAction: smoke-test\nPriority: low\nRequested By: virtual-office\nParent Issue: N/A\n\nDescription:\nVerify auto-close on approval\n\nImpact:\nBlocks next pipeline stage until approved."
+        }
+      },
+      "stageList": [
+        {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 37,
+          "title": "[APPROVAL] Auto-Close Verification: TEST-CLOSE-001 (Smoke Test)",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/37",
+          "createdAt": "2026-11-28T22:01:40Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: TEST-CLOSE-001\nClient: Smoke Test\nGate: Auto-Close Verification\nAction: smoke-test\nPriority: low\nRequested By: virtual-office\nParent Issue: N/A\n\nDescription:\nVerify auto-close on approval\n\nImpact:\nBlocks next pipeline stage until approved."
+        }
+      ],
+      "completedStages": [
+        "gate1"
+      ],
+      "progressPct": 17,
+      "currentStage": "Gate 1 (Budget)",
+      "status": "In Progress"
+    },
+    {
       "caseId": "TEST-AI-002",
       "clientName": "Al Sakr Packaging",
       "serviceType": "Marketing + AI Automation",
@@ -2860,6 +2908,195 @@
   ],
   "recentExecutions": [
     {
+      "id": "108",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T22:01:47.609Z",
+      "stoppedAt": "2026-11-28T22:01:47.688Z"
+    },
+    {
+      "id": "107",
+      "workflowId": "approval-queue",
+      "workflowName": "CEO Approval Queue",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T22:01:39.984Z",
+      "stoppedAt": "2026-11-28T22:01:46.527Z"
+    },
+    {
+      "id": "106",
+      "workflowId": "Mg05HCGSeLZUnyoJ",
+      "workflowName": "Weekly CEO Review Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T22:01:33.769Z",
+      "stoppedAt": "2026-11-28T22:01:39.428Z"
+    },
+    {
+      "id": "105",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:56:58.112Z",
+      "stoppedAt": "2026-11-28T21:56:58.184Z"
+    },
+    {
+      "id": "104",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:55:56.868Z",
+      "stoppedAt": "2026-11-28T21:55:56.919Z"
+    },
+    {
+      "id": "103",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:54:57.626Z",
+      "stoppedAt": "2026-11-28T21:54:57.676Z"
+    },
+    {
+      "id": "102",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:53:56.722Z",
+      "stoppedAt": "2026-11-28T21:53:56.842Z"
+    },
+    {
+      "id": "101",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:53:25.665Z",
+      "stoppedAt": "2026-11-28T21:53:25.723Z"
+    },
+    {
+      "id": "100",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:53:05.856Z",
+      "stoppedAt": "2026-11-28T21:53:05.909Z"
+    },
+    {
+      "id": "99",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:52:46.363Z",
+      "stoppedAt": "2026-11-28T21:52:46.418Z"
+    },
+    {
+      "id": "98",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:52:21.476Z",
+      "stoppedAt": "2026-11-28T21:52:21.523Z"
+    },
+    {
+      "id": "97",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:51:56.983Z",
+      "stoppedAt": "2026-11-28T21:51:57.031Z"
+    },
+    {
+      "id": "96",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:50:56.640Z",
+      "stoppedAt": "2026-11-28T21:50:56.687Z"
+    },
+    {
+      "id": "95",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:50:36.458Z",
+      "stoppedAt": "2026-11-28T21:50:36.508Z"
+    },
+    {
+      "id": "94",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:50:15.630Z",
+      "stoppedAt": "2026-11-28T21:50:15.683Z"
+    },
+    {
+      "id": "93",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:49:55.636Z",
+      "stoppedAt": "2026-11-28T21:49:55.687Z"
+    },
+    {
+      "id": "92",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:49:35.314Z",
+      "stoppedAt": "2026-11-28T21:49:35.423Z"
+    },
+    {
+      "id": "91",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:49:15.677Z",
+      "stoppedAt": "2026-11-28T21:49:15.737Z"
+    },
+    {
+      "id": "90",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:48:56.002Z",
+      "stoppedAt": "2026-11-28T21:48:56.142Z"
+    },
+    {
+      "id": "89",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T21:48:36.188Z",
+      "stoppedAt": "2026-11-28T21:48:36.381Z"
+    },
+    {
+      "id": "88",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-28T17:22:14.546Z",
+      "stoppedAt": "2026-11-28T17:22:14.634Z"
+    },
+    {
       "id": "87",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
@@ -2894,202 +3131,13 @@
       "mode": "webhook",
       "startedAt": "2026-11-28T14:12:39.384Z",
       "stoppedAt": "2026-11-28T14:12:39.438Z"
-    },
-    {
-      "id": "83",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:12:19.557Z",
-      "stoppedAt": "2026-11-28T14:12:19.752Z"
-    },
-    {
-      "id": "82",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:11:59.450Z",
-      "stoppedAt": "2026-11-28T14:11:59.524Z"
-    },
-    {
-      "id": "81",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:11:36.961Z",
-      "stoppedAt": "2026-11-28T14:11:37.037Z"
-    },
-    {
-      "id": "80",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:10:57.291Z",
-      "stoppedAt": "2026-11-28T14:10:57.350Z"
-    },
-    {
-      "id": "79",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:09:57.242Z",
-      "stoppedAt": "2026-11-28T14:09:57.316Z"
-    },
-    {
-      "id": "78",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:08:58.041Z",
-      "stoppedAt": "2026-11-28T14:08:58.098Z"
-    },
-    {
-      "id": "77",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:07:57.161Z",
-      "stoppedAt": "2026-11-28T14:07:57.266Z"
-    },
-    {
-      "id": "76",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:06:57.238Z",
-      "stoppedAt": "2026-11-28T14:06:57.408Z"
-    },
-    {
-      "id": "75",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:05:58.077Z",
-      "stoppedAt": "2026-11-28T14:05:58.133Z"
-    },
-    {
-      "id": "74",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:04:57.187Z",
-      "stoppedAt": "2026-11-28T14:04:57.270Z"
-    },
-    {
-      "id": "73",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:03:57.398Z",
-      "stoppedAt": "2026-11-28T14:03:57.447Z"
-    },
-    {
-      "id": "72",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:02:57.925Z",
-      "stoppedAt": "2026-11-28T14:02:57.999Z"
-    },
-    {
-      "id": "71",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:01:57.296Z",
-      "stoppedAt": "2026-11-28T14:01:57.376Z"
-    },
-    {
-      "id": "70",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T14:00:57.395Z",
-      "stoppedAt": "2026-11-28T14:00:57.524Z"
-    },
-    {
-      "id": "69",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:59:58.090Z",
-      "stoppedAt": "2026-11-28T13:59:58.142Z"
-    },
-    {
-      "id": "68",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:58:57.268Z",
-      "stoppedAt": "2026-11-28T13:58:57.350Z"
-    },
-    {
-      "id": "67",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:57:57.916Z",
-      "stoppedAt": "2026-11-28T13:57:57.969Z"
-    },
-    {
-      "id": "66",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:56:57.399Z",
-      "stoppedAt": "2026-11-28T13:56:57.556Z"
-    },
-    {
-      "id": "65",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:55:56.927Z",
-      "stoppedAt": "2026-11-28T13:55:56.973Z"
-    },
-    {
-      "id": "64",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:54:55.405Z",
-      "stoppedAt": "2026-11-28T13:54:55.650Z"
-    },
-    {
-      "id": "63",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T13:53:49.860Z",
-      "stoppedAt": "2026-11-28T13:53:49.905Z"
     }
   ],
   "reports": [
     {
       "filename": "daily-2026-11-28.md",
       "date": "2026-11-28",
-      "content": "# Virtual Office Daily Report — 2026-11-28\n\nGenerated: `2026-11-28T17:22:13.252921+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 4 (2 active, 2 closed)\n- **Pending CEO Approval Gates:** 1\n- **Open Google Flow Media Jobs:** 1\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **TEST-AI-001** (Al Sakr Packaging) — 4. Task Plan (50%) | Status: In Progress\n- **TEST-E2E-001** (E2E Smoke Test) — Gate 1 (Budget) (17%) | Status: Awaiting CEO Approval\n\n## Pending CEO Approvals\n- #2 **TEST-E2E-001** (Gate 1 (Budget)): E2E Smoke Test — https://github.com/alsakronline-cyber/virtual-office/issues/2\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 82/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 48.5% CPU · 51.6% RAM · 85.0% Disk (14.5 GB free)\n- **Active Workflows:** 15/15\n"
+      "content": "# Virtual Office Daily Report — 2026-11-28\n\nGenerated: `2026-11-28T13:29:40.260560+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 4 (2 active, 2 closed)\n- **Pending CEO Approval Gates:** 1\n- **Open Google Flow Media Jobs:** 1\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **TEST-AI-001** (Al Sakr Packaging) — 4. Task Plan (50%) | Status: In Progress\n- **TEST-E2E-001** (E2E Smoke Test) — Gate 1 (Budget) (17%) | Status: Awaiting CEO Approval\n\n## Pending CEO Approvals\n- #2 **TEST-E2E-001** (Gate 1 (Budget)): E2E Smoke Test — https://github.com/alsakronline-cyber/virtual-office/issues/2\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 41/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 46.5% CPU · 48.8% RAM · 84.9% Disk (14.6 GB free)\n- **Active Workflows:** 14/14\n"
     },
     {
       "filename": "daily-2026-11-27.md",

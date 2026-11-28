@@ -1,7 +1,7 @@
 {
   "id": "approval-queue",
   "name": "CEO Approval Queue",
-  "description": "Tracks pending CEO approvals via GitHub Issues + Telegram inline buttons + WhatsApp alerts and gates downstream stages",
+  "description": "Tracks pending CEO approvals via GitHub Issues + Telegram inline buttons + WhatsApp alerts and auto-closes resolved approval issues",
   "nodes": [
     {
       "parameters": {
@@ -211,7 +211,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        1780,
+        1760,
         180
       ],
       "credentials": {
@@ -220,6 +220,34 @@
           "name": "GitHub Account"
         }
       }
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
+        "operation": "edit",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "issueNumber": "={{ $(\"Create Approval GitHub Issue\").first().json.number }}",
+        "editFields": {
+          "state": "closed"
+        }
+      },
+      "id": "close-approved-issue",
+      "name": "Close Approved GitHub Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        180
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -234,7 +262,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2000,
+        2100,
         180
       ],
       "credentials": {
@@ -274,7 +302,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2220,
+        2300,
         180
       ]
     },
@@ -294,7 +322,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2440,
+        2520,
         140
       ]
     },
@@ -313,7 +341,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        1780,
+        1760,
         440
       ],
       "credentials": {
@@ -322,6 +350,34 @@
           "name": "GitHub Account"
         }
       }
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
+        "operation": "edit",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "issueNumber": "={{ $(\"Create Approval GitHub Issue\").first().json.number }}",
+        "editFields": {
+          "state": "closed"
+        }
+      },
+      "id": "close-rejected-issue",
+      "name": "Close Rejected GitHub Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        440
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -336,7 +392,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2000,
+        2100,
         440
       ],
       "credentials": {
@@ -364,7 +420,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2220,
+        2300,
         440
       ],
       "credentials": {
@@ -465,6 +521,17 @@
       "main": [
         [
           {
+            "node": "Close Approved GitHub Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close Approved GitHub Issue": {
+      "main": [
+        [
+          {
             "node": "Notify CEO Approved (Telegram)",
             "type": "main",
             "index": 0
@@ -496,6 +563,17 @@
       ]
     },
     "Comment Rejected on GitHub Issue": {
+      "main": [
+        [
+          {
+            "node": "Close Rejected GitHub Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close Rejected GitHub Issue": {
       "main": [
         [
           {

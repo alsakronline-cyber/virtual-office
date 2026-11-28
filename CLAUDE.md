@@ -30,6 +30,7 @@ All Virtual Office workflows must reference these exact credential names/IDs in 
 - **OpenRouter (Stage 3 AI Agents):** `OpenRouter account` (`id: nP6xMOBjUa0Ijbzn`, type `openRouterApi`)
 - **Evolution API (WhatsApp):** `Evolution API` (`id: lcwcNIUzl6Bw1cwY`, type `httpHeaderAuth`, header `apikey`)
 - **n8n Local REST API (Emergency Stop):** `n8n Local API` (`id: 93WQxDJB8IKZx4UX`, type `httpHeaderAuth`, header `X-N8N-API-KEY`)
+- **Live Dashboard Basic Auth:** `Virtual Office Dashboard` (`id: tOnXvzzerkAyxFVB`, type `httpBasicAuth`, user `ceo`)
 
 ---
 
@@ -41,11 +42,11 @@ All Virtual Office workflows must reference these exact credential names/IDs in 
    - **⛔ GATE 2 — CEO Strategy Approval** (`approval-queue`) → pauses up to 48h for Telegram Approve/Reject button
 4. **Task Planning** (`task-planning-workflow`, `POST /webhook/task-planning-request`) → GitHub Task Plan Issue + CEO Telegram & WhatsApp
 5. **Draft Creation** (`draft-creation-workflow`, `POST /webhook/draft-request`) → GitHub Draft Issue (includes optional Google Flow media brief/handoff)
-6. **Quality Assurance** (`qa-workflow`, `POST /webhook/qa-request`) → GitHub QA Report (`approved` continues to Analytics; `needs-revision` halts & alerts CEO)
+6. **Quality Assurance** (`qa-workflow`, `POST /webhook/qa-request`) → GitHub QA Report (`approved` continues to Analytics; `needs-revision` auto-revises via Draft Creation up to 2x before halting & escalating to CEO)
 7. **Analytics** (`analytics-workflow`, `POST /webhook/analytics-request`) → GitHub Analytics Issue + CEO Telegram & WhatsApp
 8. **Reporting** (`reporting-workflow`, `POST /webhook/report-request`) → GitHub Final Report Issue
-   - **⛔ GATE 3 — CEO Final Delivery & Publishing Approval** (`approval-queue`) → pauses up to 48h for Telegram Approve/Reject button
-9. **Case Closure** (`master-orchestrator-workflow`, `POST /webhook/case-close`) → GitHub Closure Summary (`closed` label) + CEO Telegram & WhatsApp confirmation.
+   - **⛔ GATE 3 — CEO Final Delivery & Publishing Approval** (`approval-queue`) → pauses up to 48h for Telegram Approve/Reject button (all `[APPROVAL]` issues auto-close on decision)
+9. **Case Closure** (`master-orchestrator-workflow`, `POST /webhook/case-close`) → GitHub Closure Summary (`closed` label) + CEO Telegram & WhatsApp confirmation (+ optional client WhatsApp summary when `deliverToClient: true`).
 
 ### Entrypoints & Safety Controls
 - **Telegram CEO Bot** (`telegram-ceo-intake`): `/newcase Client | Scope | Budget | Timeline`, `/stop [reason]`, `/help`
@@ -74,8 +75,10 @@ All Virtual Office workflows must reference these exact credential names/IDs in 
 
 ---
 
-## 7. Deferred Security Checklist (To Execute When Requested)
-- [ ] Revoke & rotate the exposed n8n `agency` API key (`SXnJ5g5mSZivW5Il`) and remove hardcoded JWTs from `import_all.py` / `import-workflows.py`.
-- [ ] Make `alsakronline-cyber/virtual-office` private on GitHub (or scrub secrets from git history).
-- [ ] Delete untracked `cookies.txt` files locally (already added to `.gitignore`).
-- [ ] Bind n8n to `127.0.0.1:5678` in compose, remove raw `iptables` ACCEPT rules on `5678`/`8088`, remove stopped `n8n-caddy`, and review/archive ~2.1 GB old `n8n-db-backup-*.sqlite` files (disk at 85%).
+## 7. Security & Hardening Checklist
+- [x] Remove hardcoded JWT API keys from `n8n-workflows/import_all.py` (reads `N8N_API_KEY` from env).
+- [x] Delete untracked `cookies.txt` files locally (`.gitignore` already excludes `cookies.txt` and `.env`).
+- [x] Protect live OCI dashboard (`https://n8n.alsakronline.com/office/`) behind Nginx HTTP Basic Auth (`/etc/nginx/.htpasswd_office`) and wire `Virtual Office Dashboard` (`httpBasicAuth`) into `Weekly CEO Review Workflow`.
+- [x] Bind n8n to `127.0.0.1:5678` in compose, remove raw `iptables` ACCEPT rules on `5678`/`8088`, remove stopped `n8n-caddy`, and remove ~2.0 GB legacy `n8n-db-backup-*.sqlite` files (disk reduced 85% → 83%).
+- [ ] **Manual CEO Action:** Rotate the exposed n8n `agency` API key (`SXnJ5g5mSZivW5Il`) in n8n UI (Settings → n8n API), then update `n8n Local API` (`93WQxDJB8IKZx4UX`) and `/home/ubuntu/virtual-office-dashboard/.env`.
+- [ ] **Optional Visibility Choice:** GitHub Free disables GitHub Pages if a repo becomes private — keep public for GitHub Pages + scrubbed secrets, or upgrade/switch to Cloudflare Pages if making the repo private.
