@@ -7,9 +7,12 @@
 cookies.txt
 **/cookies.txt
 
-# Docker volumes
+# Docker volumes & runtime DBs
 **/data/
+!docs/data/
+!docs/data/**
 **/volumes/
+dashboard/data/
 
 # Logs & Python cache
 *.log
