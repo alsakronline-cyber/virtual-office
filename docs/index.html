@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Office — Command Center &amp; 2D Isometric Studio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1526;
+      --card: #121b30;
+      --card-2: #17233d;
+      --border: #243356;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #111b36 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: grid; place-items: center; font-weight: 800; font-size: 1rem;
+      box-shadow: 0 0 20px rgba(59,130,246,0.35);
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; letter-spacing: -0.01em; }
+    .brand small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot.live { animation: pulse 1.8s infinite; }
+    .dot.static { background: var(--amber); }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.3); } }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 7px 13px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--blue); background: #1c2b4a; }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.primary:hover { background: #2563eb; }
+    .btn.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .btn.danger:hover { background: rgba(239,68,68,0.28); }
+
+    /* KPI Strip & Nav */
+    .container { max-width: 1440px; margin: 0 auto; padding: 18px 24px 48px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex; gap: 8px; border-bottom: 1px solid var(--border);
+      margin-bottom: 20px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 10px 16px; font-size: 0.9rem; font-weight: 600; border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--blue); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Tables */
+    .grid-2 { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; }
+    .grid-equal-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    @media (max-width: 1024px) { .grid-2, .grid-equal-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card-head h2, .card-head h3 { margin: 0; font-size: 1rem; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.25);
+    }
+    .badge.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+    .badge.warn { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .badge.err { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .badge.info { background: rgba(59,130,246,0.15); color: #93c5fd; border-color: rgba(59,130,246,0.35); }
+    .badge.purple { background: rgba(139,92,246,0.15); color: #c4b5fd; border-color: rgba(139,92,246,0.35); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid rgba(36,51,86,0.55); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* Progress Bar */
+    .prog-wrap { width: 100%; background: #0a1020; border-radius: 999px; height: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 0.3s; }
+    .prog-fill.warn { background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+    /* Isometric Office SVG */
+    .office-wrap {
+      background: radial-gradient(circle at center, #131f3b 0%, #090e1c 80%);
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; position: relative;
+    }
+    svg.iso-office { width: 100%; height: auto; display: block; user-select: none; }
+    .iso-room { cursor: pointer; transition: filter 0.2s; }
+    .iso-room:hover { filter: brightness(1.18); }
+    @keyframes floatBot { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    .bot-float { animation: floatBot 2.6s ease-in-out infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -40; } }
+    .flow-line { stroke-dasharray: 6 6; animation: dashFlow 1.6s linear infinite; }
+
+    /* Search & Inputs */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    input, select, textarea {
+      background: #0a1020; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 11px; border-radius: 8px; font-size: 0.86rem; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+
+    /* Agent Cards & Org */
+    .org-tree {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 16px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 18px;
+    }
+    .org-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .org-node {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+      font-size: 0.82rem; text-align: center; cursor: pointer; min-width: 165px;
+    }
+    .org-node:hover { border-color: var(--blue); }
+    .agent-card { display: flex; flex-direction: column; gap: 10px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; background: #0c1426; border: 1px solid var(--border); color: #cbd5e1; }
+    pre.codebox {
+      background: #080d19; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 0.8rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+      max-height: 360px; overflow: auto; margin: 0;
+    }
+
+    /* Stepper */
+    .stepper { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+    .step-pill {
+      padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+      border: 1px solid var(--border); background: #0a1020; color: var(--muted); cursor: pointer;
+    }
+    .step-pill.done { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .step-pill.selected { outline: 2px solid var(--blue); color: #fff; }
+
+    /* Drawer & Modal */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(3, 6, 14, 0.72); backdrop-filter: blur(4px);
+      display: none; z-index: 80; justify-content: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      width: min(760px, 100vw); height: 100%; background: var(--bg-elev);
+      border-left: 1px solid var(--border); padding: 22px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .modal-wrap {
+      position: fixed; inset: 0; background: rgba(3, 6, 14, 0.75); backdrop-filter: blur(4px);
+      display: none; z-index: 90; place-items: center; padding: 18px;
+    }
+    .modal-wrap.open { display: grid; }
+    .modal {
+      width: min(560px, 100%); background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px; max-height: 90vh; overflow-y: auto;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
+    .list-item {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #0c1324; margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">VO</div>
+      <div>
+        <h1>Virtual Office — Command Center</h1>
+        <small>Marketing · AI/ML · Automation Agency · $0/mo Free-Tier Architecture</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="modePill" class="pill"><span class="dot"></span> Connecting…</span>
+      <span id="lastSync" class="muted"></span>
+      <button class="btn" onclick="loadData(true)">↻ Refresh</button>
+      <button class="btn primary" onclick="openClientModal()">+ New Client / Case</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="office" onclick="switchTab('office')">🏢 2D Virtual Office</button>
+      <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">👥 Clients &amp; Cases CRM</button>
+      <button class="tab-btn" data-tab="agents" onclick="switchTab('agents')">🤖 AI Agents (6)</button>
+      <button class="tab-btn" data-tab="ops" onclick="switchTab('ops')">⚡ Operations &amp; Telemetry</button>
+      <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">📊 Daily Reports</button>
+    </nav>
+
+    <!-- TAB 1: 2D ISOMETRIC VIRTUAL OFFICE -->
+    <section id="tab-office" class="tab-panel active">
+      <div class="grid-2">
+        <div class="office-wrap">
+          <div style="padding:12px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>Isometric Virtual Office Floorplan</strong>
+              <span class="muted" style="margin-left:8px;">Click any room or agent desk to inspect live state, workflows &amp; prompt</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="badge ok">● Active/Ready</span>
+              <span class="badge info">● Working</span>
+              <span class="badge warn">● Waiting CEO Gate</span>
+              <span class="badge err">● Error / Paused</span>
+            </div>
+          </div>
+          <div id="isoOfficeHost"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div class="card-head">
+              <h3>🛂 CEO Approval Gates</h3>
+              <span id="pendingCountBadge" class="badge warn">0 pending</span>
+            </div>
+            <div id="officeApprovalsFeed"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>📌 Active Client Cases</h3>
+              <button class="btn" style="padding:4px 9px; font-size:0.75rem;" onclick="switchTab('clients')">View All</button>
+            </div>
+            <div id="officeCasesFeed"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>🎨 Google Flow Media Queue</h3>
+            </div>
+            <div id="officeFlowFeed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLIENTS & CASES CRM -->
+    <section id="tab-clients" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <h2>Clients &amp; Case Pipeline Directory</h2>
+          <button class="btn primary" onclick="openClientModal()">+ Add Client / Launch Case</button>
+        </div>
+        <div class="toolbar">
+          <input id="clientSearch" placeholder="Search client, case ID, scope, contact…" style="min-width:260px; flex:1;" oninput="renderClients()" />
+          <select id="clientFilter" onchange="renderClients()">
+            <option value="all">All Statuses</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Awaiting CEO Approval">Awaiting CEO Approval</option>
+            <option value="Closed">Closed</option>
+            <option value="crm-only">CRM Profile Only</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Contact &amp; Track</th>
+                <th>Latest Case</th>
+                <th>Budget / Timeline</th>
+                <th>Pipeline Progress</th>
+                <th>QA / Flow</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI AGENTS CONTROL CENTER -->
+    <section id="tab-agents" class="tab-panel">
+      <div class="org-tree" id="orgTree"></div>
+      <div class="grid-3" id="agentsGrid"></div>
+    </section>
+
+    <!-- TAB 4: OPERATIONS & TELEMETRY -->
+    <section id="tab-ops" class="tab-panel">
+      <div class="grid-equal-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><h3>🛡️ Free-Tier 90% Guardrails</h3><span id="guardrailBadge" class="badge ok">Healthy</span></div>
+          <div id="freeTierGauges"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>🖥️ OCI Ampere VM Telemetry</h3><span id="ociUptimeBadge" class="badge info">—</span></div>
+          <div id="ociMetricsBox"></div>
+        </div>
+      </div>
+
+      <div class="grid-equal-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><h3>⚙️ Virtual Office n8n Workflows (14)</h3></div>
+          <div style="overflow-x:auto; max-height:380px;">
+            <table>
+              <thead><tr><th>Workflow</th><th>ID</th><th>Status</th></tr></thead>
+              <tbody id="workflowsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>📜 Recent n8n Executions</h3></div>
+          <div style="overflow-x:auto; max-height:380px;">
+            <table>
+              <thead><tr><th>ID</th><th>Workflow</th><th>Status</th><th>Started</th></tr></thead>
+              <tbody id="executionsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-equal-2">
+        <div class="card">
+          <div class="card-head"><h3>🎬 Google Flow `[FLOW-JOB]` Issues</h3></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Issue</th><th>Case / Client</th><th>Scenes</th><th>Credits</th><th>Link</th></tr></thead>
+              <tbody id="flowJobsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="border-color: rgba(239,68,68,0.35);">
+          <div class="card-head"><h3>🚨 Emergency Stop Control</h3><span class="badge err">CEO Safety</span></div>
+          <p class="muted">Deactivates all 13 Virtual Office workflows (leaves Emergency Stop active and never touches unrelated server workflows).</p>
+          <button class="btn danger" onclick="triggerEmergencyStop()">Trigger Emergency Stop…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DAILY REPORTS -->
+    <section id="tab-reports" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>📅 Generated Daily Reports</h3></div>
+          <div id="reportsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 id="reportViewerTitle">Report Preview</h3></div>
+          <pre id="reportViewer" class="codebox" style="max-height:600px;">Select a daily report to view.</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER DRAWER (Client Dossier or Agent Inspector) -->
+  <div id="drawerOverlay" class="overlay" onclick="if(event.target===this) closeDrawer()">
+    <aside class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <h2 id="drawerTitle" style="margin:0; font-size:1.15rem;">Details</h2>
+        <button class="btn" onclick="closeDrawer()">✕ Close</button>
+      </div>
+      <div id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- NEW CLIENT / LAUNCH CASE MODAL -->
+  <div id="clientModal" class="modal-wrap" onclick="if(event.target===this) closeClientModal()">
+    <div class="modal">
+      <div class="card-head">
+        <h2 id="clientModalTitle">New Client / Launch Case</h2>
+        <button class="btn" onclick="closeClientModal()">✕</button>
+      </div>
+      <form id="clientForm" onsubmit="submitClientForm(event)">
+        <input type="hidden" id="cfId" />
+        <div class="form-grid">
+          <div class="field"><label>Client Name *</label><input id="cfName" required placeholder="Acme Industrial" /></div>
+          <div class="field"><label>Contact (Email / Phone)</label><input id="cfContact" placeholder="ceo@acme.com / +20..." /></div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Service Track</label>
+            <select id="cfService">
+              <option value="Marketing + AI Automation">Marketing + AI Automation</option>
+              <option value="Marketing Campaign">Marketing Campaign</option>
+              <option value="AI/ML Implementation">AI/ML Implementation</option>
+              <option value="Workflow Automation">Workflow Automation</option>
+            </select>
+          </div>
+          <div class="field"><label>Tier</label><select id="cfTier"><option>Standard</option><option>Retainer</option><option>Pilot</option><option>Enterprise</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Budget</label><input id="cfBudget" placeholder="$3,000" /></div>
+          <div class="field"><label>Timeline</label><input id="cfTimeline" placeholder="3 weeks" /></div>
+        </div>
+        <div class="field"><label>Scope &amp; Deliverables</label><textarea id="cfScope" rows="3" placeholder="Campaign goals, channels, automation deliverables..."></textarea></div>
+        <div class="field"><label>CRM Notes</label><input id="cfNotes" placeholder="Decision maker, preferences, follow-up date..." /></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:10px;">
+          <input type="checkbox" id="cfMedia" onchange="document.getElementById('cfMediaBriefWrap').style.display=this.checked?'flex':'none'" />
+          Requires Google Flow Media Generation
+        </label>
+        <div class="field" id="cfMediaBriefWrap" style="display:none;"><label>Google Flow Media Brief</label><input id="cfMediaBrief" placeholder="2 product showcase visuals (0-credit images)" /></div>
+        <label id="cfLaunchWrap" style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:14px; color:#93c5fd;">
+          <input type="checkbox" id="cfLaunch" checked />
+          Immediately launch n8n pipeline &amp; request CEO Gate 1 approval
+        </label>
+        <div id="cfMsg" class="muted" style="margin-bottom:10px;"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn" onclick="closeClientModal()">Cancel</button>
+          <button type="submit" class="btn primary">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let STATE = null;
+    let IS_LIVE = false;
+    let POLL_TIMER = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "—";
+      try { return new Date(iso).toLocaleString(); } catch { return iso; }
+    }
+
+    function statusBadge(st) {
+      const s = String(st || "").toLowerCase();
+      if (s === "success" || s === "closed" || s === "active_idle" || s === "active" || s === "approved") return `<span class="badge ok">${esc(st)}</span>`;
+      if (s === "working" || s === "running" || s === "in progress") return `<span class="badge info">${esc(st)}</span>`;
+      if (s.includes("wait") || s.includes("approval")) return `<span class="badge warn">${esc(st)}</span>`;
+      if (s === "error" || s === "paused" || s.includes("stop")) return `<span class="badge err">${esc(st)}</span>`;
+      return `<span class="badge">${esc(st || "—")}</span>`;
+    }
+
+    async function loadData(force = false) {
+      try {
+        const res = await fetch(`./api/overview${force ? "?refresh=1" : ""}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Not live");
+        STATE = await res.json();
+        IS_LIVE = true;
+      } catch {
+        IS_LIVE = false;
+        const res = await fetch("./data/dashboard.json", { cache: "no-store" });
+        STATE = await res.json();
+      }
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+    }
+
+    function renderAll() {
+      if (!STATE) return;
+      const pill = document.getElementById("modePill");
+      if (IS_LIVE) {
+        pill.innerHTML = `<span class="dot live"></span> LIVE OCI (${esc(STATE.n8nUrl || "")})`;
+      } else {
+        pill.innerHTML = `<span class="dot static"></span> GITHUB PAGES SNAPSHOT · <a href="https://n8n.alsakronline.com/office/" target="_blank">Open Live OCI</a>`;
+      }
+      document.getElementById("lastSync").textContent = "Updated: " + fmtTime(STATE.generatedAt);
+
+      renderKpis();
+      renderIsoOffice();
+      renderOfficeSidebar();
+      renderClients();
+      renderAgents();
+      renderOps();
+      renderReports();
+    }
+
+    function renderKpis() {
+      const k = STATE.kpis || {};
+      const ft = STATE.freeTier || {};
+      const oci = STATE.oci || {};
+      const cards = [
+        { label: "Active Workflows", val: `${k.activeWorkflows ?? 0}/${k.totalWorkflows ?? 14}`, sub: "n8n Virtual Office" },
+        { label: "Clients & Cases", val: `${k.totalClients ?? 0} / ${k.totalCases ?? 0}`, sub: `${k.activeCases ?? 0} active · ${k.closedCases ?? 0} closed` },
+        { label: "Pending CEO Gates", val: k.pendingApprovals ?? 0, sub: "Gate 1 / 2 / 3 open" },
+        { label: "n8n Executions Today", val: `${ft.n8nExecutionsToday ?? 0}/${ft.n8nLimit ?? 500}`, sub: `90% cap at ${ft.n8nThreshold ?? 450}` },
+        { label: "Google Flow Credits", val: `${ft.flowCreditsToday ?? 0}/${ft.flowLimit ?? 50}`, sub: `${k.openFlowJobs ?? 0} open [FLOW-JOB]` },
+        { label: "OCI Host & Cost", val: `$${Number(k.monthlyCostUsd || 0).toFixed(2)}/mo`, sub: `CPU ${oci.cpuPct ?? 0}% · Disk ${oci.diskPct ?? 0}%` },
+      ];
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="kpi">
+          <div class="kpi-label">${esc(c.label)}</div>
+          <div class="kpi-val">${esc(c.val)}</div>
+          <div class="kpi-sub">${esc(c.sub)}</div>
+        </div>
+      `).join("");
+    }
+
+    function stateColor(st) {
+      if (st === "WORKING") return "#3b82f6";
+      if (st === "WAITING_APPROVAL") return "#f59e0b";
+      if (st === "ERROR" || st === "PAUSED") return "#ef4444";
+      return "#10b981";
+    }
+
+    function renderIsoOffice() {
+      const agents = STATE.agents || [];
+      const pending = (STATE.pendingApprovals || []).length;
+      const rooms = [
+        { x: 355, y: 38, w: 250, h: 112, title: "CEO Executive Suite", sub: pending ? `${pending} Gate(s) Waiting` : "All Gates Clear", color: pending ? "#f59e0b" : "#3b82f6", type: "ceo" },
+      ];
+      const coords = [
+        { x: 42,  y: 195 }, { x: 355, y: 195 }, { x: 668, y: 195 },
+        { x: 42,  y: 365 }, { x: 355, y: 365 }, { x: 668, y: 365 },
+      ];
+
+      let svg = `<svg class="iso-office" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#182442" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="960" height="540" fill="url(#grid)"/>
+
+        <!-- Animated Workflow Corridor Lines -->
+        <path d="M480 150 L480 175 L167 175 L167 195" fill="none" stroke="#2f4a7d" stroke-width="2.5" class="flow-line"/>
+        <path d="M480 150 L480 195" fill="none" stroke="#2f4a7d" stroke-width="2.5" class="flow-line"/>
+        <path d="M480 150 L480 175 L793 175 L793 195" fill="none" stroke="#2f4a7d" stroke-width="2.5" class="flow-line"/>
+        <path d="M167 325 L167 365" fill="none" stroke="#2f4a7d" stroke-width="2.5" class="flow-line"/>
+        <path d="M480 325 L480 365" fill="none" stroke="#2f4a7d" stroke-width="2.5" class="flow-line"/>
+        <path d="M793 325 L793 365" fill="none" stroke="#2f4a7d" stroke-width="2.5" class="flow-line"/>
+        <path d="M292 430 L355 430" fill="none" stroke="#10b981" stroke-width="2" class="flow-line"/>
+        <path d="M605 430 L668 430" fill="none" stroke="#06b6d4" stroke-width="2" class="flow-line"/>
+      `;
+
+      // CEO Suite
+      const ceo = rooms[0];
+      svg += `
+        <g class="iso-room" onclick="openApprovalsDrawer()">
+          <rect x="${ceo.x}" y="${ceo.y}" width="${ceo.w}" height="${ceo.h}" rx="14" fill="#131e38" stroke="${ceo.color}" stroke-width="2"/>
+          <polygon points="${ceo.x+16},${ceo.y+78} ${ceo.x+125},${ceo.y+52} ${ceo.x+234},${ceo.y+78} ${ceo.x+125},${ceo.y+102}" fill="#1d2d52" stroke="#334b80"/>
+          <circle cx="${ceo.x+228}" cy="${ceo.y+22}" r="6" fill="${ceo.color}"/>
+          <text x="${ceo.x+18}" y="${ceo.y+26}" fill="#eef2ff" font-size="14" font-weight="700">👔 ${esc(ceo.title)}</text>
+          <text x="${ceo.x+18}" y="${ceo.y+45}" fill="#94a3b8" font-size="11">${esc(ceo.sub)} · Click to inspect gates</text>
+          <g class="bot-float">
+            <circle cx="${ceo.x+125}" cy="${ceo.y+66}" r="13" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+            <text x="${ceo.x+125}" y="${ceo.y+71}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">CEO</text>
+          </g>
+        </g>
+      `;
+
+      // 6 Agent Rooms
+      agents.slice(0, 6).forEach((ag, idx) => {
+        const pos = coords[idx];
+        const stCol = stateColor(ag.liveState);
+        const w = 250, h = 130;
+        const initials = ag.shortName.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+        const bubble = `${ag.runsToday || 0} today · ${ag.successRate ?? 100}% OK`;
+        svg += `
+          <g class="iso-room" onclick="openAgentDrawer('${esc(ag.name)}')">
+            <rect x="${pos.x}" y="${pos.y}" width="${w}" height="${h}" rx="14" fill="#111a30" stroke="${ag.color}" stroke-opacity="0.7" stroke-width="1.8"/>
+            <!-- Isometric Desk -->
+            <polygon points="${pos.x+28},${pos.y+96} ${pos.x+125},${pos.y+68} ${pos.x+222},${pos.y+96} ${pos.x+125},${pos.y+120}" fill="#1a294a" stroke="#2f4575"/>
+            <!-- Status Beacon -->
+            <circle cx="${pos.x+228}" cy="${pos.y+22}" r="6" fill="${stCol}"/>
+            <text x="${pos.x+16}" y="${pos.y+25}" fill="#eef2ff" font-size="13.5" font-weight="700">${esc(ag.room)}</text>
+            <text x="${pos.x+16}" y="${pos.y+42}" fill="#94a3b8" font-size="11">${esc(ag.role)} · ${esc(ag.liveState)}</text>
+            <!-- Speech bubble -->
+            <rect x="${pos.x+148}" y="${pos.y+50}" width="92" height="22" rx="6" fill="#0b1222" stroke="${stCol}" stroke-width="1"/>
+            <text x="${pos.x+194}" y="${pos.y+65}" text-anchor="middle" fill="#cbd5e1" font-size="10">${esc(bubble)}</text>
+            <!-- Avatar -->
+            <g class="bot-float">
+              <circle cx="${pos.x+110}" cy="${pos.y+82}" r="15" fill="${ag.color}" stroke="#ffffff" stroke-width="2"/>
+              <text x="${pos.x+110}" y="${pos.y+86}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${esc(initials)}</text>
+            </g>
+          </g>
+        `;
+      });
+
+      svg += `</svg>`;
+      document.getElementById("isoOfficeHost").innerHTML = svg;
+    }
+
+    function renderOfficeSidebar() {
+      const approvals = STATE.pendingApprovals || [];
+      document.getElementById("pendingCountBadge").textContent = `${approvals.length} pending`;
+      document.getElementById("officeApprovalsFeed").innerHTML = approvals.length
+        ? approvals.slice(0, 5).map(a => `
+          <div class="list-item">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>${esc(a.caseId)} — ${esc(a.gate)}</strong>
+              <span class="badge warn">#${a.issueNumber}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">${esc(a.clientName)} · <a href="${esc(a.htmlUrl)}" target="_blank">Open Issue</a></div>
+          </div>`).join("")
+        : `<div class="muted">No open approval issues.</div>`;
+
+      const cases = (STATE.cases || []).slice(0, 4);
+      document.getElementById("officeCasesFeed").innerHTML = cases.length
+        ? cases.map(c => `
+          <div class="list-item" style="cursor:pointer;" onclick="openCaseDrawer('${esc(c.caseId)}')">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>${esc(c.clientName)}</strong>
+              ${statusBadge(c.status)}
+            </div>
+            <div class="muted" style="margin:4px 0;">${esc(c.caseId)} · ${esc(c.currentStage)} (${c.progressPct}%)</div>
+            <div class="prog-wrap"><div class="prog-fill" style="width:${c.progressPct}%"></div></div>
+          </div>`).join("")
+        : `<div class="muted">No cases recorded yet.</div>`;
+
+      const flows = (STATE.flowJobs || []).slice(0, 3);
+      document.getElementById("officeFlowFeed").innerHTML = flows.length
+        ? flows.map(j => `
+          <div class="list-item">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>#${j.issueNumber} ${esc(j.caseId)}</strong>
+              <span class="badge purple">${j.sceneCount} scenes · ${j.estimatedCredits} cr</span>
+            </div>
+            <div class="muted" style="margin-top:3px;">${esc(j.clientName)} · <a href="${esc(j.htmlUrl)}" target="_blank">GitHub Job</a></div>
+          </div>`).join("")
+        : `<div class="muted">No [FLOW-JOB] issues yet.</div>`;
+    }
+
+    function renderClients() {
+      const q = (document.getElementById("clientSearch").value || "").toLowerCase();
+      const flt = document.getElementById("clientFilter").value;
+      const rows = (STATE.clients || []).filter(cl => {
+        const latest = (cl.cases && cl.cases[0]) || null;
+        const st = latest ? latest.status : "crm-only";
+        if (flt !== "all" && st !== flt) return false;
+        const hay = `${cl.clientName} ${cl.contact} ${cl.scope} ${cl.serviceType} ${(cl.cases || []).map(x => x.caseId).join(" ")}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      const tbody = document.getElementById("clientsTbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No matching clients or cases found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((cl, idx) => {
+        const latest = (cl.cases && cl.cases[0]) || null;
+        const caseId = latest ? latest.caseId : "—";
+        const pct = latest ? latest.progressPct : 0;
+        const st = latest ? latest.status : (cl.status || "CRM Profile");
+        const qa = latest && latest.qaScore !== null ? `${latest.qaScore}/100` : "—";
+        const flow = cl.mediaNeeded || (latest && latest.mediaNeeded) ? (latest?.mediaStatus || "Queued") : "No";
+        return `
+          <tr>
+            <td><strong>${esc(cl.clientName)}</strong><div class="muted">${esc(cl.tier || cl.source)}</div></td>
+            <td><div>${esc(cl.contact || "—")}</div><div class="muted">${esc(cl.serviceType || "")}</div></td>
+            <td><strong>${esc(caseId)}</strong><div class="muted">${(cl.cases || []).length} case(s)</div></td>
+            <td><div>${esc(cl.budget || "TBD")}</div><div class="muted">${esc(cl.timeline || "TBD")}</div></td>
+            <td style="min-width:170px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:4px;">
+                <span>${esc(latest ? latest.currentStage : "CRM Ready")}</span><span>${pct}%</span>
+              </div>
+              <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+              <div style="margin-top:4px;">${statusBadge(st)}</div>
+            </td>
+            <td><div>QA: ${esc(qa)}</div><div class="muted">Flow: ${esc(flow)}</div></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${latest ? `<button class="btn" onclick="openCaseDrawer('${esc(latest.caseId)}')">Dossier</button>` : ""}
+                <button class="btn" onclick="openClientModal(${idx})">Edit / Launch</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderAgents() {
+      const agents = STATE.agents || [];
+      const mgrs = agents.filter(a => a.reportsTo === "ceo");
+      const specs = agents.filter(a => a.reportsTo !== "ceo");
+
+      document.getElementById("orgTree").innerHTML = `
+        <div class="org-node" style="border-color:var(--blue);" onclick="openApprovalsDrawer()">
+          <strong>👔 CEO (Human)</strong><div class="muted">Telegram &amp; WhatsApp Gates 1/2/3</div>
+        </div>
+        <div class="org-row">
+          ${mgrs.map(m => `<div class="org-node" style="border-color:${m.color};" onclick="openAgentDrawer('${esc(m.name)}')"><strong>${esc(m.role)}</strong><div class="muted">${esc(m.liveState)} · ${m.runsToday} today</div></div>`).join("")}
+        </div>
+        <div class="org-row">
+          ${specs.map(s => `<div class="org-node" style="border-color:${s.color};" onclick="openAgentDrawer('${esc(s.name)}')"><strong>${esc(s.role)}</strong><div class="muted">Reports to ${esc(s.reportsTo)}</div></div>`).join("")}
+        </div>
+      `;
+
+      document.getElementById("agentsGrid").innerHTML = agents.map(ag => `
+        <div class="card agent-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <h3 style="margin:0; color:${ag.color};">${esc(ag.role)}</h3>
+              <div class="muted">${esc(ag.room)} · Reports to <strong>${esc(ag.reportsTo)}</strong></div>
+            </div>
+            ${statusBadge(ag.liveState)}
+          </div>
+          <div style="font-size:0.84rem; color:#cbd5e1;">${esc(ag.description)}</div>
+          <div class="chip-row">
+            <span class="chip">Model: ${esc(ag.model)}</span>
+            <span class="chip">Runs Today: ${ag.runsToday}</span>
+            <span class="chip">Success: ${ag.successRate}%</span>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">Tools &amp; Channels</div>
+            <div class="chip-row">
+              ${(ag.tools || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}
+              ${(ag.notificationChannels || []).map(n => `<span class="chip">🔔 ${esc(n)}</span>`).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">Linked n8n Workflows</div>
+            <div class="chip-row">
+              ${(ag.linkedWorkflows || []).map(w => `<span class="badge ${w.active ? "ok" : "err"}">${esc(w.name)}</span>`).join("") || `<span class="muted">None</span>`}
+            </div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">Daily Limits &amp; CEO Approvals</div>
+            <div class="muted">${Object.entries(ag.dailyLimits || {}).map(([k,v]) => `${k}: ${v}`).join(" · ")}</div>
+            <div class="muted" style="margin-top:2px;">Gates: ${(ag.approvalRequired || []).join(", ")}</div>
+          </div>
+          <button class="btn" onclick="openAgentDrawer('${esc(ag.name)}')">Inspect Full Prompt &amp; Config</button>
+        </div>
+      `).join("");
+    }
+
+    function renderOps() {
+      const ft = STATE.freeTier || {};
+      const n8nPct = Math.min(100, Math.round(((ft.n8nExecutionsToday || 0) / (ft.n8nLimit || 500)) * 100));
+      const flowPct = Math.min(100, Math.round(((ft.flowCreditsToday || 0) / (ft.flowLimit || 50)) * 100));
+      document.getElementById("guardrailBadge").className = `badge ${ft.allowed === false ? "err" : "ok"}`;
+      document.getElementById("guardrailBadge").textContent = ft.allowed === false ? "90% Triggered" : "Within Limits";
+      document.getElementById("freeTierGauges").innerHTML = `
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:5px;">
+            <span>n8n Executions Today</span><strong>${ft.n8nExecutionsToday ?? 0} / ${ft.n8nLimit ?? 500} (warn @ ${ft.n8nThreshold ?? 450})</strong>
+          </div>
+          <div class="prog-wrap"><div class="prog-fill ${n8nPct >= 90 ? "warn" : ""}" style="width:${n8nPct}%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:5px;">
+            <span>Google Flow Credits Today</span><strong>${ft.flowCreditsToday ?? 0} / ${ft.flowLimit ?? 50} (warn @ ${ft.flowThreshold ?? 45})</strong>
+          </div>
+          <div class="prog-wrap"><div class="prog-fill ${flowPct >= 90 ? "warn" : ""}" style="width:${flowPct}%"></div></div>
+        </div>
+        <div class="muted" style="margin-top:10px;">Status: ${esc(ft.warning || "Within free-tier limits")}</div>
+      `;
+
+      const o = STATE.oci || {};
+      document.getElementById("ociUptimeBadge").textContent = `Up ${o.uptimeDays ?? 0} days`;
+      document.getElementById("ociMetricsBox").innerHTML = `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;"><span>CPU Load (${o.cpuCores ?? 4} OCPU, load ${o.load1 ?? 0})</span><strong>${o.cpuPct ?? 0}%</strong></div>
+          <div class="prog-wrap"><div class="prog-fill ${(o.cpuPct||0)>=80?'warn':''}" style="width:${o.cpuPct ?? 0}%"></div></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;"><span>Memory</span><strong>${o.memUsedGb ?? 0} / ${o.memTotalGb ?? 0} GiB (${o.memPct ?? 0}%)</strong></div>
+          <div class="prog-wrap"><div class="prog-fill ${(o.memPct||0)>=85?'warn':''}" style="width:${o.memPct ?? 0}%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;"><span>Root Disk (/ — ${o.diskFreeGb ?? 0} GB free)</span><strong>${o.diskUsedGb ?? 0} / ${o.diskTotalGb ?? 0} GB (${o.diskPct ?? 0}%)</strong></div>
+          <div class="prog-wrap"><div class="prog-fill ${(o.diskPct||0)>=85?'warn':''}" style="width:${o.diskPct ?? 0}%"></div></div>
+        </div>
+      `;
+
+      document.getElementById("workflowsTbody").innerHTML = (STATE.workflows || []).map(w => `
+        <tr><td><strong>${esc(w.name)}</strong></td><td class="muted">${esc(w.id)}</td><td>${w.active ? '<span class="badge ok">Active</span>' : '<span class="badge err">Paused</span>'}</td></tr>
+      `).join("") || `<tr><td colspan="3" class="muted">No workflows loaded.</td></tr>`;
+
+      document.getElementById("executionsTbody").innerHTML = (STATE.recentExecutions || []).map(e => `
+        <tr><td>#${esc(e.id)}</td><td>${esc(e.workflowName)}</td><td>${statusBadge(e.status)}</td><td class="muted">${esc(fmtTime(e.startedAt))}</td></tr>
+      `).join("") || `<tr><td colspan="4" class="muted">No executions in snapshot.</td></tr>`;
+
+      document.getElementById("flowJobsTbody").innerHTML = (STATE.flowJobs || []).map(j => `
+        <tr><td>#${j.issueNumber}</td><td><strong>${esc(j.caseId)}</strong> (${esc(j.clientName)})</td><td>${j.sceneCount}</td><td>${j.estimatedCredits}</td><td><a href="${esc(j.htmlUrl)}" target="_blank">Open</a></td></tr>
+      `).join("") || `<tr><td colspan="5" class="muted">No [FLOW-JOB] issues found.</td></tr>`;
+    }
+
+    function renderReports() {
+      const reps = STATE.reports || [];
+      document.getElementById("reportsList").innerHTML = reps.length
+        ? reps.map((r, i) => `
+          <div class="list-item" style="cursor:pointer;" onclick="selectReport(${i})">
+            <strong>${esc(r.filename)}</strong>
+            <div class="muted">Date: ${esc(r.date)}</div>
+          </div>`).join("")
+        : `<div class="muted">No daily reports found.</div>`;
+      if (reps.length) selectReport(0);
+    }
+
+    function selectReport(idx) {
+      const r = (STATE.reports || [])[idx];
+      if (!r) return;
+      document.getElementById("reportViewerTitle").textContent = r.filename;
+      document.getElementById("reportViewer").textContent = r.content;
+    }
+
+    // Drawers
+    function openDrawer(title, html) {
+      document.getElementById("drawerTitle").textContent = title;
+      document.getElementById("drawerBody").innerHTML = html;
+      document.getElementById("drawerOverlay").classList.add("open");
+    }
+    function closeDrawer() { document.getElementById("drawerOverlay").classList.remove("open"); }
+
+    function openApprovalsDrawer() {
+      const apps = STATE.pendingApprovals || [];
+      openDrawer("CEO Approval Gates", apps.length ? apps.map(a => `
+        <div class="list-item">
+          <div style="display:flex; justify-content:space-between;"><strong>${esc(a.caseId)} · ${esc(a.gate)}</strong><span class="badge warn">#${a.issueNumber}</span></div>
+          <div class="muted" style="margin:5px 0;">Client: ${esc(a.clientName)} · Comments: ${a.comments}</div>
+          <a href="${esc(a.htmlUrl)}" target="_blank">Open Approval Issue on GitHub →</a>
+        </div>`).join("") : `<div class="muted">All CEO approval gates are currently clear.</div>`);
+    }
+
+    function openAgentDrawer(agentName) {
+      const ag = (STATE.agents || []).find(a => a.name === agentName);
+      if (!ag) return;
+      openDrawer(`${ag.role} (${ag.room})`, `
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${statusBadge(ag.liveState)}
+          <span class="badge info">Model: ${esc(ag.model)}</span>
+          <span class="badge purple">Reports to: ${esc(ag.reportsTo)}</span>
+        </div>
+        <div class="list-item">
+          <strong>Description</strong>
+          <div class="muted" style="margin-top:4px;">${esc(ag.description)}</div>
+        </div>
+        <div class="list-item">
+          <strong>Telemetry &amp; Daily Limits</strong>
+          <div class="muted" style="margin-top:4px;">Runs today: ${ag.runsToday} · Total recent runs: ${ag.totalRuns} · Success rate: ${ag.successRate}% · Last run: ${esc(fmtTime(ag.lastRunAt))}</div>
+          <div class="muted" style="margin-top:4px;">Limits: ${esc(JSON.stringify(ag.dailyLimits))}</div>
+          <div class="muted" style="margin-top:4px;">Authority: ${esc(JSON.stringify(ag.authority))}</div>
+          <div class="muted" style="margin-top:4px;">CEO Approval Required: ${esc((ag.approvalRequired || []).join(", "))}</div>
+        </div>
+        <div class="list-item">
+          <strong>System Prompt</strong>
+          <pre class="codebox" style="margin-top:8px;">${esc(ag.prompt)}</pre>
+        </div>
+      `);
+    }
+
+    function openCaseDrawer(caseId, stageIdx = null) {
+      const c = (STATE.cases || []).find(x => x.caseId === caseId);
+      if (!c) return;
+      const list = c.stageList || [];
+      const idx = stageIdx !== null ? stageIdx : Math.max(0, list.length - 1);
+      const activeStage = list[idx];
+      openDrawer(`Case Dossier: ${c.caseId} — ${c.clientName}`, `
+        <div class="list-item">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Budget:</strong> ${esc(c.budget || "TBD")} · <strong>Timeline:</strong> ${esc(c.timeline || "TBD")} · <strong>Contact:</strong> ${esc(c.contact || "—")}</div>
+            ${statusBadge(c.status)}
+          </div>
+          <div class="muted" style="margin-top:6px;"><strong>Scope:</strong> ${esc(c.scope || "—")}</div>
+          <div class="muted" style="margin-top:4px;"><strong>QA Score:</strong> ${c.qaScore !== null ? c.qaScore + "/100" : "Pending"} · <strong>Google Flow:</strong> ${c.mediaNeeded ? (c.mediaStatus || "Requested") : "Not requested"}</div>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Stage Timeline (${list.length} GitHub Issues logged — click any stage)</div>
+          <div class="stepper">
+            ${list.map((st, i) => `<button class="step-pill done ${i === idx ? "selected" : ""}" onclick="openCaseDrawer('${esc(c.caseId)}', ${i})">${esc(st.stageLabel)} (#${st.issueNumber})</button>`).join("")}
+          </div>
+        </div>
+        ${activeStage ? `
+          <div class="list-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <strong>#${activeStage.issueNumber}: ${esc(activeStage.title)}</strong>
+              <a href="${esc(activeStage.htmlUrl)}" target="_blank">Open on GitHub →</a>
+            </div>
+            <pre class="codebox">${esc(activeStage.body)}</pre>
+          </div>` : ""}
+      `);
+    }
+
+    // Client Modal
+    function openClientModal(clientIdx = null) {
+      document.getElementById("cfMsg").textContent = "";
+      document.getElementById("cfLaunchWrap").style.display = IS_LIVE ? "flex" : "none";
+      if (clientIdx !== null && STATE.clients[clientIdx]) {
+        const cl = STATE.clients[clientIdx];
+        document.getElementById("clientModalTitle").textContent = `Edit Client: ${cl.clientName}`;
+        document.getElementById("cfId").value = cl.crmId || "";
+        document.getElementById("cfName").value = cl.clientName || "";
+        document.getElementById("cfContact").value = cl.contact || "";
+        document.getElementById("cfService").value = cl.serviceType || "Marketing + AI Automation";
+        document.getElementById("cfTier").value = cl.tier || "Standard";
+        document.getElementById("cfBudget").value = cl.budget || "";
+        document.getElementById("cfTimeline").value = cl.timeline || "";
+        document.getElementById("cfScope").value = cl.scope || "";
+        document.getElementById("cfNotes").value = cl.notes || "";
+        document.getElementById("cfMedia").checked = Boolean(cl.mediaNeeded);
+        document.getElementById("cfMediaBrief").value = cl.mediaBrief || "";
+        document.getElementById("cfMediaBriefWrap").style.display = cl.mediaNeeded ? "flex" : "none";
+        document.getElementById("cfLaunch").checked = false;
+      } else {
+        document.getElementById("clientModalTitle").textContent = "New Client / Launch Case";
+        document.getElementById("clientForm").reset();
+        document.getElementById("cfId").value = "";
+        document.getElementById("cfMediaBriefWrap").style.display = "none";
+        document.getElementById("cfLaunch").checked = true;
+      }
+      document.getElementById("clientModal").classList.add("open");
+    }
+    function closeClientModal() { document.getElementById("clientModal").classList.remove("open"); }
+
+    async function submitClientForm(e) {
+      e.preventDefault();
+      if (!IS_LIVE) {
+        document.getElementById("cfMsg").textContent = "CRM writes require Live OCI mode (https://n8n.alsakronline.com/office/).";
+        return;
+      }
+      const payload = {
+        id: document.getElementById("cfId").value || undefined,
+        clientName: document.getElementById("cfName").value.trim(),
+        contact: document.getElementById("cfContact").value.trim(),
+        serviceType: document.getElementById("cfService").value,
+        tier: document.getElementById("cfTier").value,
+        budget: document.getElementById("cfBudget").value.trim(),
+        timeline: document.getElementById("cfTimeline").value.trim(),
+        scope: document.getElementById("cfScope").value.trim(),
+        notes: document.getElementById("cfNotes").value.trim(),
+        mediaNeeded: document.getElementById("cfMedia").checked,
+        mediaBrief: document.getElementById("cfMediaBrief").value.trim(),
+        launchCase: document.getElementById("cfLaunch").checked,
+      };
+      document.getElementById("cfMsg").textContent = "Saving…";
+      const res = await fetch("./api/clients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        document.getElementById("cfMsg").textContent = "Error: " + (out.error || res.status);
+        return;
+      }
+      closeClientModal();
+      await loadData(true);
+    }
+
+    async function triggerEmergencyStop() {
+      if (!IS_LIVE) return alert("Emergency Stop requires Live OCI mode.");
+      const check = prompt("Type STOP to deactivate all 13 Virtual Office workflows:");
+      if (check !== "STOP") return;
+      const res = await fetch("./api/emergency-stop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caseId: "GLOBAL", reason: "Triggered from Live OCI Dashboard" }),
+      });
+      const out = await res.json();
+      alert("Emergency Stop response: " + JSON.stringify(out));
+      loadData(true);
+    }
+
+    loadData();
+    POLL_TIMER = setInterval(() => { if (IS_LIVE) loadData(false); }, 10000);
+  </script>
+</body>
+</html>

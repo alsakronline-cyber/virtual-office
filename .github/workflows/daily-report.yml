@@ -20,11 +20,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: |
-          pip install requests python-telegram-bot
-
-      - name: Generate daily report
+      - name: Generate daily report and dashboard snapshot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -33,10 +29,10 @@ jobs:
         run: |
           python scripts/generate_daily_report.py
 
-      - name: Commit and push report
+      - name: Commit and push report and snapshot
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add docs/reports/daily-$(date +%Y-%m-%d).md
-          git commit -m "Daily report for $(date +%Y-%m-%d)" || echo "No changes to commit"
+          git add docs/reports/daily-$(date +%Y-%m-%d).md docs/data/dashboard.json
+          git commit -m "Daily report and dashboard snapshot for $(date +%Y-%m-%d)" || echo "No changes to commit"
           git push
