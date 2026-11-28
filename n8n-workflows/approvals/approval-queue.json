@@ -286,7 +286,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($(\"Normalize Approval\").first().json.nextPayload || {}) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-next-stage",

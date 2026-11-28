@@ -1,7 +1,7 @@
 {
   "id": "strategy-workflow",
   "name": "Strategy Workflow",
-  "description": "Creates strategy issue on GitHub and pauses at CEO Gate 2 before Task Planning begins",
+  "description": "AI Marketing Manager creates strategy document on GitHub and pauses at CEO Gate 2",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "path": "strategy-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ ({ status: \"received\", strategyId: $json.body?.strategyId || $json.strategyId || \"auto\", message: \"Strategy logged, awaiting CEO Gate 2 approval\" }) }}"
+        "responseBody": "={{ ({ status: \"received\", strategyId: $json.body?.strategyId || $json.strategyId || \"auto\", message: \"AI Strategy generation started\" }) }}"
       },
       "id": "strategy-webhook",
       "name": "Strategy Webhook",
@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    strategyId: raw.strategyId || `S-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    approach: raw.approach || 'Integrated marketing & automation strategy',\n    objectives: raw.objectives || 'Deliver agreed scope on time',\n    kpis: Array.isArray(raw.kpis) ? raw.kpis.join(', ') : (raw.kpis || 'KPIs TBD'),\n    resourcePlan: typeof raw.resourcePlan === 'object' ? JSON.stringify(raw.resourcePlan) : (raw.resourcePlan || '{}'),\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    strategyId: raw.strategyId || `S-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    approach: raw.approach || 'Integrated marketing & automation strategy',\n    objectives: raw.objectives || 'Deliver agreed scope on time',\n    researchSummary: raw.researchSummary || '',\n    researchFindings: typeof raw.researchFindings === 'object' ? JSON.stringify(raw.researchFindings) : (raw.researchFindings || '{}'),\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-strategy",
       "name": "Normalize Input",
@@ -36,13 +36,65 @@
     },
     {
       "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.4
+        }
+      },
+      "id": "strategy-model",
+      "name": "OpenRouter Strategy Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        640,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "nP6xMOBjUa0Ijbzn",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Marketing Manager for Virtual Office. Using the research findings below, build an actionable strategy. Return ONLY valid JSON with no markdown fences and no extra prose:\n{\"approach\":\"2 sentences\",\"objectives\":[\"obj1\",\"obj2\",\"obj3\"],\"channels\":[\"ch1\",\"ch2\",\"ch3\"],\"kpis\":[\"kpi1\",\"kpi2\",\"kpi3\",\"kpi4\"],\"milestones\":[\"m1\",\"m2\",\"m3\"],\"budgetAllocation\":\"1-2 sentences\",\"executiveSummary\":\"2 concise sentences\"}\n\nCASE:\nClient: {{ $json.clientName }}\nScope: {{ $json.objectives }}\nBudget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}\nResearch Summary: {{ $json.researchSummary }}\nResearch JSON: {{ $json.researchFindings }}",
+        "batching": {}
+      },
+      "id": "ai-strategy-agent",
+      "name": "AI Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  approach: `Phased execution of ${inp.approach} tailored for ${inp.clientName}.`,\n  objectives: [inp.objectives, 'Establish measurable KPI tracking', 'Maintain 100% CEO compliance gates'],\n  channels: ['LinkedIn B2B Outreach', 'Email Nurture Automation', 'Targeted Content Assets'],\n  kpis: ['Qualified Leads', 'Reply / Conversion Rate', 'Cost per Lead ($0 infra)', 'Delivery SLA'],\n  milestones: ['Week 1: Strategy & Assets', 'Week 2: Launch & QA', 'Week 3: Analytics & Optimization'],\n  budgetAllocation: `Allocate within approved budget (${inp.budget}) prioritizing high-intent outreach.`,\n  executiveSummary: `Strategy for ${inp.clientName}: ${inp.approach} targeting ${inp.objectives} within ${inp.timeline}.`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst objs = Array.isArray(parsed.objectives) ? parsed.objectives : fallback.objectives;\nconst kpis = Array.isArray(parsed.kpis) ? parsed.kpis : fallback.kpis;\nconst channels = Array.isArray(parsed.channels) ? parsed.channels : fallback.channels;\nconst milestones = Array.isArray(parsed.milestones) ? parsed.milestones : fallback.milestones;\nconst execSum = String(parsed.executiveSummary || fallback.executiveSummary);\n\nconst md = [\n  `=== Strategy Document (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Strategy ID: ${inp.strategyId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `Budget: ${inp.budget} | Timeline: ${inp.timeline}`,\n  '',\n  '## Executive Summary',\n  execSum,\n  '',\n  '## Strategic Approach',\n  String(parsed.approach || fallback.approach),\n  '',\n  '## Objectives',\n  ...objs.map(o => `- ${o}`),\n  '',\n  '## Channels',\n  ...channels.map(c => `- ${c}`),\n  '',\n  '## Target KPIs',\n  ...kpis.map(k => `- ${k}`),\n  '',\n  '## Milestones',\n  ...milestones.map(m => `- ${m}`),\n  '',\n  '## Budget Allocation',\n  String(parsed.budgetAllocation || fallback.budgetAllocation),\n  '',\n  'Status: AWAITING CEO GATE 2 APPROVAL before Task Planning begins.',\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    strategyDoc: parsed,\n    strategyMarkdown: md,\n    executiveSummary: execSum,\n    objectivesText: objs.join('; '),\n    kpisList: kpis,\n    channelsList: channels,\n  }\n}];"
+      },
+      "id": "parse-strategy",
+      "name": "Parse Strategy AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "authentication": "accessToken",
         "resource": "issue",
         "operation": "create",
         "owner": "alsakronline-cyber",
         "repository": "virtual-office",
         "title": "={{ \"Strategy: \" + $json.strategyId + \" (\" + $json.clientName + \") - Pending CEO Approval\" }}",
-        "body": "={{ \"=== Strategy Document ===\\n\\nStrategy ID: \" + $json.strategyId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nApproach: \" + $json.approach + \"\\nObjectives: \" + $json.objectives + \"\\nKPIs: \" + $json.kpis + \"\\nResource Plan: \" + $json.resourcePlan + \"\\n\\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins.\" }}",
+        "body": "={{ $json.strategyMarkdown }}",
         "labels": [
           {
             "label": "strategy"
@@ -57,7 +109,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        640,
+        1100,
         300
       ],
       "credentials": {
@@ -73,9 +125,9 @@
         "url": "http://127.0.0.1:5678/webhook/approval-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, gateName: \"Gate 2: Strategy Approval\", actionType: \"approve-strategy\", priority: \"high\", requestedBy: \"Strategy Workflow\", description: \"Strategy \" + $(\"Normalize Input\").first().json.strategyId + \" | Approach: \" + $(\"Normalize Input\").first().json.approach + \" | Objectives: \" + $(\"Normalize Input\").first().json.objectives, impact: \"Approving triggers Task Planning -> Draft -> QA -> Analytics -> Reporting.\", parentIssueNumber: $(\"Create GitHub Strategy\").first().json.number, parentIssueUrl: $(\"Create GitHub Strategy\").first().json.html_url, nextWebhookPath: \"task-planning-request\", nextPayload: { taskPlanId: \"TP-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, strategyId: $(\"Normalize Input\").first().json.strategyId, objectives: $(\"Normalize Input\").first().json.objectives, tasks: [\"Setup deliverables\", \"Create campaign/automation draft\", \"Run QA checklist\"], assignees: [\"content-specialist\", \"automation-manager\", \"ai-ml-manager\"], mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl } }) }}",
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Parse Strategy AI Output\").first().json.caseId, clientName: $(\"Parse Strategy AI Output\").first().json.clientName, gateName: \"Gate 2: Strategy Approval\", actionType: \"approve-strategy\", priority: \"high\", requestedBy: \"Marketing Manager AI (\" + $(\"Parse Strategy AI Output\").first().json.aiStatus.toUpperCase() + \")\", description: $(\"Parse Strategy AI Output\").first().json.executiveSummary, impact: \"Approving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report.\", parentIssueNumber: $(\"Create GitHub Strategy\").first().json.number, parentIssueUrl: $(\"Create GitHub Strategy\").first().json.html_url, nextWebhookPath: \"task-planning-request\", nextPayload: { taskPlanId: \"TP-\" + $(\"Parse Strategy AI Output\").first().json.caseId, caseId: $(\"Parse Strategy AI Output\").first().json.caseId, clientName: $(\"Parse Strategy AI Output\").first().json.clientName, strategyId: $(\"Parse Strategy AI Output\").first().json.strategyId, strategySummary: $(\"Parse Strategy AI Output\").first().json.executiveSummary, objectives: $(\"Parse Strategy AI Output\").first().json.objectivesText, channels: $(\"Parse Strategy AI Output\").first().json.channelsList, kpis: $(\"Parse Strategy AI Output\").first().json.kpisList, budget: $(\"Parse Strategy AI Output\").first().json.budget, timeline: $(\"Parse Strategy AI Output\").first().json.timeline, mediaNeeded: $(\"Parse Strategy AI Output\").first().json.mediaNeeded, mediaBrief: $(\"Parse Strategy AI Output\").first().json.mediaBrief, parentIssueNumber: $(\"Parse Strategy AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Strategy AI Output\").first().json.parentIssueUrl } }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-gate2-approval",
@@ -83,7 +135,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
+        1340,
         300
       ]
     }
@@ -104,6 +156,28 @@
       "main": [
         [
           {
+            "node": "AI Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Strategy AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Strategy AI Output": {
+      "main": [
+        [
+          {
             "node": "Create GitHub Strategy",
             "type": "main",
             "index": 0
@@ -117,6 +191,17 @@
           {
             "node": "Request CEO Gate 2 Approval",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Strategy Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Strategy Agent",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]

@@ -62,9 +62,9 @@ All Virtual Office workflows must reference these exact credential names/IDs in 
 ---
 
 ## 6. Master Roadmap
-- **Stage 1 & 2 (Current):** Repo sync + `CLAUDE.md`, fix `WEBHOOK_URL=https://n8n.alsakronline.com/`, wire Evolution API + n8n Local API credentials, repair/upgrade all deterministic workflows with dual Telegram+WhatsApp notifications and 3 Telegram-button approval gates, deploy & verify end-to-end.
-- **Stage 3 (Next):** Wire AI Agent/LLM nodes (`OpenRouter account`) using `agents/*/agent-config.json` prompts, integrate Google Flow media generation + 50/day credit cap, add daily execution limit guardrails.
-- **Stage 4 (Dashboards & Reports):** Fix `scripts/generate_daily_report.py` real metrics; build (4A) GitHub Pages ops dashboard, (4B) Live OCI status dashboard behind Nginx, (4C) 2D/isometric visual Virtual Office UI.
+- **Stage 1 & 2 (Completed):** Repo sync + `CLAUDE.md`, `WEBHOOK_URL=https://n8n.alsakronline.com/`, Evolution API + n8n Local API credentials, all 13 deterministic workflows repaired with dual Telegram+WhatsApp notifications and 3 Telegram-button approval gates, verified end-to-end (`TEST-E2E-002` + Emergency Stop).
+- **Stage 3 (Current):** Wired OpenRouter AI Agents (`nvidia/nemotron-3-ultra-550b-a55b:free` via `OpenRouter account`) into Research, Strategy, Task Planning, Draft Creation, QA, Analytics, and Reporting; added `free-tier-guardrail` (`POST /webhook/free-tier-check` enforcing 90% caps: 450/500 n8n execs/day & 45/50 Google Flow credits/day); added `scripts/build_workflows.py` and `scripts/flow_mcp_bridge.py` for local `flow-mcp` (`http://127.0.0.1:8787`) `[FLOW-JOB]` execution.
+- **Stage 4 (Next — Dashboards & Reports):** Fix `scripts/generate_daily_report.py` real metrics; build (4A) GitHub Pages ops dashboard, (4B) Live OCI status dashboard behind Nginx, (4C) 2D/isometric visual Virtual Office UI.
 - **Stage 5 (Pilot & Optimization):** Run real client pilot end-to-end and populate `docs/phase6-optimization.md`.
 
 ---

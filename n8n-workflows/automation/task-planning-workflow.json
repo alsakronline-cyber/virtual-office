@@ -1,7 +1,7 @@
 {
   "id": "task-planning-workflow",
   "name": "Task Planning Workflow",
-  "description": "Breaks approved strategy into tasks on GitHub, notifies CEO, and dispatches to Draft Creation",
+  "description": "AI Automation Manager breaks approved strategy into tasks on GitHub and dispatches to Draft Creation",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "path": "task-planning-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ ({ status: \"received\", taskPlanId: $json.body?.taskPlanId || $json.taskPlanId || \"auto\", message: \"Task plan created\" }) }}"
+        "responseBody": "={{ ({ status: \"received\", taskPlanId: $json.body?.taskPlanId || $json.taskPlanId || \"auto\", message: \"AI Task Planning started\" }) }}"
       },
       "id": "task-planning-webhook",
       "name": "Task Planning Webhook",
@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    taskPlanId: raw.taskPlanId || `TP-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    strategyId: raw.strategyId || `S-${caseId}`,\n    objectives: raw.objectives || 'Execute approved strategy',\n    tasks: Array.isArray(raw.tasks) ? raw.tasks.join(', ') : (raw.tasks || 'Draft & QA execution'),\n    assignees: Array.isArray(raw.assignees) ? raw.assignees.join(', ') : (raw.assignees || 'content-specialist, ai-ml-manager'),\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    taskPlanId: raw.taskPlanId || `TP-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    strategyId: raw.strategyId || `S-${caseId}`,\n    strategySummary: raw.strategySummary || '',\n    objectives: raw.objectives || 'Execute approved strategy',\n    channels: Array.isArray(raw.channels) ? raw.channels.join(', ') : (raw.channels || 'Primary digital channels'),\n    kpis: Array.isArray(raw.kpis) ? raw.kpis : ['Lead volume', 'Conversion rate'],\n    timeline: raw.timeline || 'TBD',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-tp",
       "name": "Normalize Input",
@@ -36,13 +36,65 @@
     },
     {
       "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.3
+        }
+      },
+      "id": "tp-model",
+      "name": "OpenRouter Task Plan Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        640,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "nP6xMOBjUa0Ijbzn",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Automation/Operations Manager for Virtual Office. Break the approved strategy into an execution task plan. Return ONLY valid JSON with no markdown fences and no extra prose:\n{\"tasks\":[{\"id\":\"T1\",\"title\":\"...\",\"owner\":\"content-specialist|automation-manager|ai-ml-manager|analytics-specialist\",\"deliverable\":\"...\",\"eta\":\"...\"}],\"assignees\":[\"content-specialist\",\"ai-ml-manager\",\"analytics-specialist\"],\"automationHooks\":[\"hook1\",\"hook2\"],\"dependencies\":[\"dep1\"],\"executionSummary\":\"1-2 sentences\"}\n\nAPPROVED STRATEGY:\nClient: {{ $json.clientName }}\nStrategy Summary: {{ $json.strategySummary }}\nObjectives: {{ $json.objectives }}\nChannels: {{ $json.channels }}\nTimeline: {{ $json.timeline }}\nMedia Needed: {{ $json.mediaNeeded }}",
+        "batching": {}
+      },
+      "id": "ai-tp-agent",
+      "name": "AI Task Planning Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  tasks: [\n    { id: 'T1', title: 'Draft campaign copy and automation spec', owner: 'content-specialist', deliverable: 'Campaign copy package', eta: 'Day 2' },\n    { id: 'T2', title: 'Prepare Google Flow visual assets spec', owner: 'content-specialist', deliverable: 'Flow media spec JSON', eta: 'Day 3' },\n    { id: 'T3', title: 'Compliance & QA verification', owner: 'ai-ml-manager', deliverable: 'QA scorecard', eta: 'Day 4' },\n    { id: 'T4', title: 'KPI instrumentation & final report', owner: 'analytics-specialist', deliverable: 'Analytics baseline', eta: 'Day 5' },\n  ],\n  assignees: ['content-specialist', 'automation-manager', 'ai-ml-manager', 'analytics-specialist'],\n  automationHooks: ['n8n Intake -> Gate 1/2/3 webhooks', 'GitHub Issues audit trail'],\n  dependencies: ['CEO Gate 2 approved', 'Client assets confirmed'],\n  executionSummary: `4-task execution plan for ${inp.clientName} across ${inp.channels}.`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst tasks = Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : fallback.tasks;\nconst assignees = Array.isArray(parsed.assignees) ? parsed.assignees : fallback.assignees;\nconst hooks = Array.isArray(parsed.automationHooks) ? parsed.automationHooks : fallback.automationHooks;\nconst deps = Array.isArray(parsed.dependencies) ? parsed.dependencies : fallback.dependencies;\nconst execSum = String(parsed.executionSummary || fallback.executionSummary);\n\nconst md = [\n  `=== Task Plan (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Plan ID: ${inp.taskPlanId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `Strategy: ${inp.strategyId} | Timeline: ${inp.timeline}`,\n  '',\n  '## Execution Summary',\n  execSum,\n  '',\n  '## Task Breakdown',\n  ...tasks.map(t => `- [ ] **${t.id || 'T'}: ${t.title}** \u2014 Owner: \\`${t.owner}\\` | Deliverable: ${t.deliverable} | ETA: ${t.eta}`),\n  '',\n  '## Automation Hooks',\n  ...hooks.map(h => `- ${h}`),\n  '',\n  '## Dependencies',\n  ...deps.map(d => `- ${d}`),\n  '',\n  'Next step: AI Content Specialist Draft Creation',\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    tasks,\n    assignees,\n    executionSummary: execSum,\n    taskPlanMarkdown: md,\n  }\n}];"
+      },
+      "id": "parse-tp",
+      "name": "Parse Task Plan AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "authentication": "accessToken",
         "resource": "issue",
         "operation": "create",
         "owner": "alsakronline-cyber",
         "repository": "virtual-office",
         "title": "={{ \"Task Plan: \" + $json.taskPlanId + \" (\" + $json.clientName + \")\" }}",
-        "body": "={{ \"=== Task Plan Created ===\\n\\nPlan ID: \" + $json.taskPlanId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nStrategy: \" + $json.strategyId + \"\\nObjectives: \" + $json.objectives + \"\\nTasks: \" + $json.tasks + \"\\nAssignees: \" + $json.assignees + \"\\n\\nNext step: Draft Creation\" }}",
+        "body": "={{ $json.taskPlanMarkdown }}",
         "labels": [
           {
             "label": "task-plan"
@@ -57,7 +109,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        640,
+        1100,
         300
       ],
       "credentials": {
@@ -70,7 +122,7 @@
     {
       "parameters": {
         "chatId": "1896671921",
-        "text": "={{ \"\ud83d\udccb Task Plan created for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Dispatching to Draft Creation.\\nIssue: \" + $(\"Create GitHub Task Plan\").first().json.html_url }}",
+        "text": "={{ \"\ud83d\udccb AI Task Plan (\" + $(\"Parse Task Plan AI Output\").first().json.aiStatus.toUpperCase() + \") created for \" + $(\"Parse Task Plan AI Output\").first().json.caseId + \" (\" + $(\"Parse Task Plan AI Output\").first().json.clientName + \").\\n\" + $(\"Parse Task Plan AI Output\").first().json.executionSummary + \"\\nIssue: \" + $(\"Create GitHub Task Plan\").first().json.html_url }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -80,7 +132,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        860,
+        1320,
         300
       ],
       "credentials": {
@@ -98,7 +150,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Task Plan created for case \" + $(\"Normalize Input\").first().json.caseId + \". Dispatching to Draft Creation.\" }) }}",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"AI Task Plan created for case \" + $(\"Parse Task Plan AI Output\").first().json.caseId + \". Dispatching to Draft Creation.\" }) }}",
         "options": {
           "timeout": 15000
         }
@@ -108,7 +160,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1080,
+        1540,
         300
       ],
       "credentials": {
@@ -125,9 +177,9 @@
         "url": "http://127.0.0.1:5678/webhook/draft-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ draftId: \"D-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, contentType: \"Campaign & Automation Deliverables\", contentSummary: \"Draft deliverables for: \" + $(\"Normalize Input\").first().json.objectives, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, flowCreditsEstimate: $(\"Normalize Input\").first().json.mediaNeeded ? 5 : 0, mediaAssets: [], parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl }) }}",
+        "jsonBody": "={{ JSON.stringify({ draftId: \"D-\" + $(\"Parse Task Plan AI Output\").first().json.caseId, caseId: $(\"Parse Task Plan AI Output\").first().json.caseId, clientName: $(\"Parse Task Plan AI Output\").first().json.clientName, strategySummary: $(\"Parse Task Plan AI Output\").first().json.strategySummary, executionSummary: $(\"Parse Task Plan AI Output\").first().json.executionSummary, tasks: $(\"Parse Task Plan AI Output\").first().json.tasks, kpis: $(\"Parse Task Plan AI Output\").first().json.kpis, mediaNeeded: $(\"Parse Task Plan AI Output\").first().json.mediaNeeded, mediaBrief: $(\"Parse Task Plan AI Output\").first().json.mediaBrief, parentIssueNumber: $(\"Parse Task Plan AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Task Plan AI Output\").first().json.parentIssueUrl }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-to-draft",
@@ -135,7 +187,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1300,
+        1760,
         300
       ]
     }
@@ -153,6 +205,28 @@
       ]
     },
     "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "AI Task Planning Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Task Planning Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Task Plan AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Task Plan AI Output": {
       "main": [
         [
           {
@@ -191,6 +265,17 @@
           {
             "node": "Dispatch to Draft Creation",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Task Plan Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Task Planning Agent",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]

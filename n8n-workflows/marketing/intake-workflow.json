@@ -1,7 +1,7 @@
 {
   "id": "intake-workflow",
   "name": "Client Intake Workflow",
-  "description": "Creates GitHub client case and pauses at CEO Gate 1 (Budget & Scope) before Research begins",
+  "description": "Checks n8n 90% free-tier cap, creates GitHub client case, and pauses at CEO Gate 1 before AI Research",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "path": "client-intake",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ ({ status: \"received\", caseId: $json.body?.caseId || $json.caseId || \"auto\", message: \"Intake received, awaiting CEO Gate 1 approval\" }) }}"
+        "responseBody": "={{ ({ status: \"received\", caseId: $json.body?.caseId || $json.caseId || \"auto\", message: \"Intake received, checking free-tier guardrail and queuing Gate 1\" }) }}"
       },
       "id": "intake-webhook",
       "name": "Intake Webhook",
@@ -36,13 +36,68 @@
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/free-tier-check",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ action: \"check\", resource: \"n8n\", amount: 0, caseId: $(\"Normalize Input\").first().json.caseId }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "check-n8n-guardrail",
+      "name": "Check n8n Free-Tier Limit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-within-free-tier-if",
+              "leftValue": "={{ $json.allowed !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "within-free-tier-if",
+      "name": "Within Free Tier?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "authentication": "accessToken",
         "resource": "issue",
         "operation": "create",
         "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "={{ \"New Client Case: \" + $json.caseId + \" - \" + $json.clientName }}",
-        "body": "={{ \"=== Client Case Created ===\\n\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nService Track: \" + $json.serviceType + \"\\nScope: \" + $json.scope + \"\\nTimeline: \" + $json.timeline + \"\\nBudget: \" + $json.budget + \"\\nContact: \" + $json.contact + \"\\nMedia Needed (Google Flow): \" + ($json.mediaNeeded ? \"Yes \u2014 \" + ($json.mediaBrief || \"Brief TBD\") : \"No\") + \"\\nSource: \" + $json.source + \"\\n\\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts.\" }}",
+        "title": "={{ \"New Client Case: \" + $(\"Normalize Input\").first().json.caseId + \" - \" + $(\"Normalize Input\").first().json.clientName }}",
+        "body": "={{ \"=== Client Case Created ===\\n\\nCase ID: \" + $(\"Normalize Input\").first().json.caseId + \"\\nClient: \" + $(\"Normalize Input\").first().json.clientName + \"\\nService Track: \" + $(\"Normalize Input\").first().json.serviceType + \"\\nScope: \" + $(\"Normalize Input\").first().json.scope + \"\\nTimeline: \" + $(\"Normalize Input\").first().json.timeline + \"\\nBudget: \" + $(\"Normalize Input\").first().json.budget + \"\\nContact: \" + $(\"Normalize Input\").first().json.contact + \"\\nMedia Needed (Google Flow): \" + ($(\"Normalize Input\").first().json.mediaNeeded ? \"Yes \u2014 \" + ($(\"Normalize Input\").first().json.mediaBrief || \"Brief TBD\") : \"No\") + \"\\nSource: \" + $(\"Normalize Input\").first().json.source + \"\\n\\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts.\" }}",
         "labels": [
           {
             "label": "client-intake"
@@ -57,8 +112,8 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        640,
-        300
+        1100,
+        200
       ],
       "credentials": {
         "githubApi": {
@@ -73,9 +128,9 @@
         "url": "http://127.0.0.1:5678/webhook/approval-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, gateName: \"Gate 1: Budget & Scope\", actionType: \"approve-case-intake\", priority: \"high\", requestedBy: \"Client Intake Workflow\", description: \"Budget: \" + $(\"Normalize Input\").first().json.budget + \" | Timeline: \" + $(\"Normalize Input\").first().json.timeline + \" | Scope: \" + $(\"Normalize Input\").first().json.scope, impact: \"Approving starts Research -> Strategy pipeline.\", parentIssueNumber: $(\"Create GitHub Case\").first().json.number, parentIssueUrl: $(\"Create GitHub Case\").first().json.html_url, nextWebhookPath: \"research-request\", nextPayload: { researchId: \"R-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, focusArea: $(\"Normalize Input\").first().json.serviceType, researchScope: $(\"Normalize Input\").first().json.scope, budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline, contact: $(\"Normalize Input\").first().json.contact, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, parentIssueNumber: $(\"Create GitHub Case\").first().json.number, parentIssueUrl: $(\"Create GitHub Case\").first().json.html_url } }) }}",
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, gateName: \"Gate 1: Budget & Scope\", actionType: \"approve-case-intake\", priority: \"high\", requestedBy: \"Client Intake Workflow\", description: \"Budget: \" + $(\"Normalize Input\").first().json.budget + \" | Timeline: \" + $(\"Normalize Input\").first().json.timeline + \" | Scope: \" + $(\"Normalize Input\").first().json.scope, impact: \"Approving starts AI Research -> AI Strategy pipeline.\", parentIssueNumber: $(\"Create GitHub Case\").first().json.number, parentIssueUrl: $(\"Create GitHub Case\").first().json.html_url, nextWebhookPath: \"research-request\", nextPayload: { researchId: \"R-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, focusArea: $(\"Normalize Input\").first().json.serviceType, researchScope: $(\"Normalize Input\").first().json.scope, budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline, contact: $(\"Normalize Input\").first().json.contact, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, parentIssueNumber: $(\"Create GitHub Case\").first().json.number, parentIssueUrl: $(\"Create GitHub Case\").first().json.html_url } }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-gate1-approval",
@@ -83,9 +138,32 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
-        300
+        1340,
+        200
       ]
+    },
+    {
+      "parameters": {
+        "chatId": "1896671921",
+        "text": "={{ \"\u26d4 Case \" + $(\"Normalize Input\").first().json.caseId + \" paused at Intake: n8n daily free-tier 90% threshold reached (\" + ($(\"Check n8n Free-Tier Limit\").first().json.n8nExecutionsToday || \"450+\") + \"/500).\" }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "notify-intake-paused",
+      "name": "Notify CEO Intake Paused (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        420
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
+      }
     }
   ],
   "connections": {
@@ -104,7 +182,36 @@
       "main": [
         [
           {
+            "node": "Check n8n Free-Tier Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check n8n Free-Tier Limit": {
+      "main": [
+        [
+          {
+            "node": "Within Free Tier?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Within Free Tier?": {
+      "main": [
+        [
+          {
             "node": "Create GitHub Case",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify CEO Intake Paused (Telegram)",
             "type": "main",
             "index": 0
           }

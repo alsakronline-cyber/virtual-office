@@ -80,7 +80,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($(\"Parse CEO Command\").first().json.payload) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "tg-dispatch-intake",
@@ -156,7 +156,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($(\"Parse CEO Command\").first().json.payload) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "tg-dispatch-stop",

@@ -1,7 +1,7 @@
 {
   "id": "analytics-workflow",
   "name": "Analytics Workflow",
-  "description": "Logs KPI analytics to GitHub Issues, notifies CEO via Telegram & WhatsApp, and dispatches to Reporting",
+  "description": "AI Analytics Specialist designs KPI plan on GitHub, notifies CEO, and dispatches to Reporting",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "path": "analytics-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ ({ status: \"received\", analyticsId: $json.body?.analyticsId || $json.analyticsId || \"auto\", message: \"Analytics started\" }) }}"
+        "responseBody": "={{ ({ status: \"received\", analyticsId: $json.body?.analyticsId || $json.analyticsId || \"auto\", message: \"AI Analytics started\" }) }}"
       },
       "id": "analytics-webhook",
       "name": "Analytics Webhook",
@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    analyticsId: raw.analyticsId || `A-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    kpis: Array.isArray(raw.kpis) ? raw.kpis.join(', ') : (raw.kpis || 'KPIs tracked'),\n    period: raw.period || 'Current cycle',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    analyticsId: raw.analyticsId || `A-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    kpis: Array.isArray(raw.kpis) ? raw.kpis.join(', ') : (raw.kpis || 'KPIs tracked'),\n    period: raw.period || 'Initial Delivery Baseline',\n    qaScore: raw.qaScore || 85,\n    qaSummary: raw.qaSummary || '',\n    deliverableHeadline: raw.deliverableHeadline || '',\n    mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',\n    strategySummary: raw.strategySummary || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-analytics",
       "name": "Normalize Input",
@@ -36,13 +36,65 @@
     },
     {
       "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 1800,
+          "temperature": 0.3
+        }
+      },
+      "id": "analytics-model",
+      "name": "OpenRouter Analytics Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        640,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "nP6xMOBjUa0Ijbzn",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Analytics Specialist for Virtual Office. Design the KPI measurement plan and baseline assessment for this case. Return ONLY valid JSON with no markdown fences:\n{\"kpis\":[{\"name\":\"...\",\"target\":\"...\",\"measurementMethod\":\"...\"}],\"trackingEvents\":[\"ev1\",\"ev2\",\"ev3\"],\"baselineAssessment\":\"2 sentences\",\"expectedRoi\":\"1-2 sentences\",\"analyticsSummary\":\"2 sentences\"}\n\nCASE:\nClient: {{ $json.clientName }}\nStrategy: {{ $json.strategySummary }}\nDeliverable: {{ $json.deliverableHeadline }}\nQA Score: {{ $json.qaScore }}/100\nRequested KPIs: {{ $json.kpis }}",
+        "batching": {}
+      },
+      "id": "ai-analytics-agent",
+      "name": "AI Analytics Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  kpis: [\n    { name: 'Qualified Leads', target: 'Track weekly baseline', measurementMethod: 'Webhook / CRM conversion events' },\n    { name: 'Engagement Rate', target: 'Establish week-1 benchmark', measurementMethod: 'Platform native analytics' },\n    { name: 'Pipeline Automation Rate', target: '100% logged to GitHub Issues', measurementMethod: 'n8n execution telemetry' },\n  ],\n  trackingEvents: ['intake_submitted', 'gate_approved', 'campaign_asset_published', 'lead_converted'],\n  baselineAssessment: `Baseline instrumentation established for ${inp.clientName} with QA score ${inp.qaScore}/100.`,\n  expectedRoi: 'Automated execution reduces manual coordination overhead while maintaining $0 infrastructure cost.',\n  analyticsSummary: `KPI measurement framework ready for ${inp.clientName} (${inp.period}).`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst kpiRows = Array.isArray(parsed.kpis) && parsed.kpis.length ? parsed.kpis : fallback.kpis;\nconst events = Array.isArray(parsed.trackingEvents) ? parsed.trackingEvents : fallback.trackingEvents;\nconst summary = String(parsed.analyticsSummary || fallback.analyticsSummary);\n\nconst md = [\n  `=== Analytics & KPI Baseline (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Analytics ID: ${inp.analyticsId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `Period: ${inp.period} | QA Score: ${inp.qaScore}/100 | Media Status: ${inp.mediaStatus}`,\n  '',\n  '## Summary',\n  summary,\n  '',\n  '## KPI Measurement Plan',\n  ...kpiRows.map(k => `- **${k.name}** \u2014 Target: ${k.target} | Method: ${k.measurementMethod}`),\n  '',\n  '## Tracking Events',\n  ...events.map(e => `- \\`${e}\\``),\n  '',\n  '## Baseline & ROI Outlook',\n  String(parsed.baselineAssessment || fallback.baselineAssessment),\n  String(parsed.expectedRoi || fallback.expectedRoi),\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    kpiPlan: kpiRows,\n    analyticsSummary: summary,\n    analyticsMarkdown: md,\n  }\n}];"
+      },
+      "id": "parse-analytics",
+      "name": "Parse Analytics AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "authentication": "accessToken",
         "resource": "issue",
         "operation": "create",
         "owner": "alsakronline-cyber",
         "repository": "virtual-office",
         "title": "={{ \"Analytics Report: \" + $json.analyticsId + \" (\" + $json.clientName + \")\" }}",
-        "body": "={{ \"=== Analytics Report ===\\n\\nAnalytics ID: \" + $json.analyticsId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nKPIs Tracked: \" + $json.kpis + \"\\nPeriod: \" + $json.period + \"\\n\\nNext step: Final Client Reporting\" }}",
+        "body": "={{ $json.analyticsMarkdown }}",
         "labels": [
           {
             "label": "analytics"
@@ -57,7 +109,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        640,
+        1100,
         300
       ],
       "credentials": {
@@ -70,7 +122,7 @@
     {
       "parameters": {
         "chatId": "1896671921",
-        "text": "={{ \"\ud83d\udcca Analytics compiled for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Preparing Final Report.\\nIssue: \" + $(\"Create GitHub Analytics\").first().json.html_url }}",
+        "text": "={{ \"\ud83d\udcca AI Analytics (\" + $(\"Parse Analytics AI Output\").first().json.aiStatus.toUpperCase() + \") compiled for \" + $(\"Parse Analytics AI Output\").first().json.caseId + \" (\" + $(\"Parse Analytics AI Output\").first().json.clientName + \").\\n\" + $(\"Parse Analytics AI Output\").first().json.analyticsSummary + \"\\nIssue: \" + $(\"Create GitHub Analytics\").first().json.html_url }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -80,7 +132,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        860,
+        1320,
         300
       ],
       "credentials": {
@@ -98,7 +150,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Analytics compiled for case \" + $(\"Normalize Input\").first().json.caseId + \". Preparing Final Report for Gate 3 approval.\" }) }}",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"AI Analytics compiled for case \" + $(\"Parse Analytics AI Output\").first().json.caseId + \". Generating Final Report for Gate 3.\" }) }}",
         "options": {
           "timeout": 15000
         }
@@ -108,7 +160,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1080,
+        1540,
         300
       ],
       "credentials": {
@@ -125,9 +177,9 @@
         "url": "http://127.0.0.1:5678/webhook/report-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ reportId: \"REP-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, summary: \"All research, strategy, task plan, draft, QA, and analytics stages completed.\", recommendations: \"Deliver final package to client and monitor KPIs.\", nextSteps: \"CEO Gate 3 approval -> Case closure & delivery\", kpis: $(\"Normalize Input\").first().json.kpis, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl }) }}",
+        "jsonBody": "={{ JSON.stringify({ reportId: \"REP-\" + $(\"Parse Analytics AI Output\").first().json.caseId, caseId: $(\"Parse Analytics AI Output\").first().json.caseId, clientName: $(\"Parse Analytics AI Output\").first().json.clientName, strategySummary: $(\"Parse Analytics AI Output\").first().json.strategySummary, deliverableHeadline: $(\"Parse Analytics AI Output\").first().json.deliverableHeadline, qaScore: $(\"Parse Analytics AI Output\").first().json.qaScore, qaSummary: $(\"Parse Analytics AI Output\").first().json.qaSummary, mediaStatus: $(\"Parse Analytics AI Output\").first().json.mediaStatus, analyticsSummary: $(\"Parse Analytics AI Output\").first().json.analyticsSummary, kpiPlan: $(\"Parse Analytics AI Output\").first().json.kpiPlan, parentIssueNumber: $(\"Parse Analytics AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Analytics AI Output\").first().json.parentIssueUrl }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-to-reporting",
@@ -135,7 +187,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1300,
+        1760,
         300
       ]
     }
@@ -153,6 +205,28 @@
       ]
     },
     "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "AI Analytics Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Analytics Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Analytics AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Analytics AI Output": {
       "main": [
         [
           {
@@ -191,6 +265,17 @@
           {
             "node": "Dispatch to Reporting",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Analytics Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Analytics Agent",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]

@@ -1,0 +1,301 @@
+{
+  "id": "free-tier-guardrail",
+  "name": "Free Tier Guardrail",
+  "description": "Enforces 90% daily free-tier limits (n8n 450/500 execs/day, Google Flow 45/50 credits/day) and alerts CEO",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "free-tier-check",
+        "responseMode": "responseNode"
+      },
+      "id": "guardrail-webhook",
+      "name": "Guardrail Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "bffbbe35-f38b-5828-a009-88a376328ba4"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5678/api/v1/executions?limit=250",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "fetch-executions",
+      "name": "Fetch Recent Executions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "93WQxDJB8IKZx4UX",
+          "name": "n8n Local API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $('Guardrail Webhook').first().json.body ?? $('Guardrail Webhook').first().json;\nconst action = String(raw.action || 'check').toLowerCase();\nconst resource = String(raw.resource || 'all').toLowerCase();\nconst amount = Number(raw.amount || 0);\nconst caseId = String(raw.caseId || 'SYSTEM');\n\nconst today = new Date().toISOString().slice(0, 10);\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.flowCreditsByDate || typeof staticData.flowCreditsByDate !== 'object') {\n  staticData.flowCreditsByDate = {};\n}\n// Prune date keys older than 7 days\nfor (const k of Object.keys(staticData.flowCreditsByDate)) {\n  if (k < new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)) {\n    delete staticData.flowCreditsByDate[k];\n  }\n}\nif (action === 'reset-flow') {\n  staticData.flowCreditsByDate[today] = 0;\n}\n\nconst execResp = $input.first().json || {};\nconst execList = Array.isArray(execResp.data) ? execResp.data : [];\nconst n8nExecutionsToday = execList.filter(e => String(e.startedAt || '').startsWith(today)).length;\n\nconst n8nLimit = 500;\nconst n8nThreshold = 450; // 90%\nconst flowLimit = 50;\nconst flowThreshold = 45; // 90%\n\nconst flowUsedBefore = Number(staticData.flowCreditsByDate[today] || 0);\nconst n8nBlocked = n8nExecutionsToday >= n8nThreshold;\nconst flowBlocked = (resource === 'google_flow') && ((flowUsedBefore + amount) >= flowThreshold);\nconst allowed = !(n8nBlocked || flowBlocked);\n\nlet flowCreditsToday = flowUsedBefore;\nif (action === 'check' && resource === 'google_flow' && allowed && amount > 0) {\n  flowCreditsToday = flowUsedBefore + amount;\n  staticData.flowCreditsByDate[today] = flowCreditsToday;\n}\n\nconst warnings = [];\nif (n8nBlocked) warnings.push(`n8n executions reached ${n8nExecutionsToday}/${n8nLimit} (90% threshold ${n8nThreshold})`);\nif (flowBlocked) warnings.push(`Google Flow credits ${flowUsedBefore}+${amount} >= ${flowThreshold}/${flowLimit} (90% threshold)`);\n\nreturn [{\n  json: {\n    allowed,\n    action,\n    resource,\n    caseId,\n    date: today,\n    n8nBlocked,\n    flowBlocked,\n    n8nExecutionsToday,\n    n8nLimit,\n    n8nThreshold,\n    flowCreditsToday,\n    flowRequested: amount,\n    flowLimit,\n    flowThreshold,\n    warning: warnings.join('; ') || 'Within free-tier limits',\n    shouldAlert: (!allowed && action !== 'dry-check' && action !== 'status'),\n  }\n}];"
+      },
+      "id": "eval-limits",
+      "name": "Evaluate Free Tier Limits",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-limit-exceeded-if",
+              "leftValue": "={{ $json.shouldAlert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "limit-exceeded-if",
+      "name": "Should Block & Alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
+        "operation": "create",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "title": "={{ \"[FREE-TIER ALERT] \" + $json.resource.toUpperCase() + \" 90% limit reached (\" + $json.date + \")\" }}",
+        "body": "={{ \"=== FREE-TIER 90% GUARDRAIL TRIGGERED ===\\n\\nCase ID: \" + $json.caseId + \"\\nDate: \" + $json.date + \"\\nWarning: \" + $json.warning + \"\\n\\nn8n Executions Today: \" + $json.n8nExecutionsToday + \"/\" + $json.n8nLimit + \"\\nGoogle Flow Credits Today: \" + $json.flowCreditsToday + \"/\" + $json.flowLimit }}",
+        "labels": [
+          {
+            "label": "free-tier-limit"
+          },
+          {
+            "label": "warning"
+          }
+        ]
+      },
+      "id": "log-limit-issue",
+      "name": "Log Free Tier Limit Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        180
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1896671921",
+        "text": "={{ \"\u26a0\ufe0f FREE-TIER 90% GUARDRAIL TRIGGERED\\n\\nCase: \" + $(\"Evaluate Free Tier Limits\").first().json.caseId + \"\\nWarning: \" + $(\"Evaluate Free Tier Limits\").first().json.warning + \"\\nn8n Today: \" + $(\"Evaluate Free Tier Limits\").first().json.n8nExecutionsToday + \"/500\\nFlow Credits Today: \" + $(\"Evaluate Free Tier Limits\").first().json.flowCreditsToday + \"/50\\nIssue: \" + $(\"Log Free Tier Limit Issue\").first().json.html_url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "notify-limit-tg",
+      "name": "Notify CEO Limit Alert (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"FREE-TIER ALERT: \" + $(\"Evaluate Free Tier Limits\").first().json.warning + \" (Case \" + $(\"Evaluate Free Tier Limits\").first().json.caseId + \").\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-limit-wa",
+      "name": "Notify CEO Limit Alert (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        180
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($(\"Evaluate Free Tier Limits\").first().json) }}",
+        "options": {}
+      },
+      "id": "respond-blocked",
+      "name": "Respond Blocked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($(\"Evaluate Free Tier Limits\").first().json) }}",
+        "options": {}
+      },
+      "id": "respond-allowed",
+      "name": "Respond Allowed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Guardrail Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch Recent Executions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Executions": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Free Tier Limits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Free Tier Limits": {
+      "main": [
+        [
+          {
+            "node": "Should Block & Alert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Block & Alert?": {
+      "main": [
+        [
+          {
+            "node": "Log Free Tier Limit Issue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Free Tier Limit Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Limit Alert (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Limit Alert (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Limit Alert (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Limit Alert (WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "Respond Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

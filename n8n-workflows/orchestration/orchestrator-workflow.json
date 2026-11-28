@@ -98,7 +98,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, scope: $(\"Normalize Input\").first().json.scope, timeline: $(\"Normalize Input\").first().json.timeline, budget: $(\"Normalize Input\").first().json.budget, contact: $(\"Normalize Input\").first().json.contact, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, source: \"orchestrator\" }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-to-intake",

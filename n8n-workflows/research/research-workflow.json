@@ -1,7 +1,7 @@
 {
   "id": "research-workflow",
   "name": "Research Workflow",
-  "description": "Logs market & AI tool research to GitHub Issues, notifies CEO via Telegram & WhatsApp, and dispatches to Strategy",
+  "description": "AI Research Analyst & AI/ML Manager agent logs market & tool assessment to GitHub and dispatches to Strategy",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "path": "research-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ ({ status: \"received\", researchId: $json.body?.researchId || $json.researchId || \"auto\", message: \"Research started\" }) }}"
+        "responseBody": "={{ ({ status: \"received\", researchId: $json.body?.researchId || $json.researchId || \"auto\", message: \"AI Research started\" }) }}"
       },
       "id": "research-webhook",
       "name": "Research Webhook",
@@ -36,13 +36,65 @@
     },
     {
       "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.3
+        }
+      },
+      "id": "research-model",
+      "name": "OpenRouter Research Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        640,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "nP6xMOBjUa0Ijbzn",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Research Analyst & AI/ML Manager for Virtual Office (marketing, AI, and automation agency). Analyze this client case and return ONLY valid JSON with no markdown fences and no extra prose:\n{\"marketOverview\":\"2-3 sentences\",\"competitors\":[\"comp1\",\"comp2\",\"comp3\"],\"targetAudience\":\"1-2 sentences\",\"recommendedFreeTools\":[\"tool1\",\"tool2\",\"tool3\"],\"opportunities\":[\"opp1\",\"opp2\",\"opp3\"],\"risks\":[\"risk1\",\"risk2\"],\"recommendedFocus\":\"1-2 sentences\"}\n\nCASE:\nClient: {{ $json.clientName }}\nService Track: {{ $json.focusArea }}\nScope: {{ $json.researchScope }}\nBudget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}",
+        "batching": {}
+      },
+      "id": "ai-research-agent",
+      "name": "AI Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  marketOverview: `Market assessment for ${inp.clientName} in ${inp.focusArea} within ${inp.budget} over ${inp.timeline}.`,\n  competitors: ['Regional direct agencies', 'In-house client marketing teams', 'Low-cost freelancer platforms'],\n  targetAudience: 'Decision makers and procurement leads aligned with the client scope.',\n  recommendedFreeTools: ['n8n Self-Hosted (OCI Free)', 'GitHub Issues & Actions', 'OpenRouter Free Models + Google Flow'],\n  opportunities: ['Automated lead capture & follow-up', 'AI-assisted bilingual or targeted content', 'Zero-cost reporting telemetry'],\n  risks: ['Scope creep vs fixed budget', 'Compliance / unverified marketing claims'],\n  recommendedFocus: `Focus on high-ROI execution of: ${inp.researchScope}`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst md = [\n  `=== Research Findings (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Research ID: ${inp.researchId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `Parent Case: ${inp.parentIssueUrl || 'N/A'}`,\n  '',\n  '## Market Overview',\n  String(parsed.marketOverview || fallback.marketOverview),\n  '',\n  '## Target Audience',\n  String(parsed.targetAudience || fallback.targetAudience),\n  '',\n  '## Competitor Landscape',\n  ...(Array.isArray(parsed.competitors) ? parsed.competitors : fallback.competitors).map(c => `- ${c}`),\n  '',\n  '## Recommended Free/Low-Cost Tools',\n  ...(Array.isArray(parsed.recommendedFreeTools) ? parsed.recommendedFreeTools : fallback.recommendedFreeTools).map(t => `- ${t}`),\n  '',\n  '## Key Opportunities',\n  ...(Array.isArray(parsed.opportunities) ? parsed.opportunities : fallback.opportunities).map(o => `- ${o}`),\n  '',\n  '## Key Risks',\n  ...(Array.isArray(parsed.risks) ? parsed.risks : fallback.risks).map(r => `- ${r}`),\n  '',\n  '## Recommended Focus',\n  String(parsed.recommendedFocus || fallback.recommendedFocus),\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    researchFindings: parsed,\n    researchMarkdown: md,\n    researchSummary: String(parsed.recommendedFocus || fallback.recommendedFocus),\n  }\n}];"
+      },
+      "id": "parse-research",
+      "name": "Parse Research AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "authentication": "accessToken",
         "resource": "issue",
         "operation": "create",
         "owner": "alsakronline-cyber",
         "repository": "virtual-office",
         "title": "={{ \"Research: \" + $json.researchId + \" (\" + $json.clientName + \")\" }}",
-        "body": "={{ \"=== Research Phase Completed (Deterministic Stub) ===\\n\\nResearch ID: \" + $json.researchId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nFocus: \" + $json.focusArea + \"\\nScope: \" + $json.researchScope + \"\\nParent Case: \" + ($json.parentIssueUrl || \"N/A\") + \"\\n\\nNext step: Strategy Development\" }}",
+        "body": "={{ $json.researchMarkdown }}",
         "labels": [
           {
             "label": "research"
@@ -57,7 +109,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        640,
+        1100,
         300
       ],
       "credentials": {
@@ -70,7 +122,7 @@
     {
       "parameters": {
         "chatId": "1896671921",
-        "text": "={{ \"\ud83d\udd0d Research completed for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Dispatching to Strategy Team.\\nIssue: \" + $(\"Create GitHub Research\").first().json.html_url }}",
+        "text": "={{ \"\ud83d\udd0d AI Research (\" + $(\"Parse Research AI Output\").first().json.aiStatus.toUpperCase() + \") completed for \" + $(\"Parse Research AI Output\").first().json.caseId + \" (\" + $(\"Parse Research AI Output\").first().json.clientName + \").\\nFocus: \" + $(\"Parse Research AI Output\").first().json.researchSummary + \"\\nIssue: \" + $(\"Create GitHub Research\").first().json.html_url }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -80,7 +132,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        860,
+        1320,
         300
       ],
       "credentials": {
@@ -98,7 +150,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Research completed for case \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Dispatching to Strategy.\" }) }}",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"AI Research (\" + $(\"Parse Research AI Output\").first().json.aiStatus.toUpperCase() + \") completed for case \" + $(\"Parse Research AI Output\").first().json.caseId + \". Dispatching to Strategy.\" }) }}",
         "options": {
           "timeout": 15000
         }
@@ -108,7 +160,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1080,
+        1540,
         300
       ],
       "credentials": {
@@ -125,9 +177,9 @@
         "url": "http://127.0.0.1:5678/webhook/strategy-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ strategyId: \"S-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, approach: $(\"Normalize Input\").first().json.focusArea, objectives: $(\"Normalize Input\").first().json.researchScope, budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl, kpis: [\"Lead quality\", \"Conversion rate\", \"Execution SLA\"], resourcePlan: { budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline } }) }}",
+        "jsonBody": "={{ JSON.stringify({ strategyId: \"S-\" + $(\"Parse Research AI Output\").first().json.caseId, caseId: $(\"Parse Research AI Output\").first().json.caseId, clientName: $(\"Parse Research AI Output\").first().json.clientName, approach: $(\"Parse Research AI Output\").first().json.focusArea, objectives: $(\"Parse Research AI Output\").first().json.researchScope, researchFindings: $(\"Parse Research AI Output\").first().json.researchFindings, researchSummary: $(\"Parse Research AI Output\").first().json.researchSummary, budget: $(\"Parse Research AI Output\").first().json.budget, timeline: $(\"Parse Research AI Output\").first().json.timeline, mediaNeeded: $(\"Parse Research AI Output\").first().json.mediaNeeded, mediaBrief: $(\"Parse Research AI Output\").first().json.mediaBrief, parentIssueNumber: $(\"Parse Research AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Research AI Output\").first().json.parentIssueUrl }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-to-strategy",
@@ -135,7 +187,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1300,
+        1760,
         300
       ]
     }
@@ -153,6 +205,28 @@
       ]
     },
     "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "AI Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Research AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Research AI Output": {
       "main": [
         [
           {
@@ -191,6 +265,17 @@
           {
             "node": "Dispatch to Strategy Team",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Research Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Research Agent",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]

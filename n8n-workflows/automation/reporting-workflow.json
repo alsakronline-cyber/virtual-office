@@ -1,7 +1,7 @@
 {
   "id": "reporting-workflow",
   "name": "Reporting Workflow",
-  "description": "Creates final client report on GitHub and pauses at CEO Gate 3 before case closure",
+  "description": "AI Final Report synthesizer logs report to GitHub and pauses at CEO Gate 3 before case closure",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "path": "report-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ ({ status: \"received\", reportId: $json.body?.reportId || $json.reportId || \"auto\", message: \"Final report created, awaiting CEO Gate 3 approval\" }) }}"
+        "responseBody": "={{ ({ status: \"received\", reportId: $json.body?.reportId || $json.reportId || \"auto\", message: \"AI Final Report generation started\" }) }}"
       },
       "id": "report-webhook",
       "name": "Report Webhook",
@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    reportId: raw.reportId || `REP-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    summary: raw.summary || 'Final case summary ready for review.',\n    recommendations: raw.recommendations || 'Proceed with approved client delivery.',\n    nextSteps: raw.nextSteps || 'CEO approval & client delivery',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    reportId: raw.reportId || `REP-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    strategySummary: raw.strategySummary || 'Approved strategy executed',\n    deliverableHeadline: raw.deliverableHeadline || 'Client Deliverable Package',\n    qaScore: raw.qaScore || 85,\n    qaSummary: raw.qaSummary || 'Passed QA & compliance checks',\n    mediaStatus: raw.mediaStatus || 'NOT_REQUIRED',\n    analyticsSummary: raw.analyticsSummary || 'KPI plan ready',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-report",
       "name": "Normalize Input",
@@ -36,13 +36,65 @@
     },
     {
       "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 1800,
+          "temperature": 0.3
+        }
+      },
+      "id": "report-model",
+      "name": "OpenRouter Report Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        640,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "nP6xMOBjUa0Ijbzn",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Analytics & Reporting Lead for Virtual Office. Synthesize an executive final client delivery report. Return ONLY valid JSON with no markdown fences:\n{\"executiveSummary\":\"2-3 sentences\",\"deliverablesSummary\":[\"d1\",\"d2\"],\"kpiHighlights\":[\"k1\",\"k2\"],\"recommendations\":[\"r1\",\"r2\"],\"nextSteps\":[\"n1\",\"n2\"]}\n\nCASE OUTPUTS:\nClient: {{ $json.clientName }}\nCase ID: {{ $json.caseId }}\nStrategy: {{ $json.strategySummary }}\nDeliverable: {{ $json.deliverableHeadline }}\nQA: {{ $json.qaScore }}/100 \u2014 {{ $json.qaSummary }}\nMedia Status: {{ $json.mediaStatus }}\nAnalytics: {{ $json.analyticsSummary }}",
+        "batching": {}
+      },
+      "id": "ai-report-agent",
+      "name": "AI Final Report Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  executiveSummary: `Case ${inp.caseId} for ${inp.clientName} completed Research, Strategy, Task Planning, Draft Creation, QA (${inp.qaScore}/100), and Analytics.`,\n  deliverablesSummary: [inp.deliverableHeadline, `Media Status: ${inp.mediaStatus}`],\n  kpiHighlights: [inp.analyticsSummary],\n  recommendations: ['Review deliverables and approve external delivery at Gate 3', 'Track KPIs over the first 14 days'],\n  nextSteps: ['CEO approves Gate 3 in Telegram', 'Close case and deliver package to client']\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst execSum = String(parsed.executiveSummary || fallback.executiveSummary);\nconst delivs = Array.isArray(parsed.deliverablesSummary) ? parsed.deliverablesSummary : fallback.deliverablesSummary;\nconst kpis = Array.isArray(parsed.kpiHighlights) ? parsed.kpiHighlights : fallback.kpiHighlights;\nconst recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : fallback.recommendations;\nconst nexts = Array.isArray(parsed.nextSteps) ? parsed.nextSteps : fallback.nextSteps;\n\nconst md = [\n  `=== FINAL CLIENT REPORT (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Report ID: ${inp.reportId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `QA Score: ${inp.qaScore}/100 | Media Status: ${inp.mediaStatus}`,\n  '',\n  '## Executive Summary',\n  execSum,\n  '',\n  '## Deliverables Ready',\n  ...delivs.map(d => `- ${d}`),\n  '',\n  '## KPI Highlights',\n  ...kpis.map(k => `- ${k}`),\n  '',\n  '## Recommendations',\n  ...recs.map(r => `- ${r}`),\n  '',\n  '## Next Steps',\n  ...nexts.map(n => `- ${n}`),\n  '',\n  'Status: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING',\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    executiveSummary: execSum,\n    reportMarkdown: md,\n  }\n}];"
+      },
+      "id": "parse-report",
+      "name": "Parse Report AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
         "authentication": "accessToken",
         "resource": "issue",
         "operation": "create",
         "owner": "alsakronline-cyber",
         "repository": "virtual-office",
         "title": "={{ \"Final Report: \" + $json.reportId + \" (\" + $json.clientName + \") - Awaiting CEO Approval\" }}",
-        "body": "={{ \"=== FINAL CLIENT REPORT ===\\n\\nReport ID: \" + $json.reportId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\n\\nSummary:\\n\" + $json.summary + \"\\n\\nRecommendations:\\n\" + $json.recommendations + \"\\n\\nNext Steps:\\n\" + $json.nextSteps + \"\\n\\nStatus: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING\" }}",
+        "body": "={{ $json.reportMarkdown }}",
         "labels": [
           {
             "label": "report"
@@ -57,7 +109,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        640,
+        1100,
         300
       ],
       "credentials": {
@@ -73,9 +125,9 @@
         "url": "http://127.0.0.1:5678/webhook/approval-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, gateName: \"Gate 3: Final Delivery & Publishing\", actionType: \"approve-final-delivery\", priority: \"critical\", requestedBy: \"Reporting Workflow\", description: \"Final Report \" + $(\"Normalize Input\").first().json.reportId + \" ready for client delivery.\", impact: \"Approving closes the case and authorizes external delivery/publishing.\", parentIssueNumber: $(\"Create GitHub Report\").first().json.number, parentIssueUrl: $(\"Create GitHub Report\").first().json.html_url, nextWebhookPath: \"case-close\", nextPayload: { caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, reportId: $(\"Normalize Input\").first().json.reportId, reportIssueUrl: $(\"Create GitHub Report\").first().json.html_url, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl } }) }}",
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Parse Report AI Output\").first().json.caseId, clientName: $(\"Parse Report AI Output\").first().json.clientName, gateName: \"Gate 3: Final Delivery & Publishing\", actionType: \"approve-final-delivery\", priority: \"critical\", requestedBy: \"Reporting AI (\" + $(\"Parse Report AI Output\").first().json.aiStatus.toUpperCase() + \")\", description: $(\"Parse Report AI Output\").first().json.executiveSummary, impact: \"Approving closes the case and authorizes external delivery/publishing.\", parentIssueNumber: $(\"Create GitHub Report\").first().json.number, parentIssueUrl: $(\"Create GitHub Report\").first().json.html_url, nextWebhookPath: \"case-close\", nextPayload: { caseId: $(\"Parse Report AI Output\").first().json.caseId, clientName: $(\"Parse Report AI Output\").first().json.clientName, reportId: $(\"Parse Report AI Output\").first().json.reportId, reportIssueUrl: $(\"Create GitHub Report\").first().json.html_url, parentIssueNumber: $(\"Parse Report AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Report AI Output\").first().json.parentIssueUrl } }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 20000
         }
       },
       "id": "dispatch-gate3-approval",
@@ -83,7 +135,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
+        1340,
         300
       ]
     }
@@ -104,6 +156,28 @@
       "main": [
         [
           {
+            "node": "AI Final Report Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Final Report Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Report AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Report AI Output": {
+      "main": [
+        [
+          {
             "node": "Create GitHub Report",
             "type": "main",
             "index": 0
@@ -117,6 +191,17 @@
           {
             "node": "Request CEO Gate 3 Approval",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Report Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Final Report Agent",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]
