@@ -2284,10 +2284,156 @@ return [{{ json: {{ action: 'ignore', chatId }} }}];
     )
 
 
+# ---------------------------------------------------------------------------
+# 14. Weekly CEO Review Workflow (Monday 09:00 UTC + /webhook/weekly-review)
+# ---------------------------------------------------------------------------
+def build_weekly_review():
+    compose_js = """
+const ov = $input.first().json || {};
+const k = ov.kpis || {};
+const ft = ov.freeTier || {};
+const oci = ov.oci || {};
+const agents = Array.isArray(ov.agents) ? ov.agents : [];
+const cases = Array.isArray(ov.cases) ? ov.cases : [];
+const today = new Date().toISOString().slice(0, 10);
+
+const diskPct = Number(oci.diskPct || 0);
+const cpuPct = Number(oci.cpuPct || 0);
+const memPct = Number(oci.memPct || 0);
+
+const recs = [];
+if (diskPct >= 80) recs.push(`OCI root disk at ${diskPct}% (${oci.diskFreeGb || '?'} GB free) — archive ~2.0 GB legacy SQLite backups in /home/ubuntu/.`);
+if (Number(k.pendingApprovals || 0) > 0) recs.push(`${k.pendingApprovals} pending CEO approval gate(s) awaiting review.`);
+if (Number(ft.n8nExecutionsToday || 0) >= 400) recs.push(`n8n daily executions approaching 450/500 guardrail (${ft.n8nExecutionsToday}).`);
+if (!recs.length) recs.push('All systems operating well within $0/month free-tier caps.');
+
+const agentLines = agents.map(a =>
+  `- **${a.role}** (${a.liveState}): ${a.runsToday || 0} today · ${a.totalRuns || 0} recent · ${a.successRate ?? 100}% OK`
+);
+
+const caseLines = cases.slice(0, 10).map(c =>
+  `- **${c.caseId}** (${c.clientName}): ${c.status} · ${c.currentStage} (${c.progressPct}%)`
+);
+
+const markdown = [
+  `=== VIRTUAL OFFICE WEEKLY CEO REVIEW (${today}) ===`,
+  '',
+  '## Portfolio & Workflows',
+  `- Active Workflows: ${k.activeWorkflows ?? 0}/${k.totalWorkflows ?? 15}`,
+  `- Clients / Cases: ${k.totalClients ?? 0} clients · ${k.totalCases ?? 0} cases (${k.activeCases ?? 0} active, ${k.closedCases ?? 0} closed)`,
+  `- Pending CEO Gates: ${k.pendingApprovals ?? 0}`,
+  `- Open Google Flow Jobs: ${k.openFlowJobs ?? 0}`,
+  '- Monthly Infrastructure Cost: $0.00',
+  '',
+  '## Free-Tier & OCI Health',
+  `- n8n Executions Today: ${ft.n8nExecutionsToday ?? 0}/${ft.n8nLimit ?? 500}`,
+  `- Google Flow Credits Today: ${ft.flowCreditsToday ?? 0}/${ft.flowLimit ?? 50}`,
+  `- OCI Host: CPU ${cpuPct}% · RAM ${memPct}% · Disk ${diskPct}% (${oci.diskFreeGb ?? '?'} GB free)`,
+  '',
+  '## AI Agent Roster Performance',
+  ...(agentLines.length ? agentLines : ['- Live overview unavailable during run']),
+  '',
+  '## Recent Cases',
+  ...(caseLines.length ? caseLines : ['- No cases recorded']),
+  '',
+  '## Optimization Recommendations',
+  ...recs.map(r => `- ${r}`),
+].join('\\n');
+
+const shortSummary = `WEEKLY CEO REVIEW (${today})\\nWorkflows: ${k.activeWorkflows ?? 0}/${k.totalWorkflows ?? 15}\\nCases: ${k.totalCases ?? 0} (${k.activeCases ?? 0} active, ${k.closedCases ?? 0} closed) | Pending Gates: ${k.pendingApprovals ?? 0}\\nOCI Disk: ${diskPct}% | n8n Today: ${ft.n8nExecutionsToday ?? 0}/500 | Flow: ${ft.flowCreditsToday ?? 0}/50\\nTop Note: ${recs[0]}`;
+
+return [{ json: { today, markdown, shortSummary } }];
+""".strip()
+
+    n_sched = {
+        "parameters": {
+            "rule": {
+                "interval": [
+                    {
+                        "field": "cronExpression",
+                        "expression": "0 9 * * 1",
+                    }
+                ]
+            }
+        },
+        "id": "weekly-schedule",
+        "name": "Weekly Monday 09:00 UTC",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [200, 180],
+    }
+    n_trig = webhook_node(
+        "weekly-webhook",
+        "Weekly Review Webhook",
+        "weekly-review",
+        '={{ ({ status: "received", message: "Weekly CEO review triggered" }) }}',
+        [200, 420],
+    )
+    n_fetch = {
+        "parameters": {
+            "method": "GET",
+            "url": "https://n8n.alsakronline.com/office/api/overview?refresh=1",
+            "options": {"timeout": 20000},
+        },
+        "id": "fetch-live-overview",
+        "name": "Fetch Live Overview",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [440, 300],
+        "onError": "continueRegularOutput",
+    }
+    n_comp = code_node("compose-weekly", "Compose Weekly Review", compose_js, [680, 300])
+    n_gh = github_create_issue_node(
+        "create-github-weekly",
+        "Create GitHub Weekly Review Issue",
+        '={{ "[WEEKLY REVIEW] Virtual Office Ops & Optimization - " + $json.today }}',
+        '={{ $json.markdown }}',
+        ["weekly-review", "report"],
+        [920, 300],
+    )
+    n_tg = telegram_send_node(
+        "notify-ceo-weekly-tg",
+        "Notify CEO Weekly Review (Telegram)",
+        '={{ "📈 " + $("Compose Weekly Review").first().json.shortSummary + "\\n\\nFull Review: " + $("Create GitHub Weekly Review Issue").first().json.html_url + "\\nDashboard: https://n8n.alsakronline.com/office/" }}',
+        [1160, 300],
+    )
+    n_wa = whatsapp_send_node(
+        "notify-ceo-weekly-wa",
+        "Notify CEO Weekly Review (WhatsApp)",
+        '$("Compose Weekly Review").first().json.shortSummary + "\\nIssue: " + $("Create GitHub Weekly Review Issue").first().json.html_url',
+        [1400, 300],
+    )
+
+    conns = {
+        "Weekly Monday 09:00 UTC": {"main": [[{"node": "Fetch Live Overview", "type": "main", "index": 0}]]},
+        "Weekly Review Webhook": {"main": [[{"node": "Fetch Live Overview", "type": "main", "index": 0}]]},
+    }
+    conns.update(
+        conn_chain(
+            "Fetch Live Overview",
+            "Compose Weekly Review",
+            "Create GitHub Weekly Review Issue",
+            "Notify CEO Weekly Review (Telegram)",
+            "Notify CEO Weekly Review (WhatsApp)",
+        )
+    )
+
+    save(
+        "automation/weekly-review-workflow.json",
+        wrap_workflow(
+            "weekly-review-workflow",
+            "Weekly CEO Review Workflow",
+            "Automated Monday 09:00 UTC CEO operational & optimization review across n8n, OCI, agents, and cases",
+            [n_sched, n_trig, n_fetch, n_comp, n_gh, n_tg, n_wa],
+            conns,
+        ),
+    )
+
+
 def main():
     build_free_tier_guardrail()
     build_approval_queue()
-    build_emergency_stop(["iQsv9f1VWtG4azYD", "gSbaZfzzzjoQGvlc", "xM0NGZV634M9H9AQ"])
+    build_emergency_stop(["iQsv9f1VWtG4azYD", "gSbaZfzzzjoQGvlc", "xM0NGZV634M9H9AQ", "Mg05HCGSeLZUnyoJ"])
     build_intake()
     build_research()
     build_strategy()
@@ -2299,7 +2445,8 @@ def main():
     build_orchestrator()
     build_master_orchestrator()
     build_telegram_ceo_intake()
-    print("All 14 workflow JSON files generated.")
+    build_weekly_review()
+    print("All 15 workflow JSON files generated.")
 
 
 if __name__ == "__main__":

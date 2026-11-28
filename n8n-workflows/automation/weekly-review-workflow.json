@@ -1,0 +1,233 @@
+{
+  "id": "weekly-review-workflow",
+  "name": "Weekly CEO Review Workflow",
+  "description": "Automated Monday 09:00 UTC CEO operational & optimization review across n8n, OCI, agents, and cases",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "weekly-schedule",
+      "name": "Weekly Monday 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "weekly-review",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ ({ status: \"received\", message: \"Weekly CEO review triggered\" }) }}"
+      },
+      "id": "weekly-webhook",
+      "name": "Weekly Review Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        420
+      ],
+      "webhookId": "d077e2d0-3029-5719-8274-7ba13f6dd44c"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://n8n.alsakronline.com/office/api/overview?refresh=1",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "fetch-live-overview",
+      "name": "Fetch Live Overview",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ov = $input.first().json || {};\nconst k = ov.kpis || {};\nconst ft = ov.freeTier || {};\nconst oci = ov.oci || {};\nconst agents = Array.isArray(ov.agents) ? ov.agents : [];\nconst cases = Array.isArray(ov.cases) ? ov.cases : [];\nconst today = new Date().toISOString().slice(0, 10);\n\nconst diskPct = Number(oci.diskPct || 0);\nconst cpuPct = Number(oci.cpuPct || 0);\nconst memPct = Number(oci.memPct || 0);\n\nconst recs = [];\nif (diskPct >= 80) recs.push(`OCI root disk at ${diskPct}% (${oci.diskFreeGb || '?'} GB free) \u2014 archive ~2.0 GB legacy SQLite backups in /home/ubuntu/.`);\nif (Number(k.pendingApprovals || 0) > 0) recs.push(`${k.pendingApprovals} pending CEO approval gate(s) awaiting review.`);\nif (Number(ft.n8nExecutionsToday || 0) >= 400) recs.push(`n8n daily executions approaching 450/500 guardrail (${ft.n8nExecutionsToday}).`);\nif (!recs.length) recs.push('All systems operating well within $0/month free-tier caps.');\n\nconst agentLines = agents.map(a =>\n  `- **${a.role}** (${a.liveState}): ${a.runsToday || 0} today \u00b7 ${a.totalRuns || 0} recent \u00b7 ${a.successRate ?? 100}% OK`\n);\n\nconst caseLines = cases.slice(0, 10).map(c =>\n  `- **${c.caseId}** (${c.clientName}): ${c.status} \u00b7 ${c.currentStage} (${c.progressPct}%)`\n);\n\nconst markdown = [\n  `=== VIRTUAL OFFICE WEEKLY CEO REVIEW (${today}) ===`,\n  '',\n  '## Portfolio & Workflows',\n  `- Active Workflows: ${k.activeWorkflows ?? 0}/${k.totalWorkflows ?? 15}`,\n  `- Clients / Cases: ${k.totalClients ?? 0} clients \u00b7 ${k.totalCases ?? 0} cases (${k.activeCases ?? 0} active, ${k.closedCases ?? 0} closed)`,\n  `- Pending CEO Gates: ${k.pendingApprovals ?? 0}`,\n  `- Open Google Flow Jobs: ${k.openFlowJobs ?? 0}`,\n  '- Monthly Infrastructure Cost: $0.00',\n  '',\n  '## Free-Tier & OCI Health',\n  `- n8n Executions Today: ${ft.n8nExecutionsToday ?? 0}/${ft.n8nLimit ?? 500}`,\n  `- Google Flow Credits Today: ${ft.flowCreditsToday ?? 0}/${ft.flowLimit ?? 50}`,\n  `- OCI Host: CPU ${cpuPct}% \u00b7 RAM ${memPct}% \u00b7 Disk ${diskPct}% (${oci.diskFreeGb ?? '?'} GB free)`,\n  '',\n  '## AI Agent Roster Performance',\n  ...(agentLines.length ? agentLines : ['- Live overview unavailable during run']),\n  '',\n  '## Recent Cases',\n  ...(caseLines.length ? caseLines : ['- No cases recorded']),\n  '',\n  '## Optimization Recommendations',\n  ...recs.map(r => `- ${r}`),\n].join('\\n');\n\nconst shortSummary = `WEEKLY CEO REVIEW (${today})\\nWorkflows: ${k.activeWorkflows ?? 0}/${k.totalWorkflows ?? 15}\\nCases: ${k.totalCases ?? 0} (${k.activeCases ?? 0} active, ${k.closedCases ?? 0} closed) | Pending Gates: ${k.pendingApprovals ?? 0}\\nOCI Disk: ${diskPct}% | n8n Today: ${ft.n8nExecutionsToday ?? 0}/500 | Flow: ${ft.flowCreditsToday ?? 0}/50\\nTop Note: ${recs[0]}`;\n\nreturn [{ json: { today, markdown, shortSummary } }];"
+      },
+      "id": "compose-weekly",
+      "name": "Compose Weekly Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
+        "operation": "create",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "title": "={{ \"[WEEKLY REVIEW] Virtual Office Ops & Optimization - \" + $json.today }}",
+        "body": "={{ $json.markdown }}",
+        "labels": [
+          {
+            "label": "weekly-review"
+          },
+          {
+            "label": "report"
+          }
+        ]
+      },
+      "id": "create-github-weekly",
+      "name": "Create GitHub Weekly Review Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        920,
+        300
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83d\udcc8 \" + $(\"Compose Weekly Review\").first().json.shortSummary + \"\\n\\nFull Review: \" + $(\"Create GitHub Weekly Review Issue\").first().json.html_url + \"\\nDashboard: https://n8n.alsakronline.com/office/\" }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "notify-ceo-weekly-tg",
+      "name": "Notify CEO Weekly Review (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1160,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: $(\"Compose Weekly Review\").first().json.shortSummary + \"\\nIssue: \" + $(\"Create GitHub Weekly Review Issue\").first().json.html_url }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-ceo-weekly-wa",
+      "name": "Notify CEO Weekly Review (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Weekly Monday 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Overview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Review Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Overview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Overview": {
+      "main": [
+        [
+          {
+            "node": "Compose Weekly Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Weekly Review": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub Weekly Review Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GitHub Weekly Review Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Weekly Review (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Weekly Review (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Weekly Review (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -26,6 +26,7 @@ VO_WORKFLOW_IDS = {
     "iQsv9f1VWtG4azYD",  # Master Orchestrator Workflow
     "gSbaZfzzzjoQGvlc",  # Telegram CEO Intake
     "xM0NGZV634M9H9AQ",  # Free Tier Guardrail
+    "Mg05HCGSeLZUnyoJ",  # Weekly CEO Review Workflow
 }
 
 AGENT_META = {
@@ -84,7 +85,7 @@ AGENT_META = {
         "room": "Analytics & Reports",
         "dept": "Automation",
         "color": "#06b6d4",
-        "linkedWorkflowIds": ["analytics-workflow", "reporting-workflow"],
+        "linkedWorkflowIds": ["analytics-workflow", "reporting-workflow", "Mg05HCGSeLZUnyoJ"],
         "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "gridPos": {"col": 2, "row": 1},
     },

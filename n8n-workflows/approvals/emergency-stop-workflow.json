@@ -36,7 +36,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const ids = [\"intake-workflow\", \"research-workflow\", \"strategy-workflow\", \"task-planning-workflow\", \"draft-creation-workflow\", \"qa-workflow\", \"analytics-workflow\", \"reporting-workflow\", \"orchestrator-workflow\", \"approval-queue\", \"free-tier-guardrail\", \"iQsv9f1VWtG4azYD\", \"gSbaZfzzzjoQGvlc\", \"xM0NGZV634M9H9AQ\"];\nreturn ids.map(id => ({ json: { workflowId: id } }));"
+        "jsCode": "const ids = [\"intake-workflow\", \"research-workflow\", \"strategy-workflow\", \"task-planning-workflow\", \"draft-creation-workflow\", \"qa-workflow\", \"analytics-workflow\", \"reporting-workflow\", \"orchestrator-workflow\", \"approval-queue\", \"free-tier-guardrail\", \"iQsv9f1VWtG4azYD\", \"gSbaZfzzzjoQGvlc\", \"xM0NGZV634M9H9AQ\", \"Mg05HCGSeLZUnyoJ\"];\nreturn ids.map(id => ({ json: { workflowId: id } }));"
       },
       "id": "build-allowlist",
       "name": "Build Virtual Office Allowlist",
