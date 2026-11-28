@@ -1,6 +1,7 @@
 {
+  "id": "task-planning-workflow",
   "name": "Task Planning Workflow",
-  "description": "Task planning and assignment after strategy approval",
+  "description": "Breaks approved strategy into tasks on GitHub, notifies CEO, and dispatches to Draft Creation",
   "nodes": [
     {
       "parameters": {
@@ -8,26 +9,47 @@
         "path": "task-planning-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"taskPlanId\": $json[\"taskPlanId\"], \"message\": \"Task plan received\" } } }"
+        "responseBody": "={{ ({ status: \"received\", taskPlanId: $json.body?.taskPlanId || $json.taskPlanId || \"auto\", message: \"Task plan created\" }) }}"
       },
       "id": "task-planning-webhook",
       "name": "Task Planning Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "6ba6ab63-0f81-539c-a3f3-909a180cd791"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    taskPlanId: raw.taskPlanId || `TP-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    strategyId: raw.strategyId || `S-${caseId}`,\n    objectives: raw.objectives || 'Execute approved strategy',\n    tasks: Array.isArray(raw.tasks) ? raw.tasks.join(', ') : (raw.tasks || 'Draft & QA execution'),\n    assignees: Array.isArray(raw.assignees) ? raw.assignees.join(', ') : (raw.assignees || 'content-specialist, ai-ml-manager'),\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+      },
+      "id": "normalize-tp",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Task Plan: {{ $json[\"taskPlanId\"] }}",
-        "body": "=== Task Plan Created ===\\n\\nPlan ID: {{ $json[\"taskPlanId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nStrategy: {{ $json[\"strategyId\"] }}\\nObjectives: {{ $json[\"objectives\"] }}\\nTasks: {{ $json[\"tasks\"] }}\\nAssignees: {{ $json[\"assignees\"] }}\\n\\nStatus: AWAITING APPROVAL",
+        "title": "={{ \"Task Plan: \" + $json.taskPlanId + \" (\" + $json.clientName + \")\" }}",
+        "body": "={{ \"=== Task Plan Created ===\\n\\nPlan ID: \" + $json.taskPlanId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nStrategy: \" + $json.strategyId + \"\\nObjectives: \" + $json.objectives + \"\\nTasks: \" + $json.tasks + \"\\nAssignees: \" + $json.assignees + \"\\n\\nNext step: Draft Creation\" }}",
         "labels": [
-          "task-plan",
-          "pending-approval"
+          {
+            "label": "task-plan"
+          },
+          {
+            "label": "in-progress"
+          }
         ]
       },
       "id": "create-github-taskplan",
@@ -35,36 +57,102 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== TASK PLAN AWAITING APPROVAL ===\\n\\nPlan ID: {{ $json[\"taskPlanId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nStrategy: {{ $json[\"strategyId\"] }}\\nTasks: {{ $json[\"tasks\"] }}\\n\\nStatus: AWAITING CEO APPROVAL",
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83d\udccb Task Plan created for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Dispatching to Draft Creation.\\nIssue: \" + $(\"Create GitHub Task Plan\").first().json.html_url }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
         }
       },
       "id": "notify-ceo-taskplan",
-      "name": "Notify CEO for Task Plan Approval",
+      "name": "Notify CEO Task Plan (Telegram)",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
+        860,
         300
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Task Plan created for case \" + $(\"Normalize Input\").first().json.caseId + \". Dispatching to Draft Creation.\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-ceo-taskplan-wa",
+      "name": "Notify CEO Task Plan (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/draft-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ draftId: \"D-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, contentType: \"Campaign & Automation Deliverables\", contentSummary: \"Draft deliverables for: \" + $(\"Normalize Input\").first().json.objectives, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, flowCreditsEstimate: $(\"Normalize Input\").first().json.mediaNeeded ? 5 : 0, mediaAssets: [], parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "dispatch-to-draft",
+      "name": "Dispatch to Draft Creation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        300
+      ]
     }
   ],
   "connections": {
     "Task Planning Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
       "main": [
         [
           {
@@ -79,7 +167,29 @@
       "main": [
         [
           {
-            "node": "Notify CEO for Task Plan Approval",
+            "node": "Notify CEO Task Plan (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Task Plan (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Task Plan (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Task Plan (WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to Draft Creation",
             "type": "main",
             "index": 0
           }
@@ -88,10 +198,7 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "task-planning-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

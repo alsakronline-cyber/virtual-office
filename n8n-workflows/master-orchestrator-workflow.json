@@ -1,6 +1,7 @@
 {
+  "id": "master-orchestrator-workflow",
   "name": "Master Orchestrator Workflow",
-  "description": "Central orchestrator connecting all client case workflows with approval queue and emergency stop integration",
+  "description": "Single-entry master controller (/webhook/master-start) and Gate 3 case closure handler (/webhook/case-close)",
   "nodes": [
     {
       "parameters": {
@@ -8,91 +9,235 @@
         "path": "master-start",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"master-started\", \"message\": \"Master workflow initiated\" } } }"
+        "responseBody": "={{ ({ status: \"master-started\", caseId: $json.body?.caseId || $json.caseId || \"auto\", message: \"Master pipeline initiated at Intake\" }) }}"
       },
       "id": "master-start-webhook",
       "name": "Master Start Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
-        300
+        200,
+        180
+      ],
+      "webhookId": "ca2b04d3-4df7-5f67-b683-d879ae0cfd6f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'Marketing & automation case',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    initiatedBy: raw.initiatedBy || 'Master Orchestrator',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n  }\n}];"
+      },
+      "id": "normalize-master-start",
+      "name": "Normalize Start Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        180
       ]
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/client-intake",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "master-dispatch-intake",
+      "name": "Dispatch to Client Intake",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-close",
+        "responseMode": "onReceived",
+        "respondWith": "json",
+        "responseBody": "={{ ({ status: \"closed\", caseId: $json.body?.caseId || $json.caseId || \"unknown\", message: \"Case closed\" }) }}"
+      },
+      "id": "case-close-webhook",
+      "name": "Case Close Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        440
+      ],
+      "webhookId": "adc449c9-4910-554f-9f33-fc161aac8ffe"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nreturn [{\n  json: {\n    caseId: raw.caseId || 'C-UNKNOWN',\n    clientName: raw.clientName || 'Unnamed Client',\n    reportId: raw.reportId || 'N/A',\n    reportIssueUrl: raw.reportIssueUrl || '',\n    parentIssueUrl: raw.parentIssueUrl || '',\n    closedAt: new Date().toISOString(),\n  }\n}];"
+      },
+      "id": "normalize-case-close",
+      "name": "Normalize Close Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Master Workflow: {{ $json[\"caseId\"] }} - Initialization",
-        "body": "=== MASTER WORKFLOW STARTED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\nStart Date: {{ $json[\"startDate\"] }}\\n\\nWorkflow Status: AWAITING INTAKE\\n\\nNext step: Intake Webhook ({{ $json[\"caseId\"] }})",
+        "title": "={{ \"[CLOSED] Case \" + $json.caseId + \" - \" + $json.clientName }}",
+        "body": "={{ \"=== CASE CLOSED (ALL 3 CEO GATES APPROVED) ===\\n\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nFinal Report: \" + $json.reportId + \"\\nReport Issue: \" + ($json.reportIssueUrl || \"N/A\") + \"\\nIntake Issue: \" + ($json.parentIssueUrl || \"N/A\") + \"\\nClosed At: \" + $json.closedAt + \"\\n\\nStatus: CLOSED & DELIVERED\" }}",
         "labels": [
-          "master",
-          "initialization"
+          {
+            "label": "closed"
+          }
         ]
       },
-      "id": "create-github-master",
-      "name": "Create GitHub Master Case",
+      "id": "create-github-closure",
+      "name": "Create GitHub Closure Summary",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
-        300
+        640,
+        440
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== MASTER WORKFLOW INITIATED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\n\\nWorkflow status: Awaiting intake.\\n\\nNote: CEO approval required for budget allocation. All workflows connected to master controller.",
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83c\udf89 CASE CLOSED: \" + $(\"Normalize Close Input\").first().json.caseId + \" (\" + $(\"Normalize Close Input\").first().json.clientName + \")\\nAll 8 stages and 3 CEO gates completed!\\nClosure Summary: \" + $(\"Create GitHub Closure Summary\").first().json.html_url }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
         }
       },
-      "id": "notify-ceo-master",
-      "name": "Notify CEO of Master Start",
+      "id": "notify-ceo-closed-tg",
+      "name": "Notify CEO Case Closed (Telegram)",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
-        300
+        860,
+        440
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"CASE CLOSED: \" + $(\"Normalize Close Input\").first().json.caseId + \" (\" + $(\"Normalize Close Input\").first().json.clientName + \"). All 3 CEO gates passed! Summary: \" + $(\"Create GitHub Closure Summary\").first().json.html_url }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-ceo-closed-wa",
+      "name": "Notify CEO Case Closed (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        440
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
     "Master Start Webhook": {
       "main": [
-        {
-          "node": "Create GitHub Master Case",
-          "type": "main",
-          "index": 0
-        },
-        {
-          "node": "Notify CEO of Master Start",
-          "type": "main",
-          "index": 0
-        }
+        [
+          {
+            "node": "Normalize Start Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Create GitHub Master Case": {
+    "Normalize Start Input": {
       "main": [
-        {
-          "node": "Notify CEO of Master Start",
-          "type": "main",
-          "index": 0
-        }
+        [
+          {
+            "node": "Dispatch to Client Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Case Close Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Close Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Close Input": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub Closure Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GitHub Closure Summary": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Case Closed (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Case Closed (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Case Closed (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "master-orchestrator-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

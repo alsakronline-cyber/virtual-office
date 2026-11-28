@@ -26,12 +26,12 @@
 
 ### 2. n8n Deployed on VM ✅
 - Docker & Docker Compose installed
-- n8n + PostgreSQL + Caddy running via Docker Compose
-- Accessible at: **http://80.225.65.148**
+- n8n + PostgreSQL running via Docker Compose (behind Nginx + Cloudflare HTTPS)
+- Accessible at: **https://n8n.alsakronline.com**
 
 ### 3. GitHub Repository ✅
-- Repo created: https://github.com/remahxautomation-creator/virtual-office
-- All code pushed (30 files, 1800+ lines)
+- Repo created: https://github.com/alsakronline-cyber/virtual-office
+- All code pushed (main branch)
 
 ### 4. Telegram Bot & GitHub Secrets ⏳ (You need to do this)
 

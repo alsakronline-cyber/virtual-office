@@ -1,6 +1,7 @@
 {
+  "id": "emergency-stop-workflow",
   "name": "Emergency Stop Workflow",
-  "description": "Global emergency stop for all operations",
+  "description": "Deactivates Virtual Office workflows via n8n API (allowlist-only), logs GitHub emergency issue, and alerts CEO on Telegram & WhatsApp",
   "nodes": [
     {
       "parameters": {
@@ -8,73 +9,167 @@
         "path": "emergency-stop",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"emergency-stopped\", \"message\": \"All workflows paused\" } } }"
+        "responseBody": "={{ ({ status: \"emergency-stopped\", message: \"Virtual Office workflows deactivating\" }) }}"
       },
       "id": "emergency-webhook",
       "name": "Emergency Stop Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "84980255-860e-5643-8995-0ce0ddd4fab7"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nreturn [{\n  json: {\n    caseId: raw.caseId || 'GLOBAL',\n    reason: raw.reason || 'Manual emergency stop triggered',\n    initiatedBy: raw.initiatedBy || 'CEO',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "normalize-stop",
+      "name": "Normalize Stop Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "jsCode": "const ids = [\"intake-workflow\", \"research-workflow\", \"strategy-workflow\", \"task-planning-workflow\", \"draft-creation-workflow\", \"qa-workflow\", \"analytics-workflow\", \"reporting-workflow\", \"orchestrator-workflow\", \"approval-queue\", \"iQsv9f1VWtG4azYD\", \"gSbaZfzzzjoQGvlc\"];\nreturn ids.map(id => ({ json: { workflowId: id } }));"
+      },
+      "id": "build-allowlist",
+      "name": "Build Virtual Office Allowlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"http://127.0.0.1:5678/api/v1/workflows/\" + $json.workflowId + \"/deactivate\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "deactivate-workflow",
+      "name": "Deactivate Workflow via n8n API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "93WQxDJB8IKZx4UX",
+          "name": "n8n Local API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst ok = items.filter(i => !i.json.error && !i.json.message).length;\nconst total = items.length;\nconst meta = $(\"Normalize Stop Input\").first().json;\nreturn [{ json: { ...meta, deactivatedCount: ok, attemptedCount: total } }];"
+      },
+      "id": "aggregate-stop",
+      "name": "Aggregate Deactivation Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
-        "collection": "emergency-stops",
-        "title": "Emergency Stop Activated: {{ $json[\"caseId\"] }}",
-        "body": "=== EMERGENCY STOP ACTIVATED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nAction: Global stop\\nTime: {{ $now }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "title": "={{ \"[EMERGENCY STOP] \" + $json.caseId + \" - \" + $json.timestamp }}",
+        "body": "={{ \"=== EMERGENCY STOP ACTIVATED ===\\n\\nCase Scope: \" + $json.caseId + \"\\nInitiated By: \" + $json.initiatedBy + \"\\nReason: \" + $json.reason + \"\\nTime: \" + $json.timestamp + \"\\nWorkflows Deactivated: \" + $json.deactivatedCount + \"/\" + $json.attemptedCount }}",
         "labels": [
-          "emergency",
-          "stopped"
+          {
+            "label": "emergency"
+          },
+          {
+            "label": "stopped"
+          }
         ]
       },
       "id": "save-emergency-stop",
-      "name": "Save Emergency Stop",
+      "name": "Create GitHub Emergency Issue",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        1300,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== EMERGENCY STOP ACTIVATED ===\\n\\nGlobal operations stopped.\\nAll workflows paused.\\nCEO notified immediately.",
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83d\udea8 EMERGENCY STOP ACTIVATED\\n\\nScope: \" + $(\"Aggregate Deactivation Results\").first().json.caseId + \"\\nBy: \" + $(\"Aggregate Deactivation Results\").first().json.initiatedBy + \"\\nReason: \" + $(\"Aggregate Deactivation Results\").first().json.reason + \"\\nDeactivated: \" + $(\"Aggregate Deactivation Results\").first().json.deactivatedCount + \"/\" + $(\"Aggregate Deactivation Results\").first().json.attemptedCount + \" workflows\\nIssue: \" + $(\"Create GitHub Emergency Issue\").first().json.html_url }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
         }
       },
       "id": "notify-ceo-emergency",
-      "name": "Notify CEO of Emergency",
+      "name": "Notify CEO Emergency (Telegram)",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
+        1520,
         300
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
     },
     {
       "parameters": {
-        "waitFor": "manualReset",
-        "timeout": 0
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"EMERGENCY STOP ACTIVATED! Scope: \" + $(\"Aggregate Deactivation Results\").first().json.caseId + \" | Deactivated: \" + $(\"Aggregate Deactivation Results\").first().json.deactivatedCount + \"/\" + $(\"Aggregate Deactivation Results\").first().json.attemptedCount + \" | Issue: \" + $(\"Create GitHub Emergency Issue\").first().json.html_url }) }}",
+        "options": {
+          "timeout": 15000
+        }
       },
-      "id": "wait-for-reset",
-      "name": "Wait for Reset",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
+      "id": "notify-ceo-emergency-wa",
+      "name": "Notify CEO Emergency (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        1000,
+        1740,
         300
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -82,36 +177,73 @@
       "main": [
         [
           {
-            "node": "Save Emergency Stop",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Notify CEO of Emergency",
+            "node": "Normalize Stop Input",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Save Emergency Stop": {
+    "Normalize Stop Input": {
       "main": [
         [
           {
-            "node": "Notify CEO of Emergency",
+            "node": "Build Virtual Office Allowlist",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Notify CEO of Emergency": {
+    "Build Virtual Office Allowlist": {
       "main": [
         [
           {
-            "node": "Wait for Reset",
+            "node": "Deactivate Workflow via n8n API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deactivate Workflow via n8n API": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Deactivation Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Deactivation Results": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub Emergency Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GitHub Emergency Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Emergency (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Emergency (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Emergency (WhatsApp)",
             "type": "main",
             "index": 0
           }
@@ -120,10 +252,7 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "emergency-stop-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

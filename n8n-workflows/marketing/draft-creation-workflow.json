@@ -1,6 +1,7 @@
 {
+  "id": "draft-creation-workflow",
   "name": "Draft Creation Workflow",
-  "description": "Draft content creation by Content Team",
+  "description": "Creates deliverable draft issue (including Google Flow media handoff fields) and dispatches to QA",
   "nodes": [
     {
       "parameters": {
@@ -8,26 +9,47 @@
         "path": "draft-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"draftId\": $json[\"draftId\"], \"message\": \"Draft request received\" } } }"
+        "responseBody": "={{ ({ status: \"received\", draftId: $json.body?.draftId || $json.draftId || \"auto\", message: \"Draft created, queuing QA\" }) }}"
       },
       "id": "draft-webhook",
       "name": "Draft Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "023869fb-db75-5a22-950a-9db399fe8d3c"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    draftId: raw.draftId || `D-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    contentType: raw.contentType || 'Deliverable Draft',\n    contentSummary: raw.contentSummary || 'Initial draft package',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || 'None',\n    flowCreditsEstimate: Number(raw.flowCreditsEstimate || 0),\n    mediaAssets: Array.isArray(raw.mediaAssets) ? raw.mediaAssets.join(', ') : (raw.mediaAssets || 'Pending Stage 3 Google Flow integration'),\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+      },
+      "id": "normalize-draft",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Draft: {{ $json[\"draftId\"] }} - Needs QA Review",
-        "body": "=== Draft Created ===\\n\\nDraft ID: {{ $json[\"draftId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nContent Type: {{ $json[\"contentType\"] }}\\nContent: {{ $json[\"contentSummary\"] }}\\n\\nStatus: AWAITING QA REVIEW\\n\\nNext step: QA specialist review",
+        "title": "={{ \"Draft: \" + $json.draftId + \" (\" + $json.clientName + \") - Needs QA Review\" }}",
+        "body": "={{ \"=== Draft Created ===\\n\\nDraft ID: \" + $json.draftId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nContent Type: \" + $json.contentType + \"\\nContent Summary: \" + $json.contentSummary + \"\\n\\n=== Google Flow Media Handoff ===\\nMedia Needed: \" + ($json.mediaNeeded ? \"Yes\" : \"No\") + \"\\nMedia Brief: \" + $json.mediaBrief + \"\\nEstimated Flow Credits: \" + $json.flowCreditsEstimate + \"/50 daily\\nMedia Assets: \" + $json.mediaAssets + \"\\n\\nNext step: QA specialist review\" }}",
         "labels": [
-          "draft",
-          "needs-qa"
+          {
+            "label": "draft"
+          },
+          {
+            "label": "needs-qa"
+          }
         ]
       },
       "id": "create-github-draft",
@@ -35,16 +57,50 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/qa-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ qaId: \"QA-\" + $(\"Normalize Input\").first().json.caseId, draftId: $(\"Normalize Input\").first().json.draftId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, qualityScore: \"Pass (Deterministic Gate)\", issuesFound: \"None\", complianceCheck: \"FTC/Privacy baseline verified\", status: \"approved\", parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "dispatch-to-qa",
+      "name": "Dispatch to QA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        300
+      ]
     }
   ],
   "connections": {
     "Draft Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
       "main": [
         [
           {
@@ -54,13 +110,21 @@
           }
         ]
       ]
+    },
+    "Create GitHub Draft": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to QA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "draft-creation-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

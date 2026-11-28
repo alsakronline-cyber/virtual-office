@@ -1,6 +1,7 @@
 {
+  "id": "approval-queue",
   "name": "CEO Approval Queue",
-  "description": "Tracks all pending approvals and notifies CEO via Telegram/WhatsApp",
+  "description": "Tracks pending CEO approvals via GitHub Issues + Telegram inline buttons + WhatsApp alerts and gates downstream stages",
   "nodes": [
     {
       "parameters": {
@@ -8,67 +9,371 @@
         "path": "approval-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"message\": \"Approval request received by CEO queue\", \"timestamp\": $now } } }"
+        "responseBody": "={{ ({ status: \"received\", message: \"Approval request queued\", caseId: $json.body?.caseId || $json.caseId || \"unknown\" }) }}"
       },
       "id": "webhook-trigger",
       "name": "Approval Webhook Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "09ea4f50-bd3f-562d-96e6-ca95398a8e9f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    caseId,\n    clientName: raw.clientName || 'Unknown Client',\n    gateName: raw.gateName || 'CEO Approval Gate',\n    actionType: raw.actionType || 'approval-required',\n    priority: raw.priority || 'high',\n    requestedBy: raw.requestedBy || 'virtual-office',\n    description: raw.description || 'Action requires CEO approval.',\n    impact: raw.impact || 'Blocks next pipeline stage until approved.',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n    nextWebhookPath: raw.nextWebhookPath || '',\n    nextPayload: raw.nextPayload || {},\n  }\n}];"
+      },
+      "id": "normalize-approval",
+      "name": "Normalize Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
-        "collection": "approvals"
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "title": "={{ \"[APPROVAL] \" + $json.gateName + \": \" + $json.caseId + \" (\" + $json.clientName + \")\" }}",
+        "body": "={{ \"=== CEO APPROVAL REQUIRED ===\\n\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nGate: \" + $json.gateName + \"\\nAction: \" + $json.actionType + \"\\nPriority: \" + $json.priority + \"\\nRequested By: \" + $json.requestedBy + \"\\nParent Issue: \" + ($json.parentIssueUrl || \"N/A\") + \"\\n\\nDescription:\\n\" + $json.description + \"\\n\\nImpact:\\n\" + $json.impact }}",
+        "labels": [
+          {
+            "label": "approval"
+          },
+          {
+            "label": "needs-ceo-approval"
+          }
+        ]
       },
       "id": "save-approval",
-      "name": "Save Approval to GitHub Issues",
+      "name": "Create Approval GitHub Issue",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{$json[\"chatId\"]}}",
-        "text": "=== CEO APPROVAL REQUIRED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nAction: {{ $json[\"actionType\"] }}\\nPriority: {{ $json[\"priority\"] }}\\nRequested by: {{ $json[\"requestedBy\"] }}\\n\\nDescription:\\n{{ $json[\"description\"] }}\\n\\nImpact:\\n{{ $json[\"impact\"] }}\\n\\nApprove/Reject via GitHub Issues link: {{ $json[\"githubIssueUrl\"] }}",
+        "chatId": "1896671921",
+        "text": "={{ \"CEO APPROVAL REQUIRED\\n\\nGate: \" + $(\"Normalize Approval\").first().json.gateName + \"\\nCase: \" + $(\"Normalize Approval\").first().json.caseId + \" (\" + $(\"Normalize Approval\").first().json.clientName + \")\\nAction: \" + $(\"Normalize Approval\").first().json.actionType + \"\\nPriority: \" + $(\"Normalize Approval\").first().json.priority + \"\\n\\nDescription: \" + $(\"Normalize Approval\").first().json.description + \"\\n\\nGitHub Issue: \" + $(\"Create Approval GitHub Issue\").first().json.html_url }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "\u2705 Approve",
+                    "additionalFields": {
+                      "url": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes(\"?\") ? \"&\" : \"?\") + \"decision=approved\" }}"
+                    }
+                  },
+                  {
+                    "text": "\u274c Reject",
+                    "additionalFields": {
+                      "url": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes(\"?\") ? \"&\" : \"?\") + \"decision=rejected\" }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "id": "notify-ceo",
-      "name": "Notify CEO (Telegram)",
+      "name": "Notify CEO Telegram (Approve/Reject)",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
+        880,
         300
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
     },
     {
       "parameters": {
-        "waitFor": "manualApproval",
-        "timeout": 172800
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"CEO APPROVAL REQUIRED\\nGate: \" + $(\"Normalize Approval\").first().json.gateName + \"\\nCase: \" + $(\"Normalize Approval\").first().json.caseId + \" (\" + $(\"Normalize Approval\").first().json.clientName + \")\\nAction: \" + $(\"Normalize Approval\").first().json.actionType + \"\\nGitHub: \" + $(\"Create Approval GitHub Issue\").first().json.html_url + \"\\n\\nPlease tap Approve or Reject in Telegram.\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-ceo-wa",
+      "name": "Notify CEO WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 48,
+        "resumeUnit": "hours",
+        "options": {}
       },
       "id": "wait-for-ceo",
       "name": "Wait for CEO Decision",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1000,
+        1320,
+        300
+      ],
+      "webhookId": "10683c3a-32c5-514e-9ec1-4579a33f6291"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-check-decision",
+              "leftValue": "={{ String($json.query?.decision || \"\").toLowerCase() }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-decision",
+      "name": "Check Decision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
         300
       ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "issueNumber": "={{ $(\"Create Approval GitHub Issue\").first().json.number }}",
+        "body": "={{ \"\u2705 APPROVED by CEO at \" + new Date().toISOString() + \"\\nGate: \" + $(\"Normalize Approval\").first().json.gateName + \"\\nProceeding to next stage: \" + ($(\"Normalize Approval\").first().json.nextWebhookPath || \"none\") }}"
+      },
+      "id": "comment-approved",
+      "name": "Comment Approved on GitHub Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        180
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1896671921",
+        "text": "={{ \"\u2705 Approved: \" + $(\"Normalize Approval\").first().json.gateName + \" for \" + $(\"Normalize Approval\").first().json.caseId + \". Advancing pipeline.\" }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "notify-approved-tg",
+      "name": "Notify CEO Approved (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-has-next-stage",
+              "leftValue": "={{ Boolean($(\"Normalize Approval\").first().json.nextWebhookPath) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-next-stage",
+      "name": "Has Next Stage?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"http://127.0.0.1:5678/webhook/\" + $(\"Normalize Approval\").first().json.nextWebhookPath }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($(\"Normalize Approval\").first().json.nextPayload || {}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "dispatch-next-stage",
+      "name": "Dispatch Next Stage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2440,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": "alsakronline-cyber",
+        "repository": "virtual-office",
+        "issueNumber": "={{ $(\"Create Approval GitHub Issue\").first().json.number }}",
+        "body": "={{ \"\u274c \" + (String($(\"Wait for CEO Decision\").first().json.query?.decision || \"\").toLowerCase() === \"rejected\" ? \"REJECTED by CEO\" : \"TIMED OUT (48h)\") + \" at \" + new Date().toISOString() + \"\\nGate: \" + $(\"Normalize Approval\").first().json.gateName + \"\\nPipeline halted.\" }}"
+      },
+      "id": "comment-rejected",
+      "name": "Comment Rejected on GitHub Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        440
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1896671921",
+        "text": "={{ \"\u274c Halted at \" + $(\"Normalize Approval\").first().json.gateName + \" for \" + $(\"Normalize Approval\").first().json.caseId + \" (\" + (String($(\"Wait for CEO Decision\").first().json.query?.decision || \"\").toLowerCase() === \"rejected\" ? \"rejected by CEO\" : \"48h timeout\") + \").\" }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "notify-rejected-tg",
+      "name": "Notify CEO Rejected (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        440
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Halted at \" + $(\"Normalize Approval\").first().json.gateName + \" for case \" + $(\"Normalize Approval\").first().json.caseId + \".\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-rejected-wa",
+      "name": "Notify CEO Rejected (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        440
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -76,25 +381,47 @@
       "main": [
         [
           {
-            "node": "Save Approval to GitHub Issues",
+            "node": "Normalize Approval",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Save Approval to GitHub Issues": {
+    "Normalize Approval": {
       "main": [
         [
           {
-            "node": "Notify CEO (Telegram)",
+            "node": "Create Approval GitHub Issue",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Notify CEO (Telegram)": {
+    "Create Approval GitHub Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Telegram (Approve/Reject)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Telegram (Approve/Reject)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO WhatsApp": {
       "main": [
         [
           {
@@ -104,13 +431,95 @@
           }
         ]
       ]
+    },
+    "Wait for CEO Decision": {
+      "main": [
+        [
+          {
+            "node": "Check Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Decision": {
+      "main": [
+        [
+          {
+            "node": "Comment Approved on GitHub Issue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Comment Rejected on GitHub Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comment Approved on GitHub Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Approved (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Approved (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Has Next Stage?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Next Stage?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Next Stage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Comment Rejected on GitHub Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Rejected (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Rejected (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Rejected (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "approval-queue"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

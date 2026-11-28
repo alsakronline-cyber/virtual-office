@@ -1,0 +1,21 @@
+# Environment variables
+.env
+*.env
+*.key
+
+# Session cookies & auth artifacts
+cookies.txt
+**/cookies.txt
+
+# Docker volumes
+**/data/
+**/volumes/
+
+# Logs & Python cache
+*.log
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/

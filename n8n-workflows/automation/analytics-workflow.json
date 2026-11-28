@@ -1,6 +1,7 @@
 {
+  "id": "analytics-workflow",
   "name": "Analytics Workflow",
-  "description": "Performance tracking and KPI reporting",
+  "description": "Logs KPI analytics to GitHub Issues, notifies CEO via Telegram & WhatsApp, and dispatches to Reporting",
   "nodes": [
     {
       "parameters": {
@@ -8,26 +9,47 @@
         "path": "analytics-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"analyticsId\": $json[\"analyticsId\"], \"message\": \"Analytics request received\" } } }"
+        "responseBody": "={{ ({ status: \"received\", analyticsId: $json.body?.analyticsId || $json.analyticsId || \"auto\", message: \"Analytics started\" }) }}"
       },
       "id": "analytics-webhook",
       "name": "Analytics Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "943f8933-2f47-57df-8054-ba8ce1358ae0"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    analyticsId: raw.analyticsId || `A-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    kpis: Array.isArray(raw.kpis) ? raw.kpis.join(', ') : (raw.kpis || 'KPIs tracked'),\n    period: raw.period || 'Current cycle',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+      },
+      "id": "normalize-analytics",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Analytics Report: {{ $json[\"analyticsId\"] }}",
-        "body": "=== Analytics Report ===\\n\\nAnalytics ID: {{ $json[\"analyticsId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nKPIs Tracked: {{ $json[\"kpis\"] }}\\nData Period: {{ $json[\"period\"] }}\\n\\nStatus: AWAITING CEO REVIEW\\n\\nNext step: CEO Review",
+        "title": "={{ \"Analytics Report: \" + $json.analyticsId + \" (\" + $json.clientName + \")\" }}",
+        "body": "={{ \"=== Analytics Report ===\\n\\nAnalytics ID: \" + $json.analyticsId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nKPIs Tracked: \" + $json.kpis + \"\\nPeriod: \" + $json.period + \"\\n\\nNext step: Final Client Reporting\" }}",
         "labels": [
-          "analytics",
-          "in-progress"
+          {
+            "label": "analytics"
+          },
+          {
+            "label": "in-progress"
+          }
         ]
       },
       "id": "create-github-analytics",
@@ -35,36 +57,102 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== ANALYTICS REPORT READY ===\\n\\nAnalytics ID: {{ $json[\"analyticsId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nKPIs Tracked: {{ $json[\"kpis\"] }}\\n\\nStatus: Awaiting CEO Review",
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83d\udcca Analytics compiled for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Preparing Final Report.\\nIssue: \" + $(\"Create GitHub Analytics\").first().json.html_url }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
         }
       },
       "id": "notify-ceo-analytics",
-      "name": "Notify CEO of Analytics Ready",
+      "name": "Notify CEO Analytics (Telegram)",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
+        860,
         300
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Analytics compiled for case \" + $(\"Normalize Input\").first().json.caseId + \". Preparing Final Report for Gate 3 approval.\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-ceo-analytics-wa",
+      "name": "Notify CEO Analytics (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/report-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ reportId: \"REP-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, summary: \"All research, strategy, task plan, draft, QA, and analytics stages completed.\", recommendations: \"Deliver final package to client and monitor KPIs.\", nextSteps: \"CEO Gate 3 approval -> Case closure & delivery\", kpis: $(\"Normalize Input\").first().json.kpis, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "dispatch-to-reporting",
+      "name": "Dispatch to Reporting",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        300
+      ]
     }
   ],
   "connections": {
     "Analytics Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
       "main": [
         [
           {
@@ -79,7 +167,29 @@
       "main": [
         [
           {
-            "node": "Notify CEO of Analytics Ready",
+            "node": "Notify CEO Analytics (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Analytics (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Analytics (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Analytics (WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to Reporting",
             "type": "main",
             "index": 0
           }
@@ -88,10 +198,7 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "analytics-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Office — Client Case Intake</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --border: #253052;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #10b981;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #17203d 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    p.sub { margin: 0 0 22px; color: var(--muted); font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1426;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px;
+      margin: 8px 0 14px; font-size: 0.9rem; color: var(--text);
+    }
+    .checkbox-row input { width: auto; }
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .status.ok { display: block; background: rgba(16,185,129,0.12); border: 1px solid var(--ok); color: #a7f3d0; }
+    .status.err { display: block; background: rgba(239,68,68,0.12); border: 1px solid var(--err); color: #fecaca; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Virtual Office — New Client Case</h1>
+    <p class="sub">Submits directly to the n8n Intake Workflow and triggers CEO Gate 1 approval on Telegram &amp; WhatsApp.</p>
+
+    <form id="intakeForm">
+      <div class="grid">
+        <div class="field">
+          <label for="clientName">Client Name *</label>
+          <input id="clientName" name="clientName" required placeholder="Acme Corp" />
+        </div>
+        <div class="field">
+          <label for="caseId">Case ID (optional — auto-generated if blank)</label>
+          <input id="caseId" name="caseId" placeholder="C-20261128-001" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="budget">Budget *</label>
+          <input id="budget" name="budget" required placeholder="$2,500" />
+        </div>
+        <div class="field">
+          <label for="timeline">Timeline *</label>
+          <input id="timeline" name="timeline" required placeholder="4 weeks" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="contact">Client Contact *</label>
+          <input id="contact" name="contact" required placeholder="client@example.com / +20..." />
+        </div>
+        <div class="field">
+          <label for="serviceType">Service Track</label>
+          <select id="serviceType" name="serviceType">
+            <option value="Marketing + AI Automation">Marketing + AI Automation</option>
+            <option value="Marketing Campaign">Marketing Campaign</option>
+            <option value="AI/ML Implementation">AI/ML Implementation</option>
+            <option value="Workflow Automation">Workflow Automation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="scope">Scope &amp; Deliverables *</label>
+        <textarea id="scope" name="scope" required placeholder="Describe goals, channels, deliverables, and constraints..."></textarea>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="mediaNeeded" name="mediaNeeded" />
+        Requires Google Flow Media Generation (video / visual assets)
+      </label>
+
+      <div class="field" id="mediaBriefField" style="display:none;">
+        <label for="mediaBrief">Google Flow Media Brief</label>
+        <input id="mediaBrief" name="mediaBrief" placeholder="e.g., 15s product launch reel + 3 ad thumbnails" />
+      </div>
+
+      <button type="submit" id="submitBtn">Launch Case &amp; Request CEO Approval</button>
+    </form>
+
+    <div id="statusBox" class="status"></div>
+  </main>
+
+  <script>
+    const WEBHOOK_URL = "https://n8n.alsakronline.com/webhook/client-intake";
+    const form = document.getElementById("intakeForm");
+    const mediaCheckbox = document.getElementById("mediaNeeded");
+    const mediaBriefField = document.getElementById("mediaBriefField");
+    const statusBox = document.getElementById("statusBox");
+    const submitBtn = document.getElementById("submitBtn");
+
+    mediaCheckbox.addEventListener("change", () => {
+      mediaBriefField.style.display = mediaCheckbox.checked ? "block" : "none";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      const now = new Date();
+      const autoId = "C-" + now.toISOString().slice(0,10).replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900));
+      const payload = {
+        caseId: form.caseId.value.trim() || autoId,
+        clientName: form.clientName.value.trim(),
+        budget: form.budget.value.trim(),
+        timeline: form.timeline.value.trim(),
+        contact: form.contact.value.trim(),
+        serviceType: form.serviceType.value,
+        scope: form.scope.value.trim(),
+        mediaNeeded: mediaCheckbox.checked,
+        mediaBrief: form.mediaBrief.value.trim(),
+        source: "web-intake-form"
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || ("HTTP " + res.status));
+        statusBox.className = "status ok";
+        statusBox.textContent = `Case submitted!\nCase ID: ${data.caseId || payload.caseId}\nStatus: ${data.status || "received"}\nCEO Gate 1 approval request dispatched to Telegram & WhatsApp.`;
+        form.reset();
+        mediaBriefField.style.display = "none";
+      } catch (err) {
+        statusBox.className = "status err";
+        statusBox.textContent = "Submission failed: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

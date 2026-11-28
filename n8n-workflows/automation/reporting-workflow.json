@@ -1,6 +1,7 @@
 {
+  "id": "reporting-workflow",
   "name": "Reporting Workflow",
-  "description": "Final client report generation and delivery",
+  "description": "Creates final client report on GitHub and pauses at CEO Gate 3 before case closure",
   "nodes": [
     {
       "parameters": {
@@ -8,26 +9,47 @@
         "path": "report-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"reportId\": $json[\"reportId\"], \"message\": \"Report request received\" } } }"
+        "responseBody": "={{ ({ status: \"received\", reportId: $json.body?.reportId || $json.reportId || \"auto\", message: \"Final report created, awaiting CEO Gate 3 approval\" }) }}"
       },
       "id": "report-webhook",
       "name": "Report Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "911d9a0c-d344-51fe-b9a6-54b05c763323"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    reportId: raw.reportId || `REP-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    summary: raw.summary || 'Final case summary ready for review.',\n    recommendations: raw.recommendations || 'Proceed with approved client delivery.',\n    nextSteps: raw.nextSteps || 'CEO approval & client delivery',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+      },
+      "id": "normalize-report",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Final Report: {{ $json[\"reportId\"] }} - AWAITING CEO APPROVAL",
-        "body": "=== FINAL CLIENT REPORT ===\\n\\nReport ID: {{ $json[\"reportId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nSummary: {{ $json[\"summary\"] }}\\nRecommendations: {{ $json[\"recommendations\"] }}\\nNext Steps: {{ $json[\"nextSteps\"] }}\\n\\nStatus: AWAITING CEO APPROVAL FOR CLIENT DELIVERY",
+        "title": "={{ \"Final Report: \" + $json.reportId + \" (\" + $json.clientName + \") - Awaiting CEO Approval\" }}",
+        "body": "={{ \"=== FINAL CLIENT REPORT ===\\n\\nReport ID: \" + $json.reportId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\n\\nSummary:\\n\" + $json.summary + \"\\n\\nRecommendations:\\n\" + $json.recommendations + \"\\n\\nNext Steps:\\n\" + $json.nextSteps + \"\\n\\nStatus: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING\" }}",
         "labels": [
-          "report",
-          "needs-ceo-approval"
+          {
+            "label": "report"
+          },
+          {
+            "label": "needs-ceo-approval"
+          }
         ]
       },
       "id": "create-github-report",
@@ -35,36 +57,50 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== FINAL REPORT AWAITING CEO APPROVAL ===\\n\\nReport ID: {{ $json[\"reportId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\n\\nCEO: Please review and approve the final report for client delivery.",
-        "additionalFields": {
-          "parseMode": "Markdown"
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/approval-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, gateName: \"Gate 3: Final Delivery & Publishing\", actionType: \"approve-final-delivery\", priority: \"critical\", requestedBy: \"Reporting Workflow\", description: \"Final Report \" + $(\"Normalize Input\").first().json.reportId + \" ready for client delivery.\", impact: \"Approving closes the case and authorizes external delivery/publishing.\", parentIssueNumber: $(\"Create GitHub Report\").first().json.number, parentIssueUrl: $(\"Create GitHub Report\").first().json.html_url, nextWebhookPath: \"case-close\", nextPayload: { caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, reportId: $(\"Normalize Input\").first().json.reportId, reportIssueUrl: $(\"Create GitHub Report\").first().json.html_url, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl } }) }}",
+        "options": {
+          "timeout": 15000
         }
       },
-      "id": "notify-ceo-report",
-      "name": "Notify CEO for Report Approval",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "id": "dispatch-gate3-approval",
+      "name": "Request CEO Gate 3 Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        750,
+        880,
         300
-      ],
-      "credentials": {
-        "telegramApi": "telegram-bot-token"
-      }
+      ]
     }
   ],
   "connections": {
     "Report Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
       "main": [
         [
           {
@@ -79,7 +115,7 @@
       "main": [
         [
           {
-            "node": "Notify CEO for Report Approval",
+            "node": "Request CEO Gate 3 Approval",
             "type": "main",
             "index": 0
           }
@@ -88,10 +124,7 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "reporting-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

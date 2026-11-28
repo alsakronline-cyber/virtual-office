@@ -1,6 +1,7 @@
 {
+  "id": "orchestrator-workflow",
   "name": "Orchestrator Workflow",
-  "description": "Orchestrates the entire client case lifecycle",
+  "description": "Initializes case orchestration on GitHub and routes cleanly into Client Intake",
   "nodes": [
     {
       "parameters": {
@@ -8,59 +9,106 @@
         "path": "case-start",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"case-started\", \"message\": \"Case workflow initiated\" } } }"
+        "responseBody": "={{ ({ status: \"case-started\", caseId: $json.body?.caseId || $json.caseId || \"auto\", message: \"Case orchestration initiated\" }) }}"
       },
       "id": "case-start-webhook",
       "name": "Case Start Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "e7ee35a2-20fd-5fca-bfa3-e8151ad0124e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'Marketing & automation case',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    initiatedBy: raw.initiatedBy || 'Orchestrator',\n    startDate: raw.startDate || new Date().toISOString(),\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n  }\n}];"
+      },
+      "id": "normalize-orch",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Case Workflow: {{ $json[\"caseId\"] }} - Initialization",
-        "body": "=== Case Workflow Started ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\nStart Date: {{ $json[\"startDate\"] }}\\n\\nWorkflow Status: AWAITING INTAKE",
+        "title": "={{ \"Case Orchestration: \" + $json.caseId + \" (\" + $json.clientName + \")\" }}",
+        "body": "={{ \"=== Case Workflow Initiated ===\\n\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nInitiated By: \" + $json.initiatedBy + \"\\nStart Date: \" + $json.startDate + \"\\n\\nRouting to Client Intake.\" }}",
         "labels": [
-          "orchestration",
-          "initialization"
+          {
+            "label": "orchestration"
+          },
+          {
+            "label": "initialization"
+          }
         ]
       },
       "id": "create-github-case",
-      "name": "Create GitHub Case",
+      "name": "Create GitHub Orchestration Issue",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== CASE WORKFLOW INITIATED ===\\n\\nCase ID: {{ $json[\"caseId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nInitiated by: {{ $json[\"initiatedBy\"] }}\\n\\nWorkflow status: Awaiting intake.\\n\\nNext step: Intake Webhook ({{ $json[\"caseId\"] }}).\\n\\nNote: CEO approval required for budget allocation.",
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83d\ude80 Case orchestration started for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Routing to Intake.\" }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
         }
       },
       "id": "notify-ceo-orchestration",
-      "name": "Notify CEO of Orchestration Start",
+      "name": "Notify CEO Orchestration Start",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
+        860,
         300
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/client-intake",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, scope: $(\"Normalize Input\").first().json.scope, timeline: $(\"Normalize Input\").first().json.timeline, budget: $(\"Normalize Input\").first().json.budget, contact: $(\"Normalize Input\").first().json.contact, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, source: \"orchestrator\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "dispatch-to-intake",
+      "name": "Dispatch to Client Intake",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        300
+      ]
     }
   ],
   "connections": {
@@ -68,25 +116,40 @@
       "main": [
         [
           {
-            "node": "Create GitHub Case",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Notify CEO of Orchestration Start",
+            "node": "Normalize Input",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Create GitHub Case": {
+    "Normalize Input": {
       "main": [
         [
           {
-            "node": "Notify CEO of Orchestration Start",
+            "node": "Create GitHub Orchestration Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GitHub Orchestration Issue": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Orchestration Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Orchestration Start": {
+      "main": [
+        [
+          {
+            "node": "Dispatch to Client Intake",
             "type": "main",
             "index": 0
           }
@@ -95,10 +158,7 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "orchestrator-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

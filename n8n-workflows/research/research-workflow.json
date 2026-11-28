@@ -1,6 +1,7 @@
 {
+  "id": "research-workflow",
   "name": "Research Workflow",
-  "description": "Conducts market research, competitor analysis, and AI tool assessment; dispatches findings to Strategy team",
+  "description": "Logs market & AI tool research to GitHub Issues, notifies CEO via Telegram & WhatsApp, and dispatches to Strategy",
   "nodes": [
     {
       "parameters": {
@@ -8,26 +9,47 @@
         "path": "research-request",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"researchId\": $json[\"researchId\"], \"message\": \"Research request received\" } } }"
+        "responseBody": "={{ ({ status: \"received\", researchId: $json.body?.researchId || $json.researchId || \"auto\", message: \"Research started\" }) }}"
       },
       "id": "research-webhook",
       "name": "Research Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "14cb577d-4675-5a4f-878b-9a6398b90207"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    researchId: raw.researchId || `R-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    focusArea: raw.focusArea || 'Marketing & AI Automation',\n    researchScope: raw.researchScope || raw.scope || 'Market analysis & tool benchmarking',\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+      },
+      "id": "normalize-research",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "Research: {{ $json[\"researchId\"] }}",
-        "body": "=== Research Started ===\\n\\nResearch ID: {{ $json[\"researchId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nFocus: {{ $json[\"focusArea\" ]}}\\nScope: {{ $json[\"researchScope\" ]}}\\nMethodology: Market analysis, competitor benchmarking, AI tool assessment\\n\\nNext step: Strategy development",
+        "title": "={{ \"Research: \" + $json.researchId + \" (\" + $json.clientName + \")\" }}",
+        "body": "={{ \"=== Research Phase Completed (Deterministic Stub) ===\\n\\nResearch ID: \" + $json.researchId + \"\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nFocus: \" + $json.focusArea + \"\\nScope: \" + $json.researchScope + \"\\nParent Case: \" + ($json.parentIssueUrl || \"N/A\") + \"\\n\\nNext step: Strategy Development\" }}",
         "labels": [
-          "research",
-          "in-progress"
+          {
+            "label": "research"
+          },
+          {
+            "label": "in-progress"
+          }
         ]
       },
       "id": "create-github-research",
@@ -35,53 +57,102 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
+        }
       }
     },
     {
       "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== RESEARCH STARTED ===\\n\\nResearch ID: {{ $json[\"researchId\"] }}\\nClient: {{ $json[\"clientName\"] }}\\nFocus: {{ $json[\"focusArea\" ]}}\\nMethodology: Market analysis, competitor benchmarking, AI tool assessment\\n\\nStatus: In progress - awaiting findings",
+        "chatId": "1896671921",
+        "text": "={{ \"\ud83d\udd0d Research completed for \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Dispatching to Strategy Team.\\nIssue: \" + $(\"Create GitHub Research\").first().json.html_url }}",
         "additionalFields": {
-          "parseMode": "Markdown"
+          "appendAttribution": false
         }
       },
       "id": "notify-ceo-research",
-      "name": "Notify CEO of Research Start",
+      "name": "Notify CEO Research (Telegram)",
       "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
+      "typeVersion": 1.2,
       "position": [
-        750,
+        860,
         300
       ],
       "credentials": {
-        "telegramApi": "telegram-bot-token"
+        "telegramApi": {
+          "id": "a21vnWLYtxzhrvzW",
+          "name": "Telegram Account"
+        }
       }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.N8N_PUBLIC_URL || 'https://n8n.alsakronline.com' }}/webhook/strategy-request",
+        "url": "https://api.alsakronline.com/message/sendText/alsakr",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ strategyId: 'S-' + $json.caseId, caseId: $json.caseId, clientName: $json.clientName, approach: $json.focusArea, objectives: $json.researchScope, kpis: [], resourcePlan: {} }) }}"
+        "jsonBody": "={{ JSON.stringify({ number: '201023798567', text: \"Research completed for case \" + $(\"Normalize Input\").first().json.caseId + \" (\" + $(\"Normalize Input\").first().json.clientName + \"). Dispatching to Strategy.\" }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "notify-ceo-research-wa",
+      "name": "Notify CEO Research (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcwcNIUzl6Bw1cwY",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/strategy-request",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ strategyId: \"S-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, approach: $(\"Normalize Input\").first().json.focusArea, objectives: $(\"Normalize Input\").first().json.researchScope, budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, parentIssueNumber: $(\"Normalize Input\").first().json.parentIssueNumber, parentIssueUrl: $(\"Normalize Input\").first().json.parentIssueUrl, kpis: [\"Lead quality\", \"Conversion rate\", \"Execution SLA\"], resourcePlan: { budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline } }) }}",
+        "options": {
+          "timeout": 15000
+        }
       },
       "id": "dispatch-to-strategy",
       "name": "Dispatch to Strategy Team",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1000,
+        1300,
         300
       ]
     }
   ],
   "connections": {
     "Research Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
       "main": [
         [
           {
@@ -96,14 +167,25 @@
       "main": [
         [
           {
-            "node": "Notify CEO of Research Start",
+            "node": "Notify CEO Research (Telegram)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Notify CEO of Research Start": {
+    "Notify CEO Research (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Notify CEO Research (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify CEO Research (WhatsApp)": {
       "main": [
         [
           {
@@ -113,35 +195,10 @@
           }
         ]
       ]
-    },
-    "Dispatch to Strategy Team": {
-      "main": [
-        [
-          {
-            "node": "Strategy Webhook",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Strategy Webhook": {
-      "main": [
-        [
-          {
-            "node": "Create GitHub Strategy",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "research-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

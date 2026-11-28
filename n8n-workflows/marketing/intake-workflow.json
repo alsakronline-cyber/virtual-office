@@ -1,6 +1,7 @@
 {
+  "id": "intake-workflow",
   "name": "Client Intake Workflow",
-  "description": "Handles client intake, initial screening, and case creation; dispatches approved cases to the Research Team",
+  "description": "Creates GitHub client case and pauses at CEO Gate 1 (Budget & Scope) before Research begins",
   "nodes": [
     {
       "parameters": {
@@ -8,26 +9,47 @@
         "path": "client-intake",
         "responseMode": "onReceived",
         "respondWith": "json",
-        "responseBody": "={{ {\"status\": \"received\", \"caseId\": $json[\"caseId\"], \"message\": \"Intake received, case created\" } } }"
+        "responseBody": "={{ ({ status: \"received\", caseId: $json.body?.caseId || $json.caseId || \"auto\", message: \"Intake received, awaiting CEO Gate 1 approval\" }) }}"
       },
       "id": "intake-webhook",
       "name": "Intake Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
       "position": [
-        250,
+        200,
+        300
+      ],
+      "webhookId": "5f3ab1bb-9852-53b1-a642-240620d33cf8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rnd = Math.floor(100 + Math.random() * 900);\nreturn [{\n  json: {\n    caseId: raw.caseId || `C-${ts}-${rnd}`,\n    clientName: raw.clientName || 'Unnamed Client',\n    scope: raw.scope || 'General marketing & automation',\n    timeline: raw.timeline || 'TBD',\n    budget: raw.budget || 'TBD',\n    contact: raw.contact || 'Not provided',\n    serviceType: raw.serviceType || 'Marketing + AI Automation',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    source: raw.source || 'webhook',\n  }\n}];"
+      },
+      "id": "normalize-intake",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
         300
       ]
     },
     {
       "parameters": {
+        "authentication": "accessToken",
+        "resource": "issue",
         "operation": "create",
+        "owner": "alsakronline-cyber",
         "repository": "virtual-office",
-        "title": "New Client Case: {{ $json[\"clientName\"] }}",
-        "body": "=== Client Case Created ===\\n\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nScope: {{ $json[\"scope\"] }}\\nTimeline: {{ $json[\"timeline\"] }}\\nBudget: {{ $json[\"budget\"] }}\\nContact: {{ $json[\"contact\"] }}\\n\\nNext step: Research Team review",
+        "title": "={{ \"New Client Case: \" + $json.caseId + \" - \" + $json.clientName }}",
+        "body": "={{ \"=== Client Case Created ===\\n\\nCase ID: \" + $json.caseId + \"\\nClient: \" + $json.clientName + \"\\nService Track: \" + $json.serviceType + \"\\nScope: \" + $json.scope + \"\\nTimeline: \" + $json.timeline + \"\\nBudget: \" + $json.budget + \"\\nContact: \" + $json.contact + \"\\nMedia Needed (Google Flow): \" + ($json.mediaNeeded ? \"Yes \u2014 \" + ($json.mediaBrief || \"Brief TBD\") : \"No\") + \"\\nSource: \" + $json.source + \"\\n\\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts.\" }}",
         "labels": [
-          "client-intake",
-          "needs-research"
+          {
+            "label": "client-intake"
+          },
+          {
+            "label": "needs-ceo-approval"
+          }
         ]
       },
       "id": "create-github-case",
@@ -35,53 +57,50 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        500,
+        640,
         300
       ],
       "credentials": {
-        "githubApi": "github-token"
-      }
-    },
-    {
-      "parameters": {
-        "chatId": "={{process.env.TELEGRAM_CHAT_ID}}",
-        "text": "=== NEW CLIENT INTAKE ===\\n\\nClient: {{ $json[\"clientName\"] }}\\nCase ID: {{ $json[\"caseId\"] }}\\nStatus: Awaiting CEO budget negotiation\\n\\nCEO: Please review and approve budget before work begins.",
-        "additionalFields": {
-          "parseMode": "Markdown"
+        "githubApi": {
+          "id": "HPYMZ6KD6CjTlrs9",
+          "name": "GitHub Account"
         }
-      },
-      "id": "notify-ceo-intake",
-      "name": "Notify CEO of New Case",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1,
-      "position": [
-        750,
-        300
-      ],
-      "credentials": {
-        "telegramApi": "telegram-bot-token"
       }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.N8N_PUBLIC_URL || 'https://n8n.alsakronline.com' }}/webhook/research-request",
+        "url": "http://127.0.0.1:5678/webhook/approval-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ researchId: 'R-' + $json.caseId, caseId: $json.caseId, clientName: $json.clientName, focusArea: 'Marketing research', researchScope: $json.scope }) }}"
+        "jsonBody": "={{ JSON.stringify({ caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, gateName: \"Gate 1: Budget & Scope\", actionType: \"approve-case-intake\", priority: \"high\", requestedBy: \"Client Intake Workflow\", description: \"Budget: \" + $(\"Normalize Input\").first().json.budget + \" | Timeline: \" + $(\"Normalize Input\").first().json.timeline + \" | Scope: \" + $(\"Normalize Input\").first().json.scope, impact: \"Approving starts Research -> Strategy pipeline.\", parentIssueNumber: $(\"Create GitHub Case\").first().json.number, parentIssueUrl: $(\"Create GitHub Case\").first().json.html_url, nextWebhookPath: \"research-request\", nextPayload: { researchId: \"R-\" + $(\"Normalize Input\").first().json.caseId, caseId: $(\"Normalize Input\").first().json.caseId, clientName: $(\"Normalize Input\").first().json.clientName, focusArea: $(\"Normalize Input\").first().json.serviceType, researchScope: $(\"Normalize Input\").first().json.scope, budget: $(\"Normalize Input\").first().json.budget, timeline: $(\"Normalize Input\").first().json.timeline, contact: $(\"Normalize Input\").first().json.contact, mediaNeeded: $(\"Normalize Input\").first().json.mediaNeeded, mediaBrief: $(\"Normalize Input\").first().json.mediaBrief, parentIssueNumber: $(\"Create GitHub Case\").first().json.number, parentIssueUrl: $(\"Create GitHub Case\").first().json.html_url } }) }}",
+        "options": {
+          "timeout": 15000
+        }
       },
-      "id": "dispatch-to-research",
-      "name": "Dispatch to Research Team",
+      "id": "dispatch-gate1-approval",
+      "name": "Request CEO Gate 1 Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1000,
+        880,
         300
       ]
     }
   ],
   "connections": {
     "Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
       "main": [
         [
           {
@@ -96,40 +115,7 @@
       "main": [
         [
           {
-            "node": "Notify CEO of New Case",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notify CEO of New Case": {
-      "main": [
-        [
-          {
-            "node": "Dispatch to Research Team",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Dispatch to Research Team": {
-      "main": [
-        [
-          {
-            "node": "Research Webhook",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Research Webhook": {
-      "main": [
-        [
-          {
-            "node": "Create GitHub Research",
+            "node": "Request CEO Gate 1 Approval",
             "type": "main",
             "index": 0
           }
@@ -138,10 +124,7 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "1",
-  "meta": {},
-  "tags": [],
-  "staticData": null,
-  "id": "intake-workflow"
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
