@@ -84,6 +84,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 }
 .view-switcher .hbtn { padding: 4px 8px; font-size: 0.73rem; border: none; background: transparent; }
 .view-switcher .hbtn.active { background: var(--cyan); color: #06121f; }
+.yaw-slider {
+  width: 78px; accent-color: var(--cyan); cursor: pointer; margin: 0 4px; padding: 0; height: 14px;
+}
+.yaw-readout {
+  font-size: 0.72rem; font-weight: 700; color: #67e8f9; min-width: 32px; text-align: center;
+}
 .hud-select { padding: 5px 8px; font-size: 0.76rem; border-radius: 8px; }
 
 /* Left Floating Nav Dock */

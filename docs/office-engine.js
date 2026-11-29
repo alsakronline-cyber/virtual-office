@@ -7,6 +7,8 @@
 
   const ISO_W = 68;
   const ISO_H = 34;
+  const ISO_SCALE = 48;
+  const ISO_PITCH = 0.5;
   const PX_TILE = 38;
 
   class VirtualOfficeEngine {
@@ -18,7 +20,9 @@
       this.cb = callbacks;
 
       this.mode = "isometric"; // 'isometric' | 'pixel'
-      this.isoView = 0; // 0: SE, 1: SW (90° CW), 2: NW (180°), 3: NE (270° CW)
+      this.yawDeg = 45;
+      this.targetYawDeg = 45;
+      this.dragMode = "pan"; // 'pan' (left=move, right=orbit 360) | 'orbit' (left=orbit 360, right=move)
       this.lighting = "auto"; // 'auto' | 'dawn' | 'day' | 'sunset' | 'night'
       this.followCeo = false;
       this.editMode = false;
@@ -29,7 +33,9 @@
 
       this.cam = { x: 0, y: 0, zoom: 1.0 };
       this.panning = false;
+      this.orbiting = false;
       this.panStart = { x: 0, y: 0, camX: 0, camY: 0, moved: false };
+      this.orbitStart = { x: 0, yaw: 45, moved: false };
       this.keys = {};
       this.time = 0;
 
@@ -84,19 +90,35 @@
     setMode(mode) {
       this.mode = mode === "pixel" ? "pixel" : "isometric";
       this.centerCamera();
+      this.cb.onViewChange?.(Math.round(this.targetYawDeg), this.mode, this.dragMode);
+    }
+
+    setYawDeg(deg, instant = false) {
+      let norm = ((Number(deg) % 360) + 360) % 360;
+      if (!Number.isFinite(norm)) norm = 45;
+      this.targetYawDeg = norm;
+      if (instant) this.yawDeg = norm;
+      if (this.mode !== "isometric") {
+        this.mode = "isometric";
+        this.centerCamera();
+      }
+      this.cb.onViewChange?.(Math.round(this.targetYawDeg), this.mode, this.dragMode);
     }
 
     setIsoView(idx) {
-      this.isoView = ((Number(idx) % 4) + 4) % 4;
-      if (this.mode !== "isometric") {
-        this.mode = "isometric";
-      }
-      this.centerCamera();
-      this.cb.onViewChange?.(this.isoView, this.mode);
+      const presets = [45, 135, 225, 315];
+      const i = ((Number(idx) % 4) + 4) % 4;
+      this.setYawDeg(presets[i], false);
     }
 
-    rotateIsoView(delta = 1) {
-      this.setIsoView(this.isoView + delta);
+    rotateIsoView(deltaDeg = 90) {
+      this.setYawDeg(this.targetYawDeg + deltaDeg, false);
+    }
+
+    setDragMode(mode) {
+      this.dragMode = mode === "orbit" ? "orbit" : "pan";
+      this.canvas.style.cursor = this.dragMode === "orbit" ? "ew-resize" : "grab";
+      this.cb.onViewChange?.(Math.round(this.targetYawDeg), this.mode, this.dragMode);
     }
 
     setLighting(mode) {
@@ -497,38 +519,20 @@
     }
 
     /* ------------------------------------------------------------------ */
-    /* Coordinate Projections                                              */
+    /* Coordinate Projections (Continuous 360-degree Isometric)            */
     /* ------------------------------------------------------------------ */
-    _rotTile(tx, ty) {
-      const W = CFG.cols;
-      const H = CFG.rows;
-      if (this.isoView === 1) return { rx: H - ty, ry: tx };
-      if (this.isoView === 2) return { rx: W - tx, ry: H - ty };
-      if (this.isoView === 3) return { rx: ty, ry: W - tx };
-      return { rx: tx, ry: ty };
-    }
-
-    _unrotTile(rx, ry) {
-      const W = CFG.cols;
-      const H = CFG.rows;
-      if (this.isoView === 1) return { x: ry, y: H - rx };
-      if (this.isoView === 2) return { x: W - rx, y: H - ry };
-      if (this.isoView === 3) return { x: W - ry, y: rx };
-      return { x: rx, y: ry };
+    _yawRad() {
+      return (this.yawDeg * Math.PI) / 180;
     }
 
     _rotDepth(tx, ty) {
-      const { rx, ry } = this._rotTile(tx, ty);
-      return rx + ry;
+      const a = this._yawRad();
+      return (tx - CFG.cols / 2) * Math.sin(a) + (ty - CFG.rows / 2) * Math.cos(a);
     }
 
     tileToWorld(tx, ty) {
       if (this.mode === "isometric") {
-        const { rx, ry } = this._rotTile(tx, ty);
-        return {
-          x: (rx - ry) * (ISO_W / 2),
-          y: (rx + ry) * (ISO_H / 2),
-        };
+        return this._iso(tx, ty, 0);
       }
       return {
         x: tx * PX_TILE,
@@ -538,9 +542,13 @@
 
     worldToTile(wx, wy) {
       if (this.mode === "isometric") {
-        const rx = (wx / (ISO_W / 2) + wy / (ISO_H / 2)) / 2;
-        const ry = (wy / (ISO_H / 2) - wx / (ISO_W / 2)) / 2;
-        return this._unrotTile(rx, ry);
+        const a = this._yawRad();
+        const u = wx / ISO_SCALE;
+        const v = wy / (ISO_SCALE * ISO_PITCH);
+        return {
+          x: u * Math.cos(a) + v * Math.sin(a) + CFG.cols / 2,
+          y: -u * Math.sin(a) + v * Math.cos(a) + CFG.rows / 2,
+        };
       }
       return { x: wx / PX_TILE, y: wy / PX_TILE };
     }
@@ -566,8 +574,8 @@
         if (k === "e" && this.nearbyTarget && !this.editMode) {
           this._activateTarget(this.nearbyTarget);
         }
-        if (k === "[" || k === "q") this.rotateIsoView(-1);
-        if (k === "]") this.rotateIsoView(1);
+        if (k === "[" || k === "q") this.rotateIsoView(-15);
+        if (k === "]") this.rotateIsoView(15);
         if (this.editMode && k === "r") this.rotateSelected();
         if (this.editMode && (k === "delete" || k === "backspace")) this.deleteSelected();
       });
@@ -575,13 +583,14 @@
         this.keys[e.key.toLowerCase()] = false;
       });
 
+      this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
       this.canvas.addEventListener("mousedown", (e) => {
-        if (e.button === 2) return;
         const tile = this.screenToTile(e.clientX, e.clientY);
         const gx = Math.floor(tile.x);
         const gy = Math.floor(tile.y);
 
-        if (this.editMode) {
+        if (this.editMode && e.button === 0 && !e.shiftKey) {
           if (this.placeCatalogType) {
             this._placeItemAt(this.placeCatalogType, gx, gy);
             return;
@@ -597,8 +606,20 @@
           this.cb.onSelectFurniture?.(null);
         }
 
+        const wantOrbit =
+          this.mode === "isometric" &&
+          (e.button === 1 || e.shiftKey || (this.dragMode === "pan" && e.button === 2) || (this.dragMode === "orbit" && e.button === 0));
+
+        if (wantOrbit) {
+          this.orbiting = true;
+          this.orbitStart = { x: e.clientX, yaw: this.yawDeg, moved: false };
+          this.canvas.style.cursor = "ew-resize";
+          return;
+        }
+
         this.panning = true;
         this.panStart = { x: e.clientX, y: e.clientY, camX: this.cam.x, camY: this.cam.y, moved: false };
+        this.canvas.style.cursor = "grabbing";
       });
 
       window.addEventListener("mousemove", (e) => {
@@ -612,6 +633,13 @@
             item.y = this.hoverTile.y;
             this.rebuildWalkGrid();
           }
+          return;
+        }
+
+        if (this.orbiting) {
+          const dx = e.clientX - this.orbitStart.x;
+          if (Math.abs(dx) > 3) this.orbitStart.moved = true;
+          this.setYawDeg(this.orbitStart.yaw + dx * 0.45, true);
           return;
         }
 
@@ -633,10 +661,20 @@
           this._emitLayout();
           window.OfficeAudio.playPlace();
         }
-        if (this.panning && !this.panStart.moved) {
-          this._handleCanvasClick(e.clientX, e.clientY);
+        if (this.orbiting) {
+          if (!this.orbitStart.moved && e.button === 0) {
+            this._handleCanvasClick(e.clientX, e.clientY);
+          }
+          this.orbiting = false;
+          this.canvas.style.cursor = this.dragMode === "orbit" ? "ew-resize" : "grab";
         }
-        this.panning = false;
+        if (this.panning) {
+          if (!this.panStart.moved && e.button === 0) {
+            this._handleCanvasClick(e.clientX, e.clientY);
+          }
+          this.panning = false;
+          this.canvas.style.cursor = this.dragMode === "orbit" ? "ew-resize" : "grab";
+        }
       });
 
       this.canvas.addEventListener(
@@ -769,6 +807,14 @@
     }
 
     _update(dt) {
+      // Smooth continuous 360-degree camera interpolation toward targetYawDeg
+      const yawDiff = ((this.targetYawDeg - this.yawDeg + 540) % 360) - 180;
+      if (Math.abs(yawDiff) > 0.15) {
+        this.yawDeg = ((this.yawDeg + yawDiff * Math.min(1, dt * 11)) % 360 + 360) % 360;
+      } else {
+        this.yawDeg = this.targetYawDeg;
+      }
+
       this._updateCeo(dt);
       this._updateAgents(dt);
       this._updatePets(dt);
@@ -814,13 +860,11 @@
         this.ceo.path = [];
         this.walkTarget = null;
         if (this.mode === "isometric") {
-          // Map screen WASD smoothly to current rotated isometric view
-          const drx = vx + vy;
-          const dry = vy - vx;
-          if (this.isoView === 1) { vx = dry; vy = -drx; }
-          else if (this.isoView === 2) { vx = -drx; vy = -dry; }
-          else if (this.isoView === 3) { vx = -dry; vy = drx; }
-          else { vx = drx; vy = dry; }
+          const a = this._yawRad();
+          const du = vx;
+          const dv = vy;
+          vx = du * Math.cos(a) + dv * Math.sin(a);
+          vy = -du * Math.sin(a) + dv * Math.cos(a);
         }
         const len = Math.hypot(vx, vy) || 1;
         const speed = 4.6 * dt;
@@ -1096,16 +1140,16 @@
     /* ================================================================== */
     /* MODE A: ISOMETRIC 2.5D ILLUSTRATED STUDIO (References 1-3)          */
     /* ================================================================== */
-    _isoRaw(rx, ry, tz = 0) {
-      return {
-        x: (rx - ry) * (ISO_W / 2),
-        y: (rx + ry) * (ISO_H / 2) - tz,
-      };
-    }
-
     _iso(tx, ty, tz = 0) {
-      const { rx, ry } = this._rotTile(tx, ty);
-      return this._isoRaw(rx, ry, tz);
+      const a = this._yawRad();
+      const dx = tx - CFG.cols / 2;
+      const dy = ty - CFG.rows / 2;
+      const u = dx * Math.cos(a) - dy * Math.sin(a);
+      const v = dx * Math.sin(a) + dy * Math.cos(a);
+      return {
+        x: u * ISO_SCALE,
+        y: v * ISO_SCALE * ISO_PITCH - tz,
+      };
     }
 
     _isoPoly(ctx, pts, fill, stroke, lw = 1) {
@@ -1125,25 +1169,27 @@
     }
 
     _isoBox(ctx, tx, ty, w, h, height, topCol, leftCol, rightCol, stroke = "#1e293b") {
-      const c0 = this._rotTile(tx, ty);
-      const c1 = this._rotTile(tx + w, ty);
-      const c2 = this._rotTile(tx + w, ty + h);
-      const c3 = this._rotTile(tx, ty + h);
-      const rx0 = Math.min(c0.rx, c1.rx, c2.rx, c3.rx);
-      const rx1 = Math.max(c0.rx, c1.rx, c2.rx, c3.rx);
-      const ry0 = Math.min(c0.ry, c1.ry, c2.ry, c3.ry);
-      const ry1 = Math.max(c0.ry, c1.ry, c2.ry, c3.ry);
+      const zBot = height < 0 ? height : 0;
+      const zTop = height < 0 ? 0 : height;
+      const a = this._yawRad();
+      const sinA = Math.sin(a);
+      const cosA = Math.cos(a);
 
-      const p00 = this._isoRaw(rx0, ry0, height);
-      const p10 = this._isoRaw(rx1, ry0, height);
-      const p11 = this._isoRaw(rx1, ry1, height);
-      const p01 = this._isoRaw(rx0, ry1, height);
-      const b10 = this._isoRaw(rx1, ry0, 0);
-      const b11 = this._isoRaw(rx1, ry1, 0);
-      const b01 = this._isoRaw(rx0, ry1, 0);
-      this._isoPoly(ctx, [p01, p11, b11, b01], leftCol, stroke, 1.1);
-      this._isoPoly(ctx, [p10, p11, b11, b10], rightCol, stroke, 1.1);
-      this._isoPoly(ctx, [p00, p10, p11, p01], topCol, stroke, 1.1);
+      const t0 = this._iso(tx, ty, zTop);
+      const t1 = this._iso(tx + w, ty, zTop);
+      const t2 = this._iso(tx + w, ty + h, zTop);
+      const t3 = this._iso(tx, ty + h, zTop);
+      const b0 = this._iso(tx, ty, zBot);
+      const b1 = this._iso(tx + w, ty, zBot);
+      const b2 = this._iso(tx + w, ty + h, zBot);
+      const b3 = this._iso(tx, ty + h, zBot);
+
+      // Draw whichever vertical faces point toward the camera (dot(normal, eyeVec) > 0)
+      if (-cosA > 0.005) this._isoPoly(ctx, [t0, t1, b1, b0], leftCol, stroke, 1.05);
+      if (sinA > 0.005) this._isoPoly(ctx, [t1, t2, b2, b1], rightCol, stroke, 1.05);
+      if (cosA > 0.005) this._isoPoly(ctx, [t3, t2, b2, b3], leftCol, stroke, 1.05);
+      if (-sinA > 0.005) this._isoPoly(ctx, [t0, t3, b3, b0], rightCol, stroke, 1.05);
+      this._isoPoly(ctx, [t0, t1, t2, t3], topCol, stroke, 1.05);
     }
 
     _renderIsometricWorld(ctx, phase) {
@@ -1295,16 +1341,19 @@
     }
 
     _drawIsoWall(ctx, w, phase) {
-      const ra = this._rotTile(w.x1, w.y1);
-      const rb = this._rotTile(w.x2, w.y2);
-      const maxRx = (this.isoView === 0 || this.isoView === 2) ? CFG.cols : CFG.rows;
-      const maxRy = (this.isoView === 0 || this.isoView === 2) ? CFG.rows : CFG.cols;
-      const isFrontPerim =
-        (Math.abs(ra.rx - (maxRx - 1)) < 0.25 && Math.abs(rb.rx - (maxRx - 1)) < 0.25) ||
-        (Math.abs(ra.ry - (maxRy - 1)) < 0.25 && Math.abs(rb.ry - (maxRy - 1)) < 0.25);
-      const isBackPerim =
-        (Math.abs(ra.rx - 1) < 0.25 && Math.abs(rb.rx - 1) < 0.25) ||
-        (Math.abs(ra.ry - 1) < 0.25 && Math.abs(rb.ry - 1) < 0.25);
+      const aRad = this._yawRad();
+      const sinA = Math.sin(aRad);
+      const cosA = Math.cos(aRad);
+
+      let nx = 0, ny = 0, isPerim = false;
+      if (w.y1 === 1 && w.y2 === 1) { ny = -1; isPerim = true; }
+      else if (w.y1 === 18 && w.y2 === 18) { ny = 1; isPerim = true; }
+      else if (w.x1 === 1 && w.x2 === 1) { nx = -1; isPerim = true; }
+      else if (w.x1 === 27 && w.x2 === 27) { nx = 1; isPerim = true; }
+
+      const dot = nx * sinA + ny * cosA;
+      const isFrontPerim = isPerim && dot > 0.08;
+      const isBackPerim = isPerim && dot <= -0.08;
 
       const h = isFrontPerim ? (w.type === "door" ? 20 : 12) : w.type === "glass" ? 36 : 46;
       const a = this._iso(w.x1, w.y1, 0);

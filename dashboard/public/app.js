@@ -52,13 +52,13 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
       },
       onLayoutChange: () => autoSaveLocalDraft(),
-      onViewChange: (v, mode) => updateIsoViewButtons(v, mode),
+      onViewChange: (deg, mode, dragMode) => updateIsoViewButtons(deg, mode, dragMode),
     }
   );
   window.engine = engine;
-  const savedView = Number(localStorage.getItem("vo_iso_view") || "0");
-  if (Number.isFinite(savedView) && savedView >= 0 && savedView <= 3 && savedView !== 0) {
-    engine.setIsoView(savedView);
+  const savedYaw = Number(localStorage.getItem("vo_iso_yaw") || "45");
+  if (Number.isFinite(savedYaw) && savedYaw >= 0 && savedYaw < 360 && savedYaw !== 45) {
+    engine.setYawDeg(savedYaw, true);
   }
   bindTouchPad();
   buildEditorCatalog();
@@ -140,21 +140,42 @@ function setRenderMode(mode) {
 
 function setIsoView(v) {
   engine.setIsoView(v);
-  document.getElementById("btnIso").classList.add("active");
-  document.getElementById("btnPixel").classList.remove("active");
-  const vc = document.getElementById("isoViewControls");
-  if (vc) vc.style.display = "inline-flex";
 }
 
-function rotateIsoView(delta = 1) {
-  engine.rotateIsoView(delta);
+function rotateIsoView(deltaDeg = 90) {
+  engine.rotateIsoView(deltaDeg);
 }
 
-function updateIsoViewButtons(v, mode) {
-  try { localStorage.setItem("vo_iso_view", String(v)); } catch {}
-  document.querySelectorAll("#isoViewControls [data-isoview]").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.isoview) === Number(v));
+function onYawSlider(val) {
+  engine.setYawDeg(Number(val), true);
+}
+
+function toggleDragMode() {
+  const next = engine.dragMode === "pan" ? "orbit" : "pan";
+  engine.setDragMode(next);
+}
+
+function updateIsoViewButtons(deg, mode, dragMode) {
+  const d = ((Math.round(deg) % 360) + 360) % 360;
+  try { localStorage.setItem("vo_iso_yaw", String(d)); } catch {}
+  const sl = document.getElementById("yawSlider");
+  const ro = document.getElementById("yawReadout");
+  if (sl) sl.value = String(d);
+  if (ro) ro.textContent = d + "°";
+
+  document.querySelectorAll("#isoViewControls [data-yaw]").forEach((btn) => {
+    const target = Number(btn.dataset.yaw);
+    const diff = Math.abs(((d - target + 540) % 360) - 180);
+    btn.classList.toggle("active", diff <= 12);
   });
+
+  const db = document.getElementById("btnDragMode");
+  if (db) {
+    const isOrbit = (dragMode || engine?.dragMode) === "orbit";
+    db.textContent = isOrbit ? "🔄 360° Spin" : "✋ Move";
+    db.classList.toggle("active", true);
+  }
+
   if (mode === "isometric") {
     document.getElementById("btnIso").classList.add("active");
     document.getElementById("btnPixel").classList.remove("active");

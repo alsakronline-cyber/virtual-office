@@ -22,12 +22,14 @@
 
     <div class="hud-group">
       <button id="btnIso" class="hbtn active" onclick="setRenderMode('isometric')">🧊 Isometric 2.5D</button>
-      <div id="isoViewControls" class="view-switcher" title="Choose Isometric Camera Angle (or press [ / ])">
-        <button class="hbtn active" data-isoview="0" onclick="setIsoView(0)">1·SE</button>
-        <button class="hbtn" data-isoview="1" onclick="setIsoView(1)">2·SW</button>
-        <button class="hbtn" data-isoview="2" onclick="setIsoView(2)">3·NW</button>
-        <button class="hbtn" data-isoview="3" onclick="setIsoView(3)">4·NE</button>
-        <button class="hbtn" onclick="rotateIsoView(1)" title="Rotate 90°">⟳</button>
+      <div id="isoViewControls" class="view-switcher" title="Move with Left-Drag · Rotate 360° with Right-Drag, Slider, or Spin toggle">
+        <button id="btnDragMode" class="hbtn active" onclick="toggleDragMode()" title="Switch Left Mouse Button between Moving Office and 360° Rotation">✋ Move</button>
+        <input id="yawSlider" class="yaw-slider" type="range" min="0" max="359" value="45" oninput="onYawSlider(this.value)" title="Smooth 360° Rotation" />
+        <span id="yawReadout" class="yaw-readout">45°</span>
+        <button class="hbtn active" data-yaw="45" onclick="setIsoView(0)">SE</button>
+        <button class="hbtn" data-yaw="135" onclick="setIsoView(1)">SW</button>
+        <button class="hbtn" data-yaw="225" onclick="setIsoView(2)">NW</button>
+        <button class="hbtn" data-yaw="315" onclick="setIsoView(3)">NE</button>
       </div>
       <button id="btnPixel" class="hbtn" onclick="setRenderMode('pixel')">👾 16-Bit Pixel</button>
       <select id="lightingSelect" class="hud-select" onchange="engine.setLighting(this.value)" title="Day/Night Lighting">
@@ -82,7 +84,7 @@
     <div id="proximityBanner" class="prompt-banner"></div>
     <div class="ticker-card">
       <div class="ticker-row">
-        <strong>Controls: WASD / Arrows or Click Floor · [ / ] Rotate Iso · Drag Pan · Wheel Zoom</strong>
+        <strong>Left-Drag: Move Office · Right-Drag / Shift+Drag / Slider: Rotate 360° · Click Floor: Walk · Wheel: Zoom</strong>
       </div>
       <div id="activityTicker" class="muted">Initializing live floorplan telemetry…</div>
     </div>
