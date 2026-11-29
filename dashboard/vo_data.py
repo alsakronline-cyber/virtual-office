@@ -362,6 +362,9 @@ def parse_cases_from_issues(issues, include_tests=False):
         body = iss.get("body") or ""
         title = iss.get("title") or ""
         labels = [l.get("name", "") for l in iss.get("labels", [])]
+        label_set = {l.lower() for l in labels}
+        if "superseded" in label_set:
+            continue
         case_id, client_name = _extract_case_id_and_client(iss)
         if not include_tests and _is_test_case(case_id, client_name):
             continue
@@ -438,6 +441,10 @@ def parse_cases_from_issues(issues, include_tests=False):
         if iss.get("updated_at") and (not c["updatedAt"] or iss["updated_at"] > c["updatedAt"]):
             c["updatedAt"] = iss["updated_at"]
 
+        existing_stage = c["stages"].get(stage)
+        if existing_stage and iss["number"] <= existing_stage["issueNumber"]:
+            continue
+
         if stage == "intake":
             c["serviceType"] = _extract_field(body, "Service Track") or c["serviceType"]
             c["budget"] = _extract_field(body, "Budget") or c["budget"]
@@ -474,11 +481,11 @@ def parse_cases_from_issues(issues, include_tests=False):
             "body": body,
         }
         c["stages"][stage] = stage_entry
-        c["stageList"].append(stage_entry)
 
     # Compute progress, currentStage, and status for every case
     result_cases = []
     for c in cases.values():
+        c["stageList"] = sorted(c["stages"].values(), key=lambda x: x["issueNumber"])
         completed_stages = [s for s in STAGE_ORDER if s in c["stages"]]
         highest_idx = max((STAGE_ORDER.index(s) for s in completed_stages), default=0)
         if "closed" in c["stages"]:
@@ -494,7 +501,6 @@ def parse_cases_from_issues(issues, include_tests=False):
             else:
                 status = "In Progress"
 
-        c["stageList"].sort(key=lambda x: x["issueNumber"])
         c["completedStages"] = completed_stages
         c["progressPct"] = progress
         c["currentStage"] = current_stage

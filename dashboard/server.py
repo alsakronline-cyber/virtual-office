@@ -5,15 +5,18 @@ Pure Python 3.10 stdlib HTTP + SQLite server running on 127.0.0.1:8095 behind Ng
 """
 import datetime
 import glob
+import gzip
 import hashlib
 import hmac
 import html
+import ipaddress
 import json
 import mimetypes
 import os
 import random
 import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -21,6 +24,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -597,21 +601,43 @@ def _extract_waiting_meta(exec_obj):
         app_url = app_m.group(0) if app_m else ""
         rej_url = rej_m.group(0) if rej_m else (app_url.replace("decision=approved", "decision=rejected") if app_url else "")
 
-    iss_m = re.search(r"https://github\.com/[^/]+/[^/]+/issues/(\d+)", raw_str)
+    approval_num = None
+    approval_url = ""
+    try:
+        run_data = (exec_obj.get("data") or {}).get("resultData", {}).get("runData", {})
+        c_runs = run_data.get("Create Approval GitHub Issue") or []
+        if c_runs:
+            j = (((c_runs[-1].get("data") or {}).get("main") or [[{}]])[0] or [{}])[0].get("json") or {}
+            if j.get("number"):
+                approval_num = int(j["number"])
+            if j.get("html_url"):
+                approval_url = str(j["html_url"])
+    except Exception:
+        pass
+    if not approval_num:
+        iss_m = (
+            re.search(r"GitHub Issue:\s*(https://github\.com/[^/]+/[^/]+/issues/(\d+))", raw_str)
+            or re.search(r"GitHub:\s*(https://github\.com/[^/]+/[^/]+/issues/(\d+))", raw_str)
+            or re.search(r"https://github\.com/[^/]+/[^/]+/issues/(\d+)", raw_str)
+        )
+        if iss_m:
+            approval_url = iss_m.group(1) if iss_m.lastindex and iss_m.lastindex >= 2 else iss_m.group(0)
+            approval_num = int(iss_m.group(2) if iss_m.lastindex and iss_m.lastindex >= 2 else iss_m.group(1))
+
     case_m = re.search(r"Case:\s*(TEST-[A-Z0-9-]+|C-\d{8}-\d{3,4}|[A-Z0-9_-]{3,})", raw_str) or re.search(r'"caseId"\s*:\s*"([^"]+)"', raw_str)
     gate_m = re.search(r"Gate:\s*([^\\n\"]+)", raw_str) or re.search(r'"gateName"\s*:\s*"([^"]+)"', raw_str)
     client_m = re.search(r'"clientName"\s*:\s*"([^"]+)"', raw_str)
 
     return {
         "executionId": str(exec_obj.get("id") or ""),
-        "issueNumber": int(iss_m.group(1)) if iss_m else None,
+        "issueNumber": approval_num,
         "caseId": case_m.group(1).strip() if case_m else "",
         "gate": gate_m.group(1).strip() if gate_m else "CEO Approval Gate",
         "clientName": client_m.group(1).strip() if client_m else "Client",
         "approveUrl": app_url,
         "rejectUrl": rej_url,
         "startedAt": exec_obj.get("startedAt"),
-        "htmlUrl": iss_m.group(0) if iss_m else "",
+        "htmlUrl": approval_url,
     }
 
 
@@ -775,19 +801,184 @@ def get_backup_status():
     }
 
 
+def _normalize_pdf_text(val):
+    s = str(val or "")
+    for ch in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2212"):
+        s = s.replace(ch, "-")
+    for ch in ("\u202f", "\u00a0", "\u2009", "\u2007"):
+        s = s.replace(ch, " ")
+    return s
+
+
+def _is_public_url(target_url):
+    p = urlparse(target_url)
+    if p.scheme not in ("http", "https") or not p.hostname:
+        return False
+    host = p.hostname.strip().lower()
+    if host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local") or host.endswith(".internal"):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, p.port or (443 if p.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except Exception:
+        return False
+    if not infos:
+        return False
+    for info in infos:
+        ip_str = info[4][0].split("%")[0]
+        try:
+            ip_obj = ipaddress.ip_address(ip_str)
+            if not ip_obj.is_global:
+                return False
+        except Exception:
+            return False
+    return True
+
+
+def _decode_http_body(resp):
+    raw = resp.read(512 * 1024)
+    enc = (resp.headers.get("Content-Encoding") or "").lower()
+    if "gzip" in enc:
+        raw = gzip.decompress(raw)
+    elif "deflate" in enc:
+        try:
+            raw = zlib.decompress(raw)
+        except Exception:
+            raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+    return raw.decode("utf-8", errors="replace")
+
+
+def _extract_candidate_url(url="", scope=""):
+    for candidate in (url, scope):
+        s = str(candidate or "").strip()
+        if not s:
+            continue
+        m = re.search(r"https?://[^\s<>'\"|,;)\]]+", s, re.IGNORECASE)
+        if m:
+            return m.group(0).rstrip(".,;:")
+        m2 = re.search(r"\b(?:www\.)?[a-z0-9][a-z0-9-]+\.(?:com|net|org|io|ai|co|eg|sa|ae|uk|de|shop|store|tech)(?:/[^\s<>'\"|,]*)?", s, re.IGNORECASE)
+        if m2:
+            val = m2.group(0).rstrip(".,;:")
+            return val if val.startswith("http") else f"https://{val}"
+    return ""
+
+
+def inspect_client_website(url="", client_name="", scope=""):
+    target_url = _extract_candidate_url(url, scope)
+    browser_hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
+        "Accept-Encoding": "gzip, deflate",
+    }
+    fetched_url = ""
+    title = ""
+    description = ""
+    headings = []
+    text_snippet = ""
+    fetch_error = ""
+
+    if target_url:
+        if not _is_public_url(target_url):
+            fetch_error = "Blocked non-public URL"
+        else:
+            try:
+                req = urllib.request.Request(target_url, headers=browser_hdrs, method="GET")
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    fetched_url = resp.geturl() or target_url
+                    html_doc = _decode_http_body(resp)
+                t_m = re.search(r"<title[^>]*>([\s\S]*?)</title>", html_doc, re.IGNORECASE)
+                if t_m:
+                    title = html.unescape(re.sub(r"\s+", " ", t_m.group(1))).strip()
+                d_m = (
+                    re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([\s\S]*?)["\']', html_doc, re.IGNORECASE)
+                    or re.search(r'<meta[^>]+content=["\']([\s\S]*?)["\'][^>]+name=["\']description["\']', html_doc, re.IGNORECASE)
+                    or re.search(r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([\s\S]*?)["\']', html_doc, re.IGNORECASE)
+                )
+                if d_m:
+                    description = html.unescape(re.sub(r"\s+", " ", d_m.group(1))).strip()
+                for hm in re.finditer(r"<h[12][^>]*>([\s\S]*?)</h[12]>", html_doc, re.IGNORECASE):
+                    htxt = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", hm.group(1)))).strip()
+                    if htxt and htxt not in headings:
+                        headings.append(htxt[:140])
+                    if len(headings) >= 12:
+                        break
+                cleaned = re.sub(r"<(script|style|noscript|svg)[^>]*>[\s\S]*?</\1>", " ", html_doc, flags=re.IGNORECASE)
+                cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+                cleaned = html.unescape(re.sub(r"\s+", " ", cleaned)).strip()
+                text_snippet = cleaned[:4500]
+            except Exception as e:
+                fetch_error = str(e)
+
+    domain_or_brand = ""
+    if target_url:
+        domain_or_brand = urlparse(target_url).hostname or ""
+    if not domain_or_brand:
+        domain_or_brand = str(client_name or "").strip()
+
+    search_snippets = []
+    if domain_or_brand:
+        try:
+            q_url = f"https://html.duckduckgo.com/html/?q={quote(domain_or_brand)}"
+            req = urllib.request.Request(q_url, headers=browser_hdrs, method="GET")
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                s_html = _decode_http_body(resp)
+            titles = re.findall(r'class="result__a"[^>]*>([\s\S]*?)</a>', s_html, re.IGNORECASE)
+            snips = re.findall(r'class="result__snippet"[^>]*>([\s\S]*?)</a>', s_html, re.IGNORECASE)
+            for idx, rt in enumerate(titles[:5]):
+                t_clean = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", rt))).strip()
+                s_clean = ""
+                if idx < len(snips):
+                    s_clean = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", snips[idx]))).strip()
+                if t_clean or s_clean:
+                    search_snippets.append(f"{t_clean} — {s_clean}".strip(" —"))
+        except Exception:
+            pass
+
+    ctx_parts = []
+    if fetched_url or title or description or text_snippet:
+        ctx_parts.append(f"LIVE WEBSITE VERIFIED ({fetched_url or target_url}):")
+        if title:
+            ctx_parts.append(f"Page Title: {title}")
+        if description:
+            ctx_parts.append(f"Meta Description: {description}")
+        if headings:
+            ctx_parts.append(f"Key Headings: {' | '.join(headings[:10])}")
+        if text_snippet:
+            ctx_parts.append(f"Website Content Excerpt:\n{text_snippet[:3500]}")
+    elif target_url and fetch_error:
+        ctx_parts.append(f"Attempted Website ({target_url}): unavailable ({fetch_error})")
+
+    if search_snippets:
+        ctx_parts.append("WEB SEARCH SNIPPETS:\n" + "\n".join(f"- {s}" for s in search_snippets))
+
+    site_context = "\n\n".join(ctx_parts) if ctx_parts else "No external website URL was provided or fetched."
+    return {
+        "ok": True,
+        "requestedUrl": target_url,
+        "fetchedUrl": fetched_url,
+        "title": title,
+        "description": description,
+        "headings": headings,
+        "textSnippet": text_snippet,
+        "searchSnippets": search_snippets,
+        "siteContext": site_context,
+        "fetchError": fetch_error,
+    }
+
+
 def render_case_report_html(cs):
     stages = cs.get("stageList") or []
     sections = []
     for st in stages:
         sections.append(
-            f"<section class='stage-card'><h3>#{html.escape(str(st.get('issueNumber', '')))} — {html.escape(st.get('stageLabel', ''))}: "
-            f"{html.escape(st.get('title', ''))}</h3>"
-            f"<pre>{html.escape(st.get('body', ''))}</pre></section>"
+            f"<section class='stage-card'><h3>#{html.escape(_normalize_pdf_text(st.get('issueNumber', '')))} - {html.escape(_normalize_pdf_text(st.get('stageLabel', '')))}: "
+            f"{html.escape(_normalize_pdf_text(st.get('title', '')))}</h3>"
+            f"<pre>{html.escape(_normalize_pdf_text(st.get('body', '')))}</pre></section>"
         )
     sections_html = "\n".join(sections) or "<p>No stage artifacts logged yet.</p>"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/>
-<title>Al Sakr Virtual Office — Case Report {html.escape(cs.get('caseId', ''))}</title>
+<title>Al Sakr Virtual Office - Case Report {html.escape(_normalize_pdf_text(cs.get('caseId', '')))}</title>
 <style>
   body {{ font-family: Inter, system-ui, sans-serif; color: #0f172a; max-width: 920px; margin: 28px auto; padding: 0 20px; line-height: 1.55; }}
   header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 20px; }}
@@ -796,7 +987,7 @@ def render_case_report_html(cs):
   .meta-item small {{ display: block; color: #64748b; font-size: 0.72rem; text-transform: uppercase; }}
   .stage-card {{ border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; page-break-inside: avoid; }}
   .stage-card h3 {{ margin: 0 0 8px; font-size: 0.98rem; color: #0f172a; }}
-  pre {{ white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; background: #f1f5f9; padding: 10px; border-radius: 8px; margin: 0; }}
+  pre {{ white-space: pre-wrap; word-break: break-word; font-family: Inter, system-ui, sans-serif; font-size: 0.84rem; line-height: 1.55; background: #f1f5f9; padding: 12px; border-radius: 8px; margin: 0; }}
   .print-btn {{ background: #2563eb; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }}
   @media print {{ .no-print {{ display: none; }} body {{ margin: 0; }} }}
 </style></head><body>
@@ -1037,8 +1228,13 @@ def build_overview(force_refresh=False):
     issues = get_cached_github_issues(force=force_refresh)
     parsed = parse_cases_from_issues(issues)
     waiting_live = fetch_live_waiting_approvals()
-    live_by_issue = {w["issueNumber"]: w for w in waiting_live if w.get("issueNumber")}
-    live_by_case = {w["caseId"]: w for w in waiting_live if w.get("caseId")}
+    live_by_issue = {}
+    live_by_case = {}
+    for w in waiting_live:
+        if w.get("issueNumber"):
+            live_by_issue.setdefault(w["issueNumber"], w)
+        if w.get("caseId"):
+            live_by_case.setdefault(w["caseId"], w)
 
     approvals = []
     seen_exec_ids = set()
@@ -1343,6 +1539,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/agents/chat":
             st, resp = chat_with_agent(payload)
             return self._send_json(st, resp)
+
+        if path == "/api/research/inspect-site":
+            resp = inspect_client_website(
+                url=payload.get("url", ""),
+                client_name=payload.get("clientName", ""),
+                scope=payload.get("scope", ""),
+            )
+            return self._send_json(200, resp)
 
         if path == "/api/ops/weekly-review":
             try:

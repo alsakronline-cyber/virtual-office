@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    strategyId: raw.strategyId || `S-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    approach: raw.approach || 'Integrated marketing & automation strategy',\n    objectives: raw.objectives || 'Deliver agreed scope on time',\n    researchSummary: raw.researchSummary || '',\n    researchFindings: typeof raw.researchFindings === 'object' ? JSON.stringify(raw.researchFindings) : (raw.researchFindings || '{}'),\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    contact: raw.contact || 'Not provided',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    strategyId: raw.strategyId || `S-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    verifiedCompanyProfile: raw.verifiedCompanyProfile || '',\n    referenceUrl: raw.referenceUrl || '',\n    approach: raw.approach || 'Integrated marketing & automation strategy',\n    objectives: raw.objectives || 'Deliver agreed scope on time',\n    researchSummary: raw.researchSummary || '',\n    researchFindings: typeof raw.researchFindings === 'object' ? JSON.stringify(raw.researchFindings) : (raw.researchFindings || '{}'),\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    contact: raw.contact || 'Not provided',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-strategy",
       "name": "Normalize Input",
@@ -39,7 +39,7 @@
         "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "options": {
           "maxTokens": 2000,
-          "temperature": 0.4
+          "temperature": 0.35
         }
       },
       "id": "strategy-model",
@@ -60,7 +60,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are the Marketing Manager for Virtual Office. Using the research findings below, build an actionable strategy. Return ONLY valid JSON with no markdown fences and no extra prose:\n{\"approach\":\"2 sentences\",\"objectives\":[\"obj1\",\"obj2\",\"obj3\"],\"channels\":[\"ch1\",\"ch2\",\"ch3\"],\"kpis\":[\"kpi1\",\"kpi2\",\"kpi3\",\"kpi4\"],\"milestones\":[\"m1\",\"m2\",\"m3\"],\"budgetAllocation\":\"1-2 sentences\",\"executiveSummary\":\"2 concise sentences\"}\n\nCASE:\nClient: {{ $json.clientName }}\nScope: {{ $json.objectives }}\nBudget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}\nResearch Summary: {{ $json.researchSummary }}\nResearch JSON: {{ $json.researchFindings }}",
+        "text": "=You are the Marketing Manager for Al Sakr Virtual Office. Using ONLY the Verified Company Profile, Client Brief, and Research Findings below, build an actionable strategy tailored strictly to their verified industry, products, geography, and target buyers. Use standard ASCII hyphens (-) and spaces only (no Unicode non-breaking hyphens).\n\nReturn ONLY valid JSON with no markdown fences and no extra prose:\n{\"approach\":\"2 sentences\",\"objectives\":[\"obj1\",\"obj2\",\"obj3\"],\"channels\":[\"ch1\",\"ch2\",\"ch3\"],\"kpis\":[\"kpi1\",\"kpi2\",\"kpi3\",\"kpi4\"],\"milestones\":[\"m1\",\"m2\",\"m3\"],\"budgetAllocation\":\"1-2 sentences\",\"executiveSummary\":\"2 concise sentences\"}\n\nCASE:\nClient: {{ $json.clientName }}\nVerified Company Profile: {{ $json.verifiedCompanyProfile || \"See Research JSON\" }}\nReference URL: {{ $json.referenceUrl || \"N/A\" }}\nScope: {{ $json.objectives }}\nBudget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}\nResearch Summary: {{ $json.researchSummary }}\nResearch JSON: {{ $json.researchFindings }}",
         "batching": {}
       },
       "id": "ai-strategy-agent",

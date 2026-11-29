@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nreturn [{\n  json: {\n    researchId: raw.researchId || `R-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    focusArea: raw.focusArea || 'Marketing & AI Automation',\n    researchScope: raw.researchScope || raw.scope || 'Market analysis & tool benchmarking',\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    contact: raw.contact || 'Not provided',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst caseId = raw.caseId || 'C-UNKNOWN';\nconst researchScope = raw.researchScope || raw.scope || 'Market analysis & tool benchmarking';\nconst urlMatch = String(raw.referenceUrl || researchScope || '').match(/https?:\\/\\/[^\\s|<>'\")]+/i);\nreturn [{\n  json: {\n    researchId: raw.researchId || `R-${caseId}`,\n    caseId,\n    clientName: raw.clientName || 'Unnamed Client',\n    focusArea: raw.focusArea || 'Marketing & AI Automation',\n    researchScope,\n    referenceUrl: raw.referenceUrl || (urlMatch ? urlMatch[0] : ''),\n    budget: raw.budget || 'TBD',\n    timeline: raw.timeline || 'TBD',\n    contact: raw.contact || 'Not provided',\n    deliverToClient: Boolean(raw.deliverToClient),\n    clientWhatsApp: raw.clientWhatsApp || '',\n    mediaNeeded: Boolean(raw.mediaNeeded),\n    mediaBrief: raw.mediaBrief || '',\n    parentIssueNumber: raw.parentIssueNumber || null,\n    parentIssueUrl: raw.parentIssueUrl || '',\n  }\n}];"
       },
       "id": "normalize-research",
       "name": "Normalize Input",
@@ -36,10 +36,39 @@
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "https://n8n.alsakronline.com/office/api/research/inspect-site",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.referenceUrl || \"\", clientName: $json.clientName || \"\", scope: $json.researchScope || \"\" }) }}",
+        "options": {
+          "timeout": 25000
+        }
+      },
+      "id": "inspect-client-website",
+      "name": "Inspect Client Website",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        530,
+        300
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "tOnXvzzerkAyxFVB",
+          "name": "Virtual Office Dashboard"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "options": {
-          "maxTokens": 2000,
-          "temperature": 0.3
+          "maxTokens": 2400,
+          "temperature": 0.25
         }
       },
       "id": "research-model",
@@ -60,7 +89,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are the Research Analyst & AI/ML Manager for Virtual Office (marketing, AI, and automation agency). Analyze this client case and return ONLY valid JSON with no markdown fences and no extra prose:\n{\"marketOverview\":\"2-3 sentences\",\"competitors\":[\"comp1\",\"comp2\",\"comp3\"],\"targetAudience\":\"1-2 sentences\",\"recommendedFreeTools\":[\"tool1\",\"tool2\",\"tool3\"],\"opportunities\":[\"opp1\",\"opp2\",\"opp3\"],\"risks\":[\"risk1\",\"risk2\"],\"recommendedFocus\":\"1-2 sentences\"}\n\nCASE:\nClient: {{ $json.clientName }}\nService Track: {{ $json.focusArea }}\nScope: {{ $json.researchScope }}\nBudget: {{ $json.budget }}\nTimeline: {{ $json.timeline }}",
+        "text": "=You are the Research Analyst & AI/ML Manager for Al Sakr Virtual Office. Analyze this client case grounded STRICTLY in the Live Website Snapshot and Client Brief below.\n\nSTRICT RULES:\n1. Read BOTH English and Arabic accurately in the Live Website Snapshot.\n2. Base 100% of industry, products, brands, location, and target B2B/B2C buyers on verified facts from the Live Website Snapshot and Client Brief.\n3. NEVER guess or assume an industry from the company name alone.\n4. NEVER invent fake competitor names; list ONLY real regional or global competitors operating in the verified industry.\n5. Use standard ASCII hyphens (-) and regular spaces only.\n\nReturn ONLY valid JSON with no markdown fences and no extra prose:\n{\"verifiedCompanyProfile\":\"2 sentences stating what this company actually sells/does, its location, and target market\",\"marketOverview\":\"2-3 sentences about their real industry\",\"competitors\":[\"real comp 1\",\"real comp 2\",\"real comp 3\"],\"targetAudience\":\"1-2 sentences\",\"recommendedFreeTools\":[\"tool1\",\"tool2\",\"tool3\"],\"opportunities\":[\"opp1\",\"opp2\",\"opp3\"],\"risks\":[\"risk1\",\"risk2\"],\"recommendedFocus\":\"1-2 sentences\"}\n\nCLIENT BRIEF:\nClient: {{ $(\"Normalize Input\").first().json.clientName }}\nService Track: {{ $(\"Normalize Input\").first().json.focusArea }}\nScope: {{ $(\"Normalize Input\").first().json.researchScope }}\nReference URL: {{ $(\"Normalize Input\").first().json.referenceUrl || \"N/A\" }}\nBudget: {{ $(\"Normalize Input\").first().json.budget }}\nTimeline: {{ $(\"Normalize Input\").first().json.timeline }}\n\nLIVE WEBSITE & WEB SNAPSHOT:\n{{ $json.siteContext || \"No external website fetched.\" }}",
         "batching": {}
       },
       "id": "ai-research-agent",
@@ -75,7 +104,7 @@
     },
     {
       "parameters": {
-        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nconst fallback = {\n  marketOverview: `Market assessment for ${inp.clientName} in ${inp.focusArea} within ${inp.budget} over ${inp.timeline}.`,\n  competitors: ['Regional direct agencies', 'In-house client marketing teams', 'Low-cost freelancer platforms'],\n  targetAudience: 'Decision makers and procurement leads aligned with the client scope.',\n  recommendedFreeTools: ['n8n Self-Hosted (OCI Free)', 'GitHub Issues & Actions', 'OpenRouter Free Models + Google Flow'],\n  opportunities: ['Automated lead capture & follow-up', 'AI-assisted bilingual or targeted content', 'Zero-cost reporting telemetry'],\n  risks: ['Scope creep vs fixed budget', 'Compliance / unverified marketing claims'],\n  recommendedFocus: `Focus on high-ROI execution of: ${inp.researchScope}`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst md = [\n  `=== Research Findings (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Research ID: ${inp.researchId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `Parent Case: ${inp.parentIssueUrl || 'N/A'}`,\n  '',\n  '## Market Overview',\n  String(parsed.marketOverview || fallback.marketOverview),\n  '',\n  '## Target Audience',\n  String(parsed.targetAudience || fallback.targetAudience),\n  '',\n  '## Competitor Landscape',\n  ...(Array.isArray(parsed.competitors) ? parsed.competitors : fallback.competitors).map(c => `- ${c}`),\n  '',\n  '## Recommended Free/Low-Cost Tools',\n  ...(Array.isArray(parsed.recommendedFreeTools) ? parsed.recommendedFreeTools : fallback.recommendedFreeTools).map(t => `- ${t}`),\n  '',\n  '## Key Opportunities',\n  ...(Array.isArray(parsed.opportunities) ? parsed.opportunities : fallback.opportunities).map(o => `- ${o}`),\n  '',\n  '## Key Risks',\n  ...(Array.isArray(parsed.risks) ? parsed.risks : fallback.risks).map(r => `- ${r}`),\n  '',\n  '## Recommended Focus',\n  String(parsed.recommendedFocus || fallback.recommendedFocus),\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    aiStatus,\n    researchFindings: parsed,\n    researchMarkdown: md,\n    researchSummary: String(parsed.recommendedFocus || fallback.recommendedFocus),\n  }\n}];"
+        "jsCode": "function extractJson(rawText, fallback) {\n  let s = String(rawText || '').replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\n  s = s.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  const start = s.indexOf('{');\n  if (start !== -1) {\n    let depth = 0;\n    let inStr = false;\n    let esc = false;\n    for (let i = start; i < s.length; i++) {\n      const ch = s[i];\n      if (esc) { esc = false; continue; }\n      if (ch === '\\\\' && inStr) { esc = true; continue; }\n      if (ch === '\"') { inStr = !inStr; continue; }\n      if (!inStr) {\n        if (ch === '{') depth++;\n        else if (ch === '}') {\n          depth--;\n          if (depth === 0) {\n            try {\n              const parsed = JSON.parse(s.slice(start, i + 1));\n              if (parsed && typeof parsed === 'object') return { parsed, aiStatus: 'ok' };\n            } catch (_) {}\n            break;\n          }\n        }\n      }\n    }\n  }\n  return { parsed: fallback, aiStatus: 'fallback' };\n}\nconst inp = $(\"Normalize Input\").first().json;\nlet siteInfo = {};\ntry { siteInfo = $(\"Inspect Client Website\").first().json || {}; } catch (_) { siteInfo = {}; }\nconst fallback = {\n  verifiedCompanyProfile: `Verified intake for ${inp.clientName} (${inp.referenceUrl || 'no URL'}) in ${inp.focusArea}.`,\n  marketOverview: `Market assessment for ${inp.clientName} in ${inp.focusArea} within ${inp.budget} over ${inp.timeline}.`,\n  competitors: ['Regional direct competitors in verified sector', 'Authorized distributors / OEMs', 'In-house procurement portals'],\n  targetAudience: 'Decision makers and procurement leads aligned with the client scope.',\n  recommendedFreeTools: ['n8n Self-Hosted (OCI Free)', 'GitHub Issues & Actions', 'OpenRouter Free Models + Google Flow'],\n  opportunities: ['Automated lead capture & follow-up', 'AI-assisted bilingual or targeted content', 'Zero-cost reporting telemetry'],\n  risks: ['Scope creep vs fixed budget', 'Integration & data quality gaps'],\n  recommendedFocus: `Focus on high-ROI execution of: ${inp.researchScope}`\n};\nconst { parsed, aiStatus } = extractJson($input.first().json.text, fallback);\nconst verifiedProfile = String(parsed.verifiedCompanyProfile || siteInfo.description || fallback.verifiedCompanyProfile);\nconst verifiedUrl = siteInfo.fetchedUrl || inp.referenceUrl || 'N/A';\nconst md = [\n  `=== Research Findings (AI Status: ${aiStatus.toUpperCase()}) ===`,\n  `Research ID: ${inp.researchId} | Case: ${inp.caseId} | Client: ${inp.clientName}`,\n  `Parent Case: ${inp.parentIssueUrl || 'N/A'} | Website Verified: ${verifiedUrl}`,\n  '',\n  '## Verified Company Profile',\n  verifiedProfile,\n  '',\n  '## Market Overview',\n  String(parsed.marketOverview || fallback.marketOverview),\n  '',\n  '## Target Audience',\n  String(parsed.targetAudience || fallback.targetAudience),\n  '',\n  '## Competitor Landscape',\n  ...(Array.isArray(parsed.competitors) ? parsed.competitors : fallback.competitors).map(c => `- ${c}`),\n  '',\n  '## Recommended Free/Low-Cost Tools',\n  ...(Array.isArray(parsed.recommendedFreeTools) ? parsed.recommendedFreeTools : fallback.recommendedFreeTools).map(t => `- ${t}`),\n  '',\n  '## Key Opportunities',\n  ...(Array.isArray(parsed.opportunities) ? parsed.opportunities : fallback.opportunities).map(o => `- ${o}`),\n  '',\n  '## Key Risks',\n  ...(Array.isArray(parsed.risks) ? parsed.risks : fallback.risks).map(r => `- ${r}`),\n  '',\n  '## Recommended Focus',\n  String(parsed.recommendedFocus || fallback.recommendedFocus),\n].join('\\n');\n\nreturn [{\n  json: {\n    ...inp,\n    verifiedUrl,\n    verifiedCompanyProfile: verifiedProfile,\n    aiStatus,\n    researchFindings: parsed,\n    researchMarkdown: md,\n    researchSummary: String(parsed.recommendedFocus || fallback.recommendedFocus),\n  }\n}];"
       },
       "id": "parse-research",
       "name": "Parse Research AI Output",
@@ -177,7 +206,7 @@
         "url": "http://127.0.0.1:5678/webhook/strategy-request",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ strategyId: \"S-\" + $(\"Parse Research AI Output\").first().json.caseId, caseId: $(\"Parse Research AI Output\").first().json.caseId, clientName: $(\"Parse Research AI Output\").first().json.clientName, approach: $(\"Parse Research AI Output\").first().json.focusArea, objectives: $(\"Parse Research AI Output\").first().json.researchScope, researchFindings: $(\"Parse Research AI Output\").first().json.researchFindings, researchSummary: $(\"Parse Research AI Output\").first().json.researchSummary, budget: $(\"Parse Research AI Output\").first().json.budget, timeline: $(\"Parse Research AI Output\").first().json.timeline, contact: $(\"Parse Research AI Output\").first().json.contact, deliverToClient: $(\"Parse Research AI Output\").first().json.deliverToClient, clientWhatsApp: $(\"Parse Research AI Output\").first().json.clientWhatsApp, mediaNeeded: $(\"Parse Research AI Output\").first().json.mediaNeeded, mediaBrief: $(\"Parse Research AI Output\").first().json.mediaBrief, parentIssueNumber: $(\"Parse Research AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Research AI Output\").first().json.parentIssueUrl }) }}",
+        "jsonBody": "={{ JSON.stringify({ strategyId: \"S-\" + $(\"Parse Research AI Output\").first().json.caseId, caseId: $(\"Parse Research AI Output\").first().json.caseId, clientName: $(\"Parse Research AI Output\").first().json.clientName, verifiedCompanyProfile: $(\"Parse Research AI Output\").first().json.verifiedCompanyProfile, referenceUrl: $(\"Parse Research AI Output\").first().json.verifiedUrl, approach: $(\"Parse Research AI Output\").first().json.focusArea, objectives: $(\"Parse Research AI Output\").first().json.researchScope, researchFindings: $(\"Parse Research AI Output\").first().json.researchFindings, researchSummary: $(\"Parse Research AI Output\").first().json.researchSummary, budget: $(\"Parse Research AI Output\").first().json.budget, timeline: $(\"Parse Research AI Output\").first().json.timeline, contact: $(\"Parse Research AI Output\").first().json.contact, deliverToClient: $(\"Parse Research AI Output\").first().json.deliverToClient, clientWhatsApp: $(\"Parse Research AI Output\").first().json.clientWhatsApp, mediaNeeded: $(\"Parse Research AI Output\").first().json.mediaNeeded, mediaBrief: $(\"Parse Research AI Output\").first().json.mediaBrief, parentIssueNumber: $(\"Parse Research AI Output\").first().json.parentIssueNumber, parentIssueUrl: $(\"Parse Research AI Output\").first().json.parentIssueUrl }) }}",
         "options": {
           "timeout": 20000
         }
@@ -205,6 +234,17 @@
       ]
     },
     "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Inspect Client Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect Client Website": {
       "main": [
         [
           {

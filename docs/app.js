@@ -298,7 +298,29 @@ function openPanel(name) {
   if (name === "reports") return renderReportsPanel();
 }
 
-/* 1. CEO Approval Gates Panel (With Live Approve/Reject!) */
+/* 1. CEO Approval Gates Panel (With Live Approve/Reject & Inline Deliverable Preview!) */
+function _gatePreviewHtml(a) {
+  const cs = (STATE.cases || []).find((c) => c.caseId === a.caseId);
+  if (!cs || !cs.stages) return "";
+  const g = String(a.gate || "").toLowerCase();
+  const keys = g.includes("gate 1") ? ["intake"] : g.includes("gate 3") ? ["qa", "report", "analytics"] : ["research", "strategy"];
+  const blocks = keys
+    .map((k) => cs.stages[k])
+    .filter(Boolean)
+    .map((st) => `
+      <div style="margin-top:8px;">
+        <div style="font-weight:700; font-size:0.78rem; color:#93c5fd; margin-bottom:4px;">#${esc(st.issueNumber)} — ${esc(st.stageLabel || st.stage)}</div>
+        <pre style="white-space:pre-wrap; word-break:break-word; max-height:240px; overflow:auto; margin:0; padding:10px; border-radius:8px; background:rgba(7,11,20,0.75); border:1px solid var(--border); font-size:0.78rem; line-height:1.5; color:#e2e8f0; font-family:inherit;">${esc(st.body || "")}</pre>
+      </div>`)
+    .join("");
+  if (!blocks) return "";
+  return `
+    <details style="margin-top:10px;" open>
+      <summary style="cursor:pointer; font-weight:600; font-size:0.82rem; color:#60a5fa;">📋 View Deliverable Preview (Research / Strategy / Brief)</summary>
+      ${blocks}
+    </details>`;
+}
+
 function renderGatesPanel() {
   const apps = STATE.pendingApprovals || [];
   const listHtml = apps.length
@@ -311,11 +333,13 @@ function renderGatesPanel() {
           </div>
           <span class="badge warn">Waiting CEO</span>
         </div>
+        ${_gatePreviewHtml(a)}
         <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
           ${IS_LIVE && a.executionId ? `
             <button class="hbtn ok" onclick="decideGate('${esc(a.executionId)}', 'approved', this)">✅ Approve Gate</button>
             <button class="hbtn danger" onclick="decideGate('${esc(a.executionId)}', 'rejected', this)">❌ Reject Gate</button>
           ` : `<span class="muted">Live one-click decision available on live OCI dashboard (or via Telegram inline buttons).</span>`}
+          ${IS_LIVE && a.caseId ? `<a class="hbtn active" href="./api/cases/${encodeURIComponent(a.caseId)}/report.html" target="_blank">📄 Open Full Dossier</a>` : ""}
           ${a.htmlUrl ? `<a class="hbtn" href="${esc(a.htmlUrl)}" target="_blank">GitHub Issue ↗</a>` : ""}
         </div>
       </div>`).join("")
