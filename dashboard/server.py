@@ -4,6 +4,10 @@ Virtual Office Live Operations Dashboard & CRM Server (Stage 4B + 4C).
 Pure Python 3.10 stdlib HTTP + SQLite server running on 127.0.0.1:8095 behind Nginx (/office/).
 """
 import datetime
+import glob
+import hashlib
+import hmac
+import html
 import json
 import mimetypes
 import os
@@ -61,6 +65,7 @@ AGENTS_DIR = os.environ.get("AGENTS_DIR", os.path.join(REPO_ROOT, "agents"))
 REPORTS_DIR = os.environ.get("REPORTS_DIR", os.path.join(REPO_ROOT, "docs", "reports"))
 STATIC_DIR = os.environ.get("STATIC_DIR", os.path.join(BASE_DIR, "public"))
 DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "data", "virtual_office.db"))
+BACKUP_DIR = os.environ.get("BACKUP_DIR", "/home/ubuntu/backups/virtual-office")
 
 _CACHE_LOCK = threading.Lock()
 _GITHUB_CACHE = {"ts": 0.0, "issues": []}
@@ -628,6 +633,117 @@ def chat_with_agent(payload):
         return 502, {"ok": False, "error": str(e)}
 
 
+def portal_token(case_id):
+    secret = (N8N_API_KEY or "virtual-office-portal-secret").encode("utf-8")
+    return hmac.new(secret, str(case_id).encode("utf-8"), hashlib.sha256).hexdigest()[:16]
+
+
+def get_backup_status():
+    if not os.path.isdir(BACKUP_DIR):
+        return {"count": 0, "latestFile": None, "latestSizeKb": 0, "latestModifiedAt": None}
+    files = sorted(glob.glob(os.path.join(BACKUP_DIR, "vo_backup_*.tar.gz")), reverse=True)
+    if not files:
+        return {"count": 0, "latestFile": None, "latestSizeKb": 0, "latestModifiedAt": None}
+    latest = files[0]
+    st = os.stat(latest)
+    return {
+        "count": len(files),
+        "latestFile": os.path.basename(latest),
+        "latestSizeKb": round(st.st_size / 1024.0, 1),
+        "latestModifiedAt": datetime.datetime.fromtimestamp(st.st_mtime, datetime.timezone.utc).isoformat(),
+    }
+
+
+def render_case_report_html(cs):
+    stages = cs.get("stageList") or []
+    sections = []
+    for st in stages:
+        sections.append(
+            f"<section class='stage-card'><h3>#{html.escape(str(st.get('issueNumber', '')))} — {html.escape(st.get('stageLabel', ''))}: "
+            f"{html.escape(st.get('title', ''))}</h3>"
+            f"<pre>{html.escape(st.get('body', ''))}</pre></section>"
+        )
+    sections_html = "\n".join(sections) or "<p>No stage artifacts logged yet.</p>"
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<title>Al Sakr Virtual Office — Case Report {html.escape(cs.get('caseId', ''))}</title>
+<style>
+  body {{ font-family: Inter, system-ui, sans-serif; color: #0f172a; max-width: 920px; margin: 28px auto; padding: 0 20px; line-height: 1.55; }}
+  header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 20px; }}
+  .brand {{ font-size: 1.3rem; font-weight: 800; color: #1e3a8a; }}
+  .meta-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 22px; }}
+  .meta-item small {{ display: block; color: #64748b; font-size: 0.72rem; text-transform: uppercase; }}
+  .stage-card {{ border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; page-break-inside: avoid; }}
+  .stage-card h3 {{ margin: 0 0 8px; font-size: 0.98rem; color: #0f172a; }}
+  pre {{ white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; background: #f1f5f9; padding: 10px; border-radius: 8px; margin: 0; }}
+  .print-btn {{ background: #2563eb; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }}
+  @media print {{ .no-print {{ display: none; }} body {{ margin: 0; }} }}
+</style></head><body>
+<header>
+  <div><div class="brand">Al Sakr Virtual Office</div><small>Official Case Delivery Dossier &amp; Audit Report</small></div>
+  <button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+</header>
+<div class="meta-grid">
+  <div class="meta-item"><small>Case ID</small><strong>{html.escape(cs.get('caseId', ''))}</strong></div>
+  <div class="meta-item"><small>Client</small><strong>{html.escape(cs.get('clientName', ''))}</strong></div>
+  <div class="meta-item"><small>Status / Progress</small><strong>{html.escape(cs.get('status', ''))} ({cs.get('progressPct', 0)}%)</strong></div>
+  <div class="meta-item"><small>Service Track</small><strong>{html.escape(cs.get('serviceType') or 'Marketing + AI Automation')}</strong></div>
+  <div class="meta-item"><small>Budget / Timeline</small><strong>{html.escape(cs.get('budget') or 'TBD')} · {html.escape(cs.get('timeline') or 'TBD')}</strong></div>
+  <div class="meta-item"><small>QA Score / Flow</small><strong>{html.escape(str(cs.get('qaScore') if cs.get('qaScore') is not None else 'N/A'))}/100 · {html.escape(cs.get('mediaStatus') or 'N/A')}</strong></div>
+</div>
+<h2>Stage Deliverables</h2>
+{sections_html}
+</body></html>"""
+
+
+def render_client_portal_html(cs):
+    milestones = [
+        ("intake", "1. Brief Received"),
+        ("research", "2. Market & AI Research"),
+        ("strategy", "3. Growth Strategy"),
+        ("task-plan", "4. Execution Plan"),
+        ("draft", "5. Creative & Automation Draft"),
+        ("qa", "6. Quality & Compliance Check"),
+        ("analytics", "7. KPI Instrumentation"),
+        ("closed", "8. Final Delivery"),
+    ]
+    done_set = set(cs.get("completedStages") or [])
+    steps_html = "".join(
+        f"<div class='step {'done' if k in done_set else ''}'><span>{'✓' if k in done_set else '•'}</span>{html.escape(lbl)}</div>"
+        for k, lbl in milestones
+    )
+    pct = int(cs.get("progressPct") or 0)
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{html.escape(cs.get('clientName', 'Client'))} — Project Portal | Al Sakr Virtual Office</title>
+<style>
+  body {{ margin: 0; font-family: Inter, system-ui, sans-serif; background: #070b14; color: #eef2ff; padding: 28px 16px; }}
+  .wrap {{ max-width: 720px; margin: 0 auto; background: #121b30; border: 1px solid #243356; border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }}
+  .brand {{ color: #60a5fa; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }}
+  h1 {{ margin: 6px 0 4px; font-size: 1.45rem; }}
+  .muted {{ color: #94a3b8; font-size: 0.88rem; }}
+  .bar {{ height: 10px; background: #090e1a; border-radius: 999px; overflow: hidden; margin: 16px 0; border: 1px solid #243356; }}
+  .fill {{ height: 100%; width: {pct}%; background: linear-gradient(90deg, #3b82f6, #10b981); }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }}
+  .step {{ padding: 10px 12px; border-radius: 10px; border: 1px solid #243356; background: #0b1120; display: flex; gap: 8px; align-items: center; color: #94a3b8; font-size: 0.85rem; }}
+  .step.done {{ border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.12); color: #6ee7b7; font-weight: 600; }}
+  .summary {{ margin-top: 18px; padding: 14px; border-radius: 10px; background: #0b1120; border: 1px solid #243356; }}
+</style></head><body>
+<div class="wrap">
+  <div class="brand">Al Sakr Virtual Office · Live Client Status Portal</div>
+  <h1>{html.escape(cs.get('clientName', 'Client Project'))}</h1>
+  <div class="muted">Case ID: <strong>{html.escape(cs.get('caseId', ''))}</strong> · Current Stage: <strong>{html.escape(cs.get('currentStage', ''))}</strong> ({pct}%)</div>
+  <div class="bar"><div class="fill"></div></div>
+  <div class="summary">
+    <div><strong>Service Track:</strong> {html.escape(cs.get('serviceType') or 'Marketing + AI Automation')}</div>
+    <div style="margin-top:4px;"><strong>Timeline:</strong> {html.escape(cs.get('timeline') or 'TBD')} · <strong>Status:</strong> {html.escape(cs.get('status') or 'Active')}</div>
+  </div>
+  <div class="grid">{steps_html}</div>
+  <p class="muted" style="margin-top:18px; text-align:center;">Questions? Reply directly on WhatsApp and your account lead will assist.</p>
+</div>
+</body></html>"""
+
+
 def build_overview(force_refresh=False):
     workflows, executions, execs_today = fetch_n8n_data()
     agents = enrich_agents_with_n8n(load_agents(AGENTS_DIR), workflows, executions)
@@ -667,14 +783,21 @@ def build_overview(force_refresh=False):
             })
 
     crm_clients = db_list_clients()
-    clients = merge_clients_and_cases(crm_clients, parsed["cases"])
+    cases = parsed["cases"]
+    for c in cases:
+        tok = portal_token(c.get("caseId", ""))
+        c["portalPath"] = f"/portal/{c.get('caseId', '')}?t={tok}"
+        c["portalUrl"] = f"https://n8n.alsakronline.com/portal/{c.get('caseId', '')}?t={tok}"
+
+    clients = merge_clients_and_cases(crm_clients, cases)
     free_tier = get_free_tier_status(n8n_execs_today=execs_today, force=force_refresh)
     oci = get_oci_metrics()
     reports = read_reports(REPORTS_DIR)
+    backups = get_backup_status()
 
     active_wfs = sum(1 for w in workflows if w.get("active"))
-    closed_cases = sum(1 for c in parsed["cases"] if c.get("status") == "Closed")
-    active_cases = len(parsed["cases"]) - closed_cases
+    closed_cases = sum(1 for c in cases if c.get("status") == "Closed")
+    active_cases = len(cases) - closed_cases
 
     return {
         "mode": "live",
@@ -683,11 +806,12 @@ def build_overview(force_refresh=False):
         "n8nUrl": "https://n8n.alsakronline.com",
         "oci": oci,
         "freeTier": free_tier,
+        "backups": backups,
         "kpis": {
             "activeWorkflows": active_wfs,
             "totalWorkflows": len(workflows),
             "totalClients": len(clients),
-            "totalCases": len(parsed["cases"]),
+            "totalCases": len(cases),
             "activeCases": active_cases,
             "closedCases": closed_cases,
             "pendingApprovals": len(approvals),
@@ -697,7 +821,7 @@ def build_overview(force_refresh=False):
         "workflows": workflows,
         "agents": agents,
         "clients": clients,
-        "cases": parsed["cases"],
+        "cases": cases,
         "pendingApprovals": approvals,
         "flowJobs": parsed["flowJobs"],
         "recentExecutions": executions[:40],
@@ -710,6 +834,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         sys.stderr.write(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] {fmt % args}\n")
+
+    def _send_html(self, code, html_str):
+        body = html_str.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _send_json(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -778,6 +911,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._send_json(200, db_get_layout())
         if path == "/api/approvals/live":
             return self._send_json(200, {"approvals": fetch_live_waiting_approvals()})
+        if path.startswith("/api/cases/") and path.endswith("/report.html"):
+            case_id = path[len("/api/cases/"):-len("/report.html")].strip("/")
+            ov = build_overview(force_refresh=force)
+            cs = next((c for c in ov["cases"] if c.get("caseId") == case_id), None)
+            if not cs:
+                return self._send_html(404, "<h1>Case not found</h1>")
+            return self._send_html(200, render_case_report_html(cs))
+        if path.startswith("/portal/"):
+            case_id = path[len("/portal/"):].strip("/")
+            tok = (qs.get("t", [""])[0] or "").strip()
+            expected = portal_token(case_id)
+            if not case_id or not tok or not hmac.compare_digest(tok, expected):
+                return self._send_html(403, "<h2>Access Denied</h2><p>Valid client portal token required.</p>")
+            ov = build_overview(force_refresh=force)
+            cs = next((c for c in ov["cases"] if c.get("caseId") == case_id), None)
+            if not cs:
+                return self._send_html(404, "<h2>Project not found</h2>")
+            return self._send_html(200, render_client_portal_html(cs))
 
         return self._serve_static(path)
 
@@ -853,6 +1004,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/agents/chat":
             st, resp = chat_with_agent(payload)
             return self._send_json(st, resp)
+
+        if path == "/api/ops/weekly-review":
+            try:
+                st, resp = http_json(f"{N8N_WEBHOOK_BASE}/weekly-review", method="POST", body={}, timeout=15)
+                return self._send_json(st, resp)
+            except Exception as e:
+                return self._send_json(502, {"error": str(e)})
 
         return self._send_json(404, {"error": "Not found"})
 

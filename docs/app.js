@@ -55,11 +55,24 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   );
   window.engine = engine;
+  bindTouchPad();
   buildEditorCatalog();
   await loadSavedLayout();
   await loadData(false);
   setInterval(() => { if (IS_LIVE) loadData(false); }, 15000);
 });
+
+function bindTouchPad() {
+  document.querySelectorAll("#touchPad .tbtn[data-vkey]").forEach((btn) => {
+    const k = btn.dataset.vkey;
+    const down = (e) => { e.preventDefault(); engine?.setVirtualKey(k, true); };
+    const up = () => { engine?.setVirtualKey(k, false); };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("pointercancel", up);
+  });
+}
 
 async function loadData(force = false) {
   try {
@@ -337,6 +350,8 @@ function filterClientsTable() {
         <td>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             ${latest ? `<button class="hbtn" onclick="openCaseDrawer('${esc(latest.caseId)}')">Dossier</button>` : ""}
+            ${latest && IS_LIVE ? `<a class="hbtn" href="./api/cases/${esc(latest.caseId)}/report.html" target="_blank">📄 PDF</a>` : ""}
+            ${latest?.portalUrl ? `<button class="hbtn" onclick="copyPortalUrl('${esc(latest.portalUrl)}')">🔗 Portal</button>` : ""}
             <button class="hbtn" onclick="openClientModal(${idx})">Edit</button>
           </div>
         </td>
@@ -431,8 +446,48 @@ function renderChatMessages() {
   const box = document.getElementById("agentChatBox");
   if (!box || !activeChatAgent) return;
   const msgs = CHAT_HISTORY[activeChatAgent] || [];
-  box.innerHTML = msgs.map((m) => `<div class="msg ${m.role === "user" ? "user" : "agent"}">${esc(m.content)}</div>`).join("");
+  box.innerHTML = msgs.map((m, idx) => {
+    const act = m.suggestedAction;
+    const actHtml = act ? `
+      <div class="action-card">
+        <span class="muted">⚡ Suggested Action: <strong>${esc(act.label || act.type)}</strong></span>
+        <button class="hbtn ok" onclick="executeChatAction('${esc(activeChatAgent)}', ${idx})">Execute</button>
+      </div>` : "";
+    return `<div class="msg ${m.role === "user" ? "user" : "agent"}">${esc(m.content)}${actHtml}</div>`;
+  }).join("");
   box.scrollTop = box.scrollHeight;
+}
+
+async function executeChatAction(agentName, msgIdx) {
+  const act = CHAT_HISTORY[agentName]?.[msgIdx]?.suggestedAction;
+  if (!act) return;
+  if (act.type === "open_gates") return openPanel("gates");
+  if (act.type === "open_crm") return openPanel("clients");
+  if (act.type === "replay_pipeline") { closeDrawer(); return engine.triggerCourierDemo(); }
+  if (act.type === "run_weekly_review") {
+    if (!IS_LIVE) return alert("Weekly Review trigger requires live OCI dashboard.");
+    try {
+      const r = await fetch("./api/ops/weekly-review", { method: "POST" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      window.OfficeAudio.playSuccess();
+      alert("Weekly CEO Review triggered in n8n! Results incoming on Telegram/GitHub.");
+      await loadData(true);
+    } catch (e) { alert("Failed: " + e.message); }
+    return;
+  }
+  if (act.type === "launch_case") {
+    const p = act.payload || {};
+    closeDrawer();
+    openClientModal(null);
+    document.getElementById("cfName").value = p.clientName || "";
+    document.getElementById("cfScope").value = p.scope || "";
+    document.getElementById("cfBudget").value = p.budget || "TBD";
+    document.getElementById("cfTimeline").value = p.timeline || "TBD";
+    if (p.serviceType) document.getElementById("cfService").value = p.serviceType;
+    document.getElementById("cfMedia").checked = Boolean(p.mediaNeeded);
+    document.getElementById("cfMediaBriefWrap").style.display = p.mediaNeeded ? "flex" : "none";
+    document.getElementById("cfLaunch").checked = true;
+  }
 }
 
 function sendQuickChat(text) {
@@ -471,7 +526,11 @@ async function submitAgentChat(e) {
       }),
     });
     const out = await res.json();
-    CHAT_HISTORY[activeChatAgent].push({ role: "assistant", content: out.reply || out.error || "No reply" });
+    CHAT_HISTORY[activeChatAgent].push({
+      role: "assistant",
+      content: out.reply || out.error || "No reply",
+      suggestedAction: out.suggestedAction || null,
+    });
     window.OfficeAudio.playChime([587.33, 783.99], 0.06);
   } catch (err) {
     CHAT_HISTORY[activeChatAgent].push({ role: "assistant", content: "Chat error: " + err.message });
@@ -497,6 +556,10 @@ function openCaseDrawer(caseId, selectedStage = null) {
         ${statusBadge(cs.status)}
       </div>
       <div style="margin-top:8px;" class="muted">${esc(cs.scope || "")}</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        ${IS_LIVE ? `<a class="hbtn active" href="./api/cases/${esc(cs.caseId)}/report.html" target="_blank">📄 Branded Report / Print PDF</a>` : ""}
+        ${cs.portalUrl ? `<button class="hbtn ok" onclick="copyPortalUrl('${esc(cs.portalUrl)}')">🔗 Copy Client Status Portal</button>` : ""}
+      </div>
       <div class="stepper">
         ${STAGE_META.map(([k, lbl]) => {
           const done = Boolean(cs.stages[k]);
@@ -515,10 +578,30 @@ function openCaseDrawer(caseId, selectedStage = null) {
   `);
 }
 
+function copyPortalUrl(url) {
+  navigator.clipboard?.writeText(url).then(() => {
+    window.OfficeAudio.playChime([659.25, 880], 0.05);
+    alert("Copied read-only Client Portal URL:\n" + url);
+  }).catch(() => prompt("Copy Client Portal URL:", url));
+}
+
+async function runWeeklyReviewNow() {
+  if (!IS_LIVE) return alert("Only available on live OCI dashboard.");
+  try {
+    const r = await fetch("./api/ops/weekly-review", { method: "POST" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    window.OfficeAudio.playSuccess();
+    alert("Weekly CEO Review triggered in n8n!");
+    await loadData(true);
+    renderOpsPanel();
+  } catch (e) { alert("Error: " + e.message); }
+}
+
 /* 5. Operations & Telemetry Panel */
 function renderOpsPanel() {
   const ft = STATE.freeTier || {};
   const oci = STATE.oci || {};
+  const bk = STATE.backups || {};
   const n8nPct = Math.min(100, Math.round(((ft.n8nExecutionsToday || 0) / (ft.n8nLimit || 500)) * 100));
   const flowPct = Math.min(100, Math.round(((ft.flowCreditsToday || 0) / (ft.flowLimit || 50)) * 100));
 
@@ -554,6 +637,16 @@ function renderOpsPanel() {
           <thead><tr><th>#</th><th>Workflow</th><th>Status</th></tr></thead>
           <tbody>${(STATE.recentExecutions || []).slice(0, 15).map((e) => `<tr><td>#${esc(e.id)}</td><td>${esc(e.workflowName)}</td><td>${statusBadge(e.status)}</td></tr>`).join("")}</tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong>💾 Automated Nightly Backups &amp; Weekly Review</strong>
+          <div class="muted">Archives on OCI: <strong>${bk.count ?? 0}</strong> · Latest: <code>${esc(bk.latestFile || "Pending first cron")}</code> (${bk.latestSizeKb ?? 0} KB)</div>
+        </div>
+        ${IS_LIVE ? `<button class="hbtn active" onclick="runWeeklyReviewNow()">📈 Run Weekly Review Now</button>` : ""}
       </div>
     </div>
 

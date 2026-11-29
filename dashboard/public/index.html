@@ -63,6 +63,14 @@
   </aside>
 
   <!-- BOTTOM LEFT STATUS & PROXIMITY PROMPT -->
+  <div id="touchPad" class="touch-pad" aria-label="Touch Movement Controls">
+    <span></span><button class="tbtn" data-vkey="arrowup">▲</button><span></span>
+    <button class="tbtn" data-vkey="arrowleft">◀</button>
+    <button class="tbtn" onclick="engine.triggerNearbyInteract()" title="Interact (E)">E</button>
+    <button class="tbtn" data-vkey="arrowright">▶</button>
+    <span></span><button class="tbtn" data-vkey="arrowdown">▼</button><span></span>
+  </div>
+
   <div class="hud-bottom-left">
     <div id="proximityBanner" class="prompt-banner"></div>
     <div class="ticker-card">

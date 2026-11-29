@@ -204,6 +204,26 @@ pre.codebox {
 .msg { max-width: 86%; padding: 9px 12px; border-radius: 11px; font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; }
 .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; }
 .msg.agent { align-self: flex-start; background: #16223b; border: 1px solid var(--border); color: #e2e8f0; }
+.action-card {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.25);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+
+/* Mobile Touch D-Pad */
+.touch-pad {
+  position: fixed; left: 16px; bottom: 86px; z-index: 28;
+  display: none; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); gap: 4px;
+  background: var(--hud); backdrop-filter: blur(10px);
+  border: 1px solid var(--border); border-radius: 12px; padding: 6px;
+}
+.touch-pad.open { display: grid; }
+@media (pointer: coarse), (max-width: 820px) { .touch-pad { display: grid; } }
+.tbtn {
+  border: 1px solid var(--border); background: #17233d; color: #eef2ff;
+  border-radius: 8px; font-size: 0.85rem; font-weight: 700; display: grid; place-items: center;
+  touch-action: none; user-select: none;
+}
+.tbtn:active { background: var(--blue); }
 
 /* Modal */
 .modal-wrap {

@@ -56,6 +56,7 @@
         frame: 0,
       }));
       this.couriers = [];
+      this.visitors = [];
       this.particles = [];
       this.confetti = [];
       this.walkTarget = null;
@@ -151,6 +152,7 @@
       this.activeCases = (state.cases || []).filter((c) => c.status !== "Closed");
       this._syncAgents(state.agents || []);
       this._syncLiveCouriers();
+      this._syncVisitors();
     }
 
     focusTile(tx, ty) {
@@ -181,6 +183,18 @@
 
     zoomBy(factor) {
       this.cam.zoom = Math.max(0.48, Math.min(2.2, this.cam.zoom * factor));
+    }
+
+    setVirtualKey(k, pressed) {
+      this.keys[k] = Boolean(pressed);
+    }
+
+    triggerNearbyInteract() {
+      if (this.nearbyTarget && !this.editMode) {
+        this._activateTarget(this.nearbyTarget);
+      } else {
+        this.cb.onRoomAction?.("approvals", ROOMS[0]);
+      }
     }
 
     triggerCourierDemo() {
@@ -321,6 +335,27 @@
         };
       });
       this.couriers = [...real, ...demos];
+    }
+
+    _syncVisitors() {
+      const slots = [
+        { x: 10.6, y: 16.0 },
+        { x: 13.4, y: 15.8 },
+        { x: 10.6, y: 17.0 },
+        { x: 13.4, y: 17.0 },
+      ];
+      const outfits = ["#0ea5e9", "#f43f5e", "#10b981", "#a855f7"];
+      const list = this.activeCases.length
+        ? this.activeCases.slice(0, 4)
+        : [{ caseId: "WELCOME", clientName: "Guest Lobby" }];
+      this.visitors = list.map((cs, i) => ({
+        name: cs.clientName || cs.caseId,
+        x: slots[i].x,
+        y: slots[i].y,
+        outfit: outfits[i % outfits.length],
+        hair: i % 2 === 0 ? "#1e293b" : "#92400e",
+        skin: i % 2 === 0 ? "#e0ac69" : "#f1c27d",
+      }));
     }
 
     rebuildWalkGrid() {
@@ -1141,6 +1176,10 @@
         drawables.push({ depth: p.x + p.y + 0.1, draw: () => this._drawIsoPet(ctx, p) });
       });
 
+      this.visitors.forEach((v) => {
+        drawables.push({ depth: v.x + v.y + 0.12, draw: () => this._drawIsoVisitor(ctx, v) });
+      });
+
       this.couriers.forEach((c) => {
         drawables.push({ depth: c.x + c.y + 0.3, draw: () => this._drawIsoCourier(ctx, c) });
       });
@@ -1223,6 +1262,54 @@
       const b1t = this._iso(w.x1, w.y1, 6);
       const b2t = this._iso(w.x2, w.y2, 6);
       this._isoPoly(ctx, [b1t, b2t, b, a], "#92400e", null, 0);
+
+      // Wall clocks & framed art along upper North walls (y=1)
+      if (w.y1 === 1 && w.y2 === 1 && w.x1 === 1) {
+        this._drawIsoWallClock(ctx, 4.5, 1, 28);
+        this._drawIsoFramedArt(ctx, 6.2, 1, 26, "#3b82f6");
+        this._drawIsoWallClock(ctx, 11.2, 1, 28);
+        this._drawIsoFramedArt(ctx, 16.5, 1, 26, "#10b981");
+      }
+    }
+
+    _drawIsoWallClock(ctx, tx, ty, tz) {
+      const c = this._iso(tx, ty + 0.04, tz);
+      const now = new Date();
+      const minA = (now.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
+      const hrA = ((now.getHours() % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.save();
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(hrA) * 4, c.y + Math.sin(hrA) * 4);
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(minA) * 5.5, c.y + Math.sin(minA) * 5.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    _drawIsoFramedArt(ctx, tx, ty, tz, accent) {
+      const c = this._iso(tx, ty + 0.04, tz);
+      ctx.save();
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(c.x - 10, c.y - 8, 20, 14);
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillRect(c.x - 8, c.y - 6, 16, 10);
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 8, c.y + 4);
+      ctx.lineTo(c.x - 2, c.y - 3);
+      ctx.lineTo(c.x + 8, c.y + 4);
+      ctx.fill();
+      ctx.restore();
     }
 
     _drawIsoFurniture(ctx, f, phase) {
@@ -1235,7 +1322,7 @@
         const left = isExec ? "#7c4521" : "#bca483";
         const right = isExec ? "#653618" : "#a38b6b";
         this._isoBox(ctx, f.x + 0.08, f.y + 0.12, f.w - 0.16, f.h - 0.24, 22, top, left, right);
-        // Dual Monitors
+        // Dual Monitors + animated scrolling code/chart lines
         for (let m = 0; m < (isExec ? 2 : 1); m++) {
           const mx = f.x + 0.35 + m * 0.65;
           const my = f.y + 0.35;
@@ -1243,6 +1330,12 @@
           const scr = this._iso(mx + 0.24, my + 0.08, 30);
           ctx.fillStyle = glow ? "#38bdf8" : "#0ea5e9";
           ctx.fillRect(scr.x - 10, scr.y - 7, 20, 11);
+          // Scrolling terminal / chart lines
+          const scroll = Math.floor(this.time * 4) % 3;
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(scr.x - 8, scr.y - 5 + scroll * 2, 11, 1.5);
+          ctx.fillStyle = "#86efac";
+          ctx.fillRect(scr.x - 8, scr.y - 1, 14, 1.5);
           if (glow) {
             ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
             ctx.beginPath();
@@ -1314,6 +1407,14 @@
       } else if (f.type === "bookshelf" || f.type === "cabinet") {
         const isShelf = f.type === "bookshelf";
         this._isoBox(ctx, f.x + 0.12, f.y + 0.12, 0.76, 0.76, 42, isShelf ? "#9a5b32" : "#94a3b8", isShelf ? "#78350f" : "#64748b", isShelf ? "#451a03" : "#475569");
+        if (isShelf) {
+          const bc = this._iso(f.x + 0.5, f.y + 0.88, 22);
+          ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6"].forEach((col, bi) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(bc.x - 10 + bi * 4, bc.y - 10, 3, 9);
+            ctx.fillRect(bc.x - 10 + bi * 4, bc.y + 2, 3, 9);
+          });
+        }
       } else if (f.type === "plant") {
         this._isoBox(ctx, f.x + 0.28, f.y + 0.28, 0.44, 0.44, 14, "#b45309", "#92400e", "#78350f");
         const pc = this._iso(f.x + 0.5, f.y + 0.5, 28);
@@ -1426,6 +1527,16 @@
         ctx.strokeRect(p.x + 0.8, y - 37.5, 4.2, 3.8);
       }
 
+      // Animated typing hands when seated & working
+      if (a.seated && a.liveState === "WORKING") {
+        const tap = Math.sin(this.time * 18) * 2.2;
+        ctx.fillStyle = a.app.skin || "#f1c27d";
+        ctx.beginPath();
+        ctx.arc(p.x - 7, y - 20 + tap, 2.5, 0, Math.PI * 2);
+        ctx.arc(p.x + 7, y - 20 - tap, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Nameplate & Live Status Pill
       const label = a.isCeo ? "CEO (You)" : a.shortName;
       const stCol = a.liveState === "WORKING" ? "#3b82f6" : a.liveState === "WAITING_APPROVAL" ? "#f59e0b" : a.liveState === "ERROR" ? "#ef4444" : "#10b981";
@@ -1490,6 +1601,41 @@
       ctx.lineTo(hx + 4, p.y - 17 - hop);
       ctx.lineTo(hx + 1, p.y - 13 - hop);
       ctx.fill();
+      ctx.restore();
+    }
+
+    _drawIsoVisitor(ctx, v) {
+      const p = this._iso(v.x, v.y, 0);
+      const y = p.y - Math.sin(this.time * 2 + v.x) * 1.1;
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.24)";
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 2, 9, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = v.outfit;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(p.x - 6.5, y - 24, 13, 15, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = v.skin;
+      ctx.beginPath();
+      ctx.arc(p.x, y - 31, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = v.hair;
+      ctx.beginPath();
+      ctx.arc(p.x, y - 34, 7.6, Math.PI, 0);
+      ctx.fill();
+      ctx.font = "600 8.5px Inter, sans-serif";
+      const lbl = String(v.name).slice(0, 16);
+      const tw = ctx.measureText(lbl).width + 10;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+      ctx.fillRect(p.x - tw / 2, y - 50, tw, 13);
+      ctx.fillStyle = "#93c5fd";
+      ctx.textAlign = "center";
+      ctx.fillText(lbl, p.x, y - 41);
       ctx.restore();
     }
 
@@ -1611,11 +1757,24 @@
         }
       });
 
-      // Solid furniture
+      // Solid furniture & wall art
       this.furniture.filter((f) => f.type !== "rug").forEach((f) => this._drawPxFurniture(ctx, f, phase));
+      [4.5, 11.2].forEach((cx) => {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(cx * T - 6, T - 7, 12, 12);
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx * T - 6, T - 7, 12, 12);
+      });
 
-      // Actors, Pets, Couriers
+      // Actors, Visitors, Pets, Couriers
       [...this.agents, this.ceo].forEach((a) => this._drawPxActor(ctx, a));
+      this.visitors.forEach((v) => {
+        ctx.fillStyle = v.outfit;
+        ctx.fillRect(v.x * T - 6, v.y * T - 5, 12, 12);
+        ctx.fillStyle = v.skin;
+        ctx.fillRect(v.x * T - 5, v.y * T - 15, 10, 10);
+      });
       this.pets.forEach((p) => {
         ctx.fillStyle = p.color;
         ctx.fillRect(p.x * T - 7, p.y * T - 5, 14, 10);
@@ -1694,6 +1853,13 @@
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2;
         ctx.strokeRect(x + 4, y + 10, w - 8, 16);
+      } else if (f.type === "bookshelf") {
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+        ["#ef4444", "#3b82f6", "#10b981", "#f59e0b"].forEach((col, bi) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(x + 7 + bi * 6, y + 9, 4, 18);
+        });
       } else {
         ctx.fillStyle = f.type === "espresso" ? "#78716c" : f.type === "water_cooler" ? "#38bdf8" : f.type === "server_rack" ? "#1e293b" : f.type === "sofa" ? (f.tint || "#2563eb") : "#94a3b8";
         ctx.fillRect(x + 5, y + 5, w - 10, h - 10);

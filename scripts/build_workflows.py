@@ -2609,13 +2609,37 @@ return [{
         'CEO MESSAGE:\n{{ $json.message }}\n\n'
         'Respond concisely (under 140 words) directly in character as {{ $json.agentRole }}. '
         'Reference real case IDs or metrics from the context if relevant, and give actionable next steps. '
-        'Do NOT wrap the reply in JSON or <think> tags.'
+        'Do NOT use <think> tags.\n'
+        'OPTIONAL ACTION: Only if the CEO clearly asks to launch a case, run the weekly review, check gates, open CRM, or replay the pipeline, '
+        'append ONE final line starting with ACTION_JSON: and valid single-line JSON matching one of these exact templates:\n'
+        'ACTION_JSON:{"type":"launch_case","label":"Launch Case in n8n","payload":{"clientName":"...","scope":"...","budget":"...","timeline":"...","serviceType":"Marketing + AI Automation","mediaNeeded":false}}\n'
+        'ACTION_JSON:{"type":"run_weekly_review","label":"Run Weekly CEO Review Now","payload":{}}\n'
+        'ACTION_JSON:{"type":"open_gates","label":"Open CEO Approval Gates","payload":{}}\n'
+        'ACTION_JSON:{"type":"open_crm","label":"Open Clients & CRM","payload":{}}\n'
+        'ACTION_JSON:{"type":"replay_pipeline","label":"Replay Pipeline Animation","payload":{}}'
     )
 
     fmt_js = """
 const inp = $("Normalize Chat Input").first().json;
 let rawText = String($input.first().json.text || '');
 rawText = rawText.replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();
+
+let suggestedAction = null;
+const actionMatch = rawText.match(/^\\s*ACTION_JSON:\\s*(\\{.*\\})\\s*$/m);
+if (actionMatch) {
+  try {
+    const parsed = JSON.parse(actionMatch[1]);
+    if (parsed && typeof parsed.type === 'string') {
+      suggestedAction = {
+        type: parsed.type,
+        label: String(parsed.label || parsed.type),
+        payload: (parsed.payload && typeof parsed.payload === 'object') ? parsed.payload : {},
+      };
+    }
+  } catch (_) {}
+  rawText = rawText.replace(/^\\s*ACTION_JSON:\\s*\\{.*\\}\\s*$/gm, '').trim();
+}
+
 const aiStatus = rawText ? 'ok' : 'fallback';
 const reply = rawText || `${inp.agentRole} reporting in: ready to assist on "${inp.message}". Live OpenRouter model returned empty text; please retry or check OpenRouter quota.`;
 
@@ -2625,6 +2649,7 @@ return [{
     agentName: inp.agentName,
     agentRole: inp.agentRole,
     reply,
+    suggestedAction,
     aiStatus,
     timestamp: new Date().toISOString(),
   }
