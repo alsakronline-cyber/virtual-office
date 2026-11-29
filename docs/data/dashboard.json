@@ -1,24 +1,24 @@
 {
   "mode": "snapshot",
-  "generatedAt": "2026-11-29T10:49:06.695913+00:00",
+  "generatedAt": "2026-11-29T17:26:12.791043+00:00",
   "repo": "alsakronline-cyber/virtual-office",
   "n8nUrl": "https://n8n.alsakronline.com",
   "oci": {
     "cpuCores": 4,
-    "load1": 4.16,
-    "cpuPct": 100.0,
+    "load1": 3.77,
+    "cpuPct": 94.2,
     "memTotalGb": 23.4,
     "memUsedGb": 11.2,
-    "memPct": 47.7,
+    "memPct": 47.8,
     "diskTotalGb": 96.7,
     "diskUsedGb": 66.8,
     "diskFreeGb": 29.9,
-    "diskPct": 69.1,
-    "uptimeDays": 144.6
+    "diskPct": 69.0,
+    "uptimeDays": 144.9
   },
   "freeTier": {
     "allowed": true,
-    "n8nExecutionsToday": 104,
+    "n8nExecutionsToday": 131,
     "n8nLimit": 500,
     "n8nThreshold": 450,
     "flowCreditsToday": 0,
@@ -29,11 +29,11 @@
   "kpis": {
     "activeWorkflows": 16,
     "totalWorkflows": 16,
-    "totalClients": 0,
-    "totalCases": 0,
-    "activeCases": 0,
+    "totalClients": 1,
+    "totalCases": 1,
+    "activeCases": 1,
     "closedCases": 0,
-    "pendingApprovals": 0,
+    "pendingApprovals": 1,
     "openFlowJobs": 0,
     "monthlyCostUsd": 0.0
   },
@@ -319,10 +319,10 @@
         "row": 0
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 9,
-      "totalRuns": 83,
+      "runsToday": 14,
+      "totalRuns": 88,
       "successRate": 100,
-      "lastRunAt": "2026-11-29T09:15:10.702Z",
+      "lastRunAt": "2026-11-29T14:22:53.814Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -526,11 +526,282 @@
       ]
     }
   ],
-  "clients": [],
-  "cases": [],
-  "pendingApprovals": [],
+  "clients": [
+    {
+      "crmId": 1,
+      "clientName": "Masoaud (NexuMotion)",
+      "contact": "01559404399 | technical@nexumotion.com",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "Ongoing Monthly Retainer",
+      "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/",
+      "tier": "Starter Sprint",
+      "status": "New Lead",
+      "notes": "Lang: en | Needs: marketing, automation, ai, media, web_ecom",
+      "mediaNeeded": true,
+      "mediaBrief": "Images / Reels / Banners — site color",
+      "createdAt": "2026-11-29T14:13:56.657744+00:00",
+      "updatedAt": "2026-11-29T14:13:56.657744+00:00",
+      "source": "crm+github",
+      "cases": [
+        {
+          "caseId": "C-20261129-539",
+          "clientName": "Masoaud (NexuMotion)",
+          "serviceType": "Marketing + AI Automation",
+          "budget": "$500 - $1,500 (Starter Sprint)",
+          "timeline": "Ongoing Monthly Retainer",
+          "contact": "01559404399 | technical@nexumotion.com",
+          "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems",
+          "mediaNeeded": true,
+          "mediaBrief": "Images / Reels / Banners — site color",
+          "mediaStatus": "",
+          "qaScore": null,
+          "aiStatus": "",
+          "createdAt": "2026-11-29T14:13:57Z",
+          "updatedAt": "2026-11-29T14:13:58Z",
+          "stages": {
+            "gate1": {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 40,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+              "createdAt": "2026-11-29T14:13:58Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            "intake": {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 39,
+              "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
+              "createdAt": "2026-11-29T14:13:57Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            }
+          },
+          "stageList": [
+            {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 39,
+              "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
+              "createdAt": "2026-11-29T14:13:57Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            },
+            {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 40,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+              "createdAt": "2026-11-29T14:13:58Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            }
+          ],
+          "completedStages": [
+            "intake",
+            "gate1"
+          ],
+          "progressPct": 17,
+          "currentStage": "Gate 1 (Budget)",
+          "status": "Awaiting CEO Approval",
+          "portalPath": "/portal/C-20261129-539?t=a87be15c9004836c",
+          "portalUrl": "https://n8n.alsakronline.com/portal/C-20261129-539?t=a87be15c9004836c"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "C-20261129-539",
+      "clientName": "Masoaud (NexuMotion)",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "Ongoing Monthly Retainer",
+      "contact": "01559404399 | technical@nexumotion.com",
+      "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems",
+      "mediaNeeded": true,
+      "mediaBrief": "Images / Reels / Banners — site color",
+      "mediaStatus": "",
+      "qaScore": null,
+      "aiStatus": "",
+      "createdAt": "2026-11-29T14:13:57Z",
+      "updatedAt": "2026-11-29T14:13:58Z",
+      "stages": {
+        "gate1": {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 40,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+          "createdAt": "2026-11-29T14:13:58Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        },
+        "intake": {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 39,
+          "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
+          "createdAt": "2026-11-29T14:13:57Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        }
+      },
+      "stageList": [
+        {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 39,
+          "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
+          "createdAt": "2026-11-29T14:13:57Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        },
+        {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 40,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+          "createdAt": "2026-11-29T14:13:58Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        }
+      ],
+      "completedStages": [
+        "intake",
+        "gate1"
+      ],
+      "progressPct": 17,
+      "currentStage": "Gate 1 (Budget)",
+      "status": "Awaiting CEO Approval"
+    }
+  ],
+  "pendingApprovals": [
+    {
+      "issueNumber": 40,
+      "caseId": "C-20261129-539",
+      "clientName": "Masoaud (NexuMotion)",
+      "gate": "Gate 1 (Budget)",
+      "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+      "comments": 0,
+      "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+      "createdAt": "2026-11-29T14:13:58Z"
+    }
+  ],
   "flowJobs": [],
   "recentExecutions": [
+    {
+      "id": "1607",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T14:22:53.814Z",
+      "stoppedAt": "2026-11-29T14:22:53.899Z"
+    },
+    {
+      "id": "1526",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T14:14:43.831Z",
+      "stoppedAt": "2026-11-29T14:14:43.962Z"
+    },
+    {
+      "id": "1525",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T14:14:19.953Z",
+      "stoppedAt": "2026-11-29T14:14:20.030Z"
+    },
+    {
+      "id": "1516",
+      "workflowId": "approval-queue",
+      "workflowName": "CEO Approval Queue",
+      "status": "waiting",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T14:13:58.320Z",
+      "stoppedAt": "2026-11-29T14:13:58.449Z"
+    },
+    {
+      "id": "1515",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T14:13:56.766Z",
+      "stoppedAt": "2026-11-29T14:13:56.848Z"
+    },
+    {
+      "id": "1514",
+      "workflowId": "intake-workflow",
+      "workflowName": "Client Intake Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T14:13:56.692Z",
+      "stoppedAt": "2026-11-29T14:13:58.460Z"
+    },
+    {
+      "id": "675",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-29T10:49:35.759Z",
+      "stoppedAt": "2026-11-29T10:49:35.923Z"
+    },
     {
       "id": "673",
       "workflowId": "iEMo9RIl1TrsDpdw",
@@ -692,76 +963,13 @@
       "mode": "webhook",
       "startedAt": "2026-11-28T22:02:08.340Z",
       "stoppedAt": "2026-11-28T22:02:08.400Z"
-    },
-    {
-      "id": "108",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T22:01:47.609Z",
-      "stoppedAt": "2026-11-28T22:01:47.688Z"
-    },
-    {
-      "id": "107",
-      "workflowId": "approval-queue",
-      "workflowName": "CEO Approval Queue",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T22:01:39.984Z",
-      "stoppedAt": "2026-11-28T22:01:46.527Z"
-    },
-    {
-      "id": "106",
-      "workflowId": "Mg05HCGSeLZUnyoJ",
-      "workflowName": "Weekly CEO Review Workflow",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T22:01:33.769Z",
-      "stoppedAt": "2026-11-28T22:01:39.428Z"
-    },
-    {
-      "id": "105",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T21:56:58.112Z",
-      "stoppedAt": "2026-11-28T21:56:58.184Z"
-    },
-    {
-      "id": "104",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T21:55:56.868Z",
-      "stoppedAt": "2026-11-28T21:55:56.919Z"
-    },
-    {
-      "id": "103",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T21:54:57.626Z",
-      "stoppedAt": "2026-11-28T21:54:57.676Z"
-    },
-    {
-      "id": "102",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-28T21:53:56.722Z",
-      "stoppedAt": "2026-11-28T21:53:56.842Z"
     }
   ],
   "reports": [
     {
       "filename": "daily-2026-11-29.md",
       "date": "2026-11-29",
-      "content": "# Virtual Office Daily Report — 2026-11-29\n\nGenerated: `2026-11-29T09:40:06.117612+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 6 (4 active, 2 closed)\n- **Pending CEO Approval Gates:** 0\n- **Open Google Flow Media Jobs:** 0\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **TEST-E2E-001** (E2E Smoke Test) — Gate 1 (Budget) (17%) | Status: Awaiting CEO Approval\n- **TEST-AI-001** (Al Sakr Packaging) — 4. Task Plan (50%) | Status: In Progress\n- **TEST-OFFICE-GATE** (Virtual Office 2.0) — Gate 2 (Strategy) (42%) | Status: In Progress\n- **TEST-CLOSE-001** (Smoke Test) — Gate 1 (Budget) (17%) | Status: In Progress\n\n## Pending CEO Approvals\n- 0 approvals pending.\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 23/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 69.5% CPU · 46.9% RAM · 69.1% Disk (29.9 GB free)\n- **Active Workflows:** 16/16\n"
+      "content": "# Virtual Office Daily Report — 2026-11-29\n\nGenerated: `2026-11-29T17:26:12.791043+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 1 (1 active, 0 closed)\n- **Pending CEO Approval Gates:** 1\n- **Open Google Flow Media Jobs:** 0\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **C-20261129-539** (Masoaud (NexuMotion)) — Gate 1 (Budget) (17%) | Status: Awaiting CEO Approval\n\n## Pending CEO Approvals\n- #40 **C-20261129-539** (Gate 1 (Budget)): Masoaud (NexuMotion) — https://github.com/alsakronline-cyber/virtual-office/issues/40\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 131/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 94.2% CPU · 47.8% RAM · 69.0% Disk (29.9 GB free)\n- **Active Workflows:** 16/16\n"
     },
     {
       "filename": "daily-2026-11-28.md",
