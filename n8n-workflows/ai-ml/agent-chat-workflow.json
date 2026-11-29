@@ -1,0 +1,164 @@
+{
+  "id": "agent-chat-workflow",
+  "name": "Agent Live Chat",
+  "description": "Live interactive CEO-to-Agent chat powered by OpenRouter using each agent's system prompt and live Virtual Office telemetry",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-chat",
+        "responseMode": "responseNode"
+      },
+      "id": "agent-chat-webhook",
+      "name": "Agent Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "d2c6d38d-584a-5d4b-8666-9c23629c5ea4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst hist = Array.isArray(raw.history) ? raw.history.slice(-6) : [];\nconst historyText = hist.map(m => {\n  const who = String(m.role || 'user').toLowerCase() === 'assistant' ? (raw.agentRole || 'Agent') : 'CEO';\n  return `${who}: ${String(m.content || '').trim()}`;\n}).filter(Boolean).join('\\n') || 'None';\n\nreturn [{\n  json: {\n    agentName: String(raw.agentName || 'marketing-manager'),\n    agentRole: String(raw.agentRole || 'Virtual Office Agent'),\n    systemPrompt: String(raw.systemPrompt || 'You are a helpful AI specialist in Al Sakr Virtual Office.'),\n    message: String(raw.message || 'Give a brief status update.'),\n    contextSummary: String(raw.contextSummary || 'All systems operating normally.'),\n    historyText,\n  }\n}];"
+      },
+      "id": "normalize-agent-chat",
+      "name": "Normalize Chat Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 900,
+          "temperature": 0.5
+        }
+      },
+      "id": "agent-chat-model",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        680,
+        520
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "nP6xMOBjUa0Ijbzn",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are {{ $json.agentRole }} ({{ $json.agentName }}) working inside Al Sakr Virtual Office.\nIDENTITY & INSTRUCTIONS:\n{{ $json.systemPrompt }}\n\nLIVE OFFICE TELEMETRY & CONTEXT:\n{{ $json.contextSummary }}\n\nRECENT CONVERSATION:\n{{ $json.historyText }}\n\nCEO MESSAGE:\n{{ $json.message }}\n\nRespond concisely (under 140 words) directly in character as {{ $json.agentRole }}. Reference real case IDs or metrics from the context if relevant, and give actionable next steps. Do NOT wrap the reply in JSON or <think> tags.",
+        "batching": {}
+      },
+      "id": "ai-agent-responder",
+      "name": "AI Agent Responder",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        680,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inp = $(\"Normalize Chat Input\").first().json;\nlet rawText = String($input.first().json.text || '');\nrawText = rawText.replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();\nconst aiStatus = rawText ? 'ok' : 'fallback';\nconst reply = rawText || `${inp.agentRole} reporting in: ready to assist on \"${inp.message}\". Live OpenRouter model returned empty text; please retry or check OpenRouter quota.`;\n\nreturn [{\n  json: {\n    ok: true,\n    agentName: inp.agentName,\n    agentRole: inp.agentRole,\n    reply,\n    aiStatus,\n    timestamp: new Date().toISOString(),\n  }\n}];"
+      },
+      "id": "format-chat-reply",
+      "name": "Format Chat Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "respond-agent-chat",
+      "name": "Respond Agent Chat",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Agent Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Chat Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Chat Input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Responder": {
+      "main": [
+        [
+          {
+            "node": "Format Chat Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Chat Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond Agent Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Responder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

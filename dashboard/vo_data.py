@@ -27,6 +27,7 @@ VO_WORKFLOW_IDS = {
     "gSbaZfzzzjoQGvlc",  # Telegram CEO Intake
     "xM0NGZV634M9H9AQ",  # Free Tier Guardrail
     "Mg05HCGSeLZUnyoJ",  # Weekly CEO Review Workflow
+    "iEMo9RIl1TrsDpdw",  # Agent Live Chat
 }
 
 AGENT_META = {

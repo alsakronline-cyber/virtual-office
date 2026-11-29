@@ -2577,10 +2577,104 @@ return [{ json: { today, markdown, shortSummary } }];
     )
 
 
+# ---------------------------------------------------------------------------
+# 15. Agent Live Chat Workflow (/webhook/agent-chat)
+# ---------------------------------------------------------------------------
+def build_agent_chat():
+    norm_js = """
+const raw = $input.first().json.body ?? $input.first().json;
+const hist = Array.isArray(raw.history) ? raw.history.slice(-6) : [];
+const historyText = hist.map(m => {
+  const who = String(m.role || 'user').toLowerCase() === 'assistant' ? (raw.agentRole || 'Agent') : 'CEO';
+  return `${who}: ${String(m.content || '').trim()}`;
+}).filter(Boolean).join('\\n') || 'None';
+
+return [{
+  json: {
+    agentName: String(raw.agentName || 'marketing-manager'),
+    agentRole: String(raw.agentRole || 'Virtual Office Agent'),
+    systemPrompt: String(raw.systemPrompt || 'You are a helpful AI specialist in Al Sakr Virtual Office.'),
+    message: String(raw.message || 'Give a brief status update.'),
+    contextSummary: String(raw.contextSummary || 'All systems operating normally.'),
+    historyText,
+  }
+}];
+""".strip()
+
+    prompt_expr = (
+        '=You are {{ $json.agentRole }} ({{ $json.agentName }}) working inside Al Sakr Virtual Office.\n'
+        'IDENTITY & INSTRUCTIONS:\n{{ $json.systemPrompt }}\n\n'
+        'LIVE OFFICE TELEMETRY & CONTEXT:\n{{ $json.contextSummary }}\n\n'
+        'RECENT CONVERSATION:\n{{ $json.historyText }}\n\n'
+        'CEO MESSAGE:\n{{ $json.message }}\n\n'
+        'Respond concisely (under 140 words) directly in character as {{ $json.agentRole }}. '
+        'Reference real case IDs or metrics from the context if relevant, and give actionable next steps. '
+        'Do NOT wrap the reply in JSON or <think> tags.'
+    )
+
+    fmt_js = """
+const inp = $("Normalize Chat Input").first().json;
+let rawText = String($input.first().json.text || '');
+rawText = rawText.replace(/<think>[\\s\\S]*?<\\/think>/gi, '').trim();
+const aiStatus = rawText ? 'ok' : 'fallback';
+const reply = rawText || `${inp.agentRole} reporting in: ready to assist on "${inp.message}". Live OpenRouter model returned empty text; please retry or check OpenRouter quota.`;
+
+return [{
+  json: {
+    ok: true,
+    agentName: inp.agentName,
+    agentRole: inp.agentRole,
+    reply,
+    aiStatus,
+    timestamp: new Date().toISOString(),
+  }
+}];
+""".strip()
+
+    n_trig = webhook_node(
+        "agent-chat-webhook",
+        "Agent Chat Webhook",
+        "agent-chat",
+        "",
+        [200, 300],
+        response_mode="responseNode",
+    )
+    n_norm = code_node("normalize-agent-chat", "Normalize Chat Input", norm_js, [440, 300])
+    n_model = openrouter_model_node("agent-chat-model", "OpenRouter Chat Model", [680, 520], max_tokens=900, temperature=0.5)
+    n_llm = chain_llm_node("ai-agent-responder", "AI Agent Responder", prompt_expr, [680, 300])
+    n_fmt = code_node("format-chat-reply", "Format Chat Reply", fmt_js, [920, 300])
+    n_resp = respond_webhook_node(
+        "respond-agent-chat",
+        "Respond Agent Chat",
+        "={{ JSON.stringify($json) }}",
+        [1160, 300],
+    )
+
+    conns = conn_chain(
+        "Agent Chat Webhook",
+        "Normalize Chat Input",
+        "AI Agent Responder",
+        "Format Chat Reply",
+        "Respond Agent Chat",
+    )
+    conns["OpenRouter Chat Model"] = {"ai_languageModel": [[{"node": "AI Agent Responder", "type": "ai_languageModel", "index": 0}]]}
+
+    save(
+        "ai-ml/agent-chat-workflow.json",
+        wrap_workflow(
+            "agent-chat-workflow",
+            "Agent Live Chat",
+            "Live interactive CEO-to-Agent chat powered by OpenRouter using each agent's system prompt and live Virtual Office telemetry",
+            [n_trig, n_norm, n_model, n_llm, n_fmt, n_resp],
+            conns,
+        ),
+    )
+
+
 def main():
     build_free_tier_guardrail()
     build_approval_queue()
-    build_emergency_stop(["iQsv9f1VWtG4azYD", "gSbaZfzzzjoQGvlc", "xM0NGZV634M9H9AQ", "Mg05HCGSeLZUnyoJ"])
+    build_emergency_stop(["iQsv9f1VWtG4azYD", "gSbaZfzzzjoQGvlc", "xM0NGZV634M9H9AQ", "Mg05HCGSeLZUnyoJ", "iEMo9RIl1TrsDpdw"])
     build_intake()
     build_research()
     build_strategy()
@@ -2593,7 +2687,8 @@ def main():
     build_master_orchestrator()
     build_telegram_ceo_intake()
     build_weekly_review()
-    print("All 15 workflow JSON files generated.")
+    build_agent_chat()
+    print("All 16 workflow JSON files generated.")
 
 
 if __name__ == "__main__":
