@@ -315,7 +315,18 @@ def _extract_case_id_and_client(issue):
     return case_id, client_name
 
 
-def parse_cases_from_issues(issues):
+def _is_test_case(case_id, client_name):
+    cid = str(case_id or "").strip().upper()
+    cn = str(client_name or "").strip().lower()
+    if cid.startswith("TEST-") or cid in ("", "C-UNKNOWN"):
+        if cid.startswith("TEST-"):
+            return True
+    if cn in {"smoke test", "e2e smoke test", "virtual office 2.0", "al sakr packaging"}:
+        return True
+    return False
+
+
+def parse_cases_from_issues(issues, include_tests=False):
     cases = {}
     flow_jobs = []
     pending_approvals = []
@@ -327,6 +338,8 @@ def parse_cases_from_issues(issues):
         title = iss.get("title") or ""
         labels = [l.get("name", "") for l in iss.get("labels", [])]
         case_id, client_name = _extract_case_id_and_client(iss)
+        if not include_tests and _is_test_case(case_id, client_name):
+            continue
 
         if "error-report" in labels or "error" in labels:
             errors.append({

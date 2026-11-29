@@ -11,6 +11,7 @@ import html
 import json
 import mimetypes
 import os
+import random
 import re
 import shutil
 import sqlite3
@@ -21,7 +22,7 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(BASE_DIR, ".."))
@@ -70,6 +71,20 @@ BACKUP_DIR = os.environ.get("BACKUP_DIR", "/home/ubuntu/backups/virtual-office")
 _CACHE_LOCK = threading.Lock()
 _GITHUB_CACHE = {"ts": 0.0, "issues": []}
 _FREETIER_CACHE = {"ts": 0.0, "data": {}}
+_RATE_LIMITS = {}
+
+
+def _check_rate_limit(ip, bucket, max_hits=10, window_sec=3600):
+    now = time.time()
+    key = f"{bucket}:{ip or 'unknown'}"
+    with _CACHE_LOCK:
+        hits = [t for t in _RATE_LIMITS.get(key, []) if now - t < window_sec]
+        if len(hits) >= max_hits:
+            _RATE_LIMITS[key] = hits
+            return False
+        hits.append(now)
+        _RATE_LIMITS[key] = hits
+        return True
 
 
 def init_db():
@@ -744,6 +759,145 @@ def render_client_portal_html(cs):
 </body></html>"""
 
 
+def handle_public_intake(payload, client_ip=""):
+    if str(payload.get("_website") or "").strip():
+        return 400, {"ok": False, "error": "Spam validation rejected."}
+    if not _check_rate_limit(client_ip, "public-intake", max_hits=8, window_sec=3600):
+        return 429, {"ok": False, "error": "Too many requests from this IP. Please try again shortly."}
+
+    client_name = str(payload.get("clientName") or payload.get("name") or "").strip()
+    company = str(payload.get("company") or "").strip()
+    contact = str(payload.get("contact") or payload.get("whatsapp") or payload.get("email") or "").strip()
+    scope = str(payload.get("scope") or "").strip()
+    if not client_name or not contact or not scope:
+        return 400, {"ok": False, "error": "clientName, contact, and project goals/scope are required."}
+
+    display_name = f"{client_name} ({company})" if company and company.lower() not in client_name.lower() else client_name
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
+    case_id = f"C-{ts}-{random.randint(100, 999)}"
+    service_type = str(payload.get("serviceType") or "Marketing + AI Automation")
+    budget = str(payload.get("budget") or "TBD")
+    timeline = str(payload.get("timeline") or "2-4 weeks")
+    tier = str(payload.get("tier") or "Custom")
+    media_needed = bool(payload.get("mediaNeeded"))
+    media_brief = str(payload.get("mediaBrief") or "")
+    whatsapp_raw = str(payload.get("whatsapp") or contact)
+    whatsapp_digits = re.sub(r"\D", "", whatsapp_raw)
+    deliver_to_client = bool(payload.get("deliverToClient")) and len(whatsapp_digits) >= 10
+    lang = str(payload.get("lang") or "en")
+
+    crm_row = {
+        "clientName": display_name,
+        "contact": contact,
+        "serviceType": service_type,
+        "budget": budget,
+        "timeline": timeline,
+        "scope": scope,
+        "tier": tier,
+        "status": "New Lead",
+        "notes": f"Lang: {lang} | Needs: {', '.join(payload.get('selectedNeeds') or [])}",
+        "mediaNeeded": media_needed,
+        "mediaBrief": media_brief,
+    }
+    try:
+        db_upsert_client(crm_row)
+    except Exception as e:
+        return 500, {"ok": False, "error": f"Failed to save client: {e}"}
+
+    intake_payload = {
+        "caseId": case_id,
+        "clientName": display_name,
+        "contact": contact,
+        "serviceType": service_type,
+        "budget": budget,
+        "timeline": timeline,
+        "scope": scope,
+        "mediaNeeded": media_needed,
+        "mediaBrief": media_brief,
+        "deliverToClient": deliver_to_client,
+        "clientWhatsApp": whatsapp_digits,
+        "source": "smart-landing-page",
+    }
+    pipeline_ok = False
+    try:
+        st, _ = http_json(f"{N8N_WEBHOOK_BASE}/client-intake", method="POST", body=intake_payload, timeout=15)
+        pipeline_ok = 200 <= st < 300
+    except Exception:
+        pipeline_ok = False
+
+    with _CACHE_LOCK:
+        _GITHUB_CACHE["ts"] = 0.0
+
+    tok = portal_token(case_id)
+    portal_url = f"https://n8n.alsakronline.com/portal/{case_id}?t={tok}"
+    wa_msg = quote(f"Hello Al Sakr Virtual Office, I just submitted Case {case_id} ({display_name}) for {service_type}.")
+    return 200, {
+        "ok": True,
+        "caseId": case_id,
+        "clientName": display_name,
+        "serviceType": service_type,
+        "budget": budget,
+        "timeline": timeline,
+        "portalUrl": portal_url,
+        "whatsappUrl": f"https://wa.me/201023798567?text={wa_msg}",
+        "savedToCrm": True,
+        "pipelineTriggered": pipeline_ok,
+    }
+
+
+def handle_public_consult(payload, client_ip=""):
+    if str(payload.get("_website") or "").strip():
+        return 400, {"ok": False, "error": "Invalid request."}
+    if not _check_rate_limit(client_ip, "public-consult", max_hits=18, window_sec=3600):
+        return 429, {"ok": False, "error": "Rate limit reached. Please continue with the Smart Brief form or WhatsApp."}
+
+    msg = str(payload.get("message") or "").strip()[:600]
+    if not msg:
+        return 400, {"ok": False, "error": "message is required"}
+
+    lang = str(payload.get("lang") or "en").lower()
+    has_arabic = bool(re.search(r"[\u0600-\u06FF]", msg))
+    reply_lang = "Arabic" if (lang == "ar" or has_arabic) else "English"
+    needs = payload.get("selectedNeeds") or []
+    history = payload.get("history")
+    if not isinstance(history, list):
+        history = []
+
+    system_prompt = (
+        "You are the friendly, expert Solutions Consultant for Al Sakr Virtual Office, an AI-first agency "
+        "offering Digital Marketing & Growth, Custom AI Agents & Chatbots, n8n/CRM/ERP Workflow Automation, and AI Visual/Video Media. "
+        f"ALWAYS reply in {reply_lang} in under 110 words. Never invent prices if unsure; share realistic timelines (1-4 weeks) "
+        "and invite the visitor to complete the 4-step Smart Brief Wizard on the page so the CEO reviews and approves scope within hours. "
+        "Do NOT output ACTION_JSON tags and never mention internal server hosts, tokens, or other clients."
+    )
+    context_summary = (
+        f"Visitor selected service interests: {', '.join(str(x) for x in needs) if needs else 'Exploring options'}. "
+        "Available packages: Starter Sprint (1-2 weeks), Growth & Automation Engine (2-4 weeks), Full Managed Retainer."
+    )
+
+    try:
+        st, resp = http_json(
+            f"{N8N_WEBHOOK_BASE}/agent-chat",
+            method="POST",
+            body={
+                "agentName": "marketing-manager",
+                "agentRole": "Al Sakr Solutions Consultant",
+                "systemPrompt": system_prompt,
+                "message": msg,
+                "contextSummary": context_summary,
+                "history": history[-4:],
+            },
+            timeout=35,
+        )
+        return st, {
+            "ok": bool(resp.get("ok", True)),
+            "reply": resp.get("reply", ""),
+            "aiStatus": resp.get("aiStatus", "ok"),
+        }
+    except Exception as e:
+        return 502, {"ok": False, "error": f"Consultant unavailable: {e}"}
+
+
 def build_overview(force_refresh=False):
     workflows, executions, execs_today = fetch_n8n_data()
     agents = enrich_agents_with_n8n(load_agents(AGENTS_DIR), workflows, executions)
@@ -888,6 +1042,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _client_ip(self):
+        fwd = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        return fwd or self.client_address[0]
+
     def do_OPTIONS(self):
         self._send_json(204, {})
 
@@ -897,6 +1055,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
         force = qs.get("refresh", ["0"])[0] == "1"
 
+        if path == "/start":
+            self.send_response(301)
+            self.send_header("Location", "/start/")
+            self.end_headers()
+            return
+        if path in ("/start/", "/start/index.html"):
+            return self._serve_static("start.html")
+        if path in ("/start/start.css", "/start/start.js"):
+            return self._serve_static(path.split("/")[-1])
+
         if path == "/api/health":
             return self._send_json(200, {"status": "ok", "service": "virtual-office-dashboard"})
         if path == "/api/overview":
@@ -904,6 +1072,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/agents":
             ov = build_overview(force_refresh=force)
             return self._send_json(200, {"agents": ov["agents"]})
+        if path == "/start/api/intake":
+            st, resp = handle_public_intake(payload, client_ip=self._client_ip())
+            return self._send_json(st, resp)
+
+        if path == "/start/api/consult":
+            st, resp = handle_public_consult(payload, client_ip=self._client_ip())
+            return self._send_json(st, resp)
+
         if path == "/api/clients":
             ov = build_overview(force_refresh=force)
             return self._send_json(200, {"clients": ov["clients"], "cases": ov["cases"]})
@@ -938,6 +1114,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             payload = self._read_json_body()
         except Exception as e:
             return self._send_json(400, {"error": f"Invalid JSON: {e}"})
+
+        if path == "/start/api/intake":
+            st, resp = handle_public_intake(payload, client_ip=self._client_ip())
+            return self._send_json(st, resp)
+
+        if path == "/start/api/consult":
+            st, resp = handle_public_consult(payload, client_ip=self._client_ip())
+            return self._send_json(st, resp)
 
         if path == "/api/clients":
             try:

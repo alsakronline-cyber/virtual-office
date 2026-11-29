@@ -50,7 +50,7 @@ All Virtual Office workflows must reference these exact credential names/IDs in 
 
 ### Entrypoints & Safety Controls
 - **Telegram CEO Bot** (`telegram-ceo-intake`): `/newcase Client | Scope | Budget | Timeline`, `/stop [reason]`, `/help`
-- **Web Intake Form:** `web/intake-form.html` → posts to `https://n8n.alsakronline.com/webhook/client-intake`
+- **Web Intake Form & Smart Client Landing Page:** `https://n8n.alsakronline.com/start/` (and `https://alsakronline-cyber.github.io/virtual-office/start.html`) — bilingual EN/AR, Light/Dark adaptive 4-step brief wizard + live AI Solutions Consultant (`/start/api/intake`, `/start/api/consult`), plus legacy `web/intake-form.html`.
 - **Orchestrator Entrypoints:** `/webhook/case-start` (`orchestrator-workflow`) and `/webhook/master-start` (`master-orchestrator-workflow`)
 - **Emergency Stop:** `POST /webhook/emergency-stop` (`emergency-stop-workflow`)
 

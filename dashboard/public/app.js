@@ -361,6 +361,7 @@ function renderClientsPanel() {
         <option value="crm-only">CRM Profile Only</option>
       </select>
       <button class="hbtn active" onclick="openClientModal()">+ New Client / Case</button>
+      <a class="hbtn ok" href="https://n8n.alsakronline.com/start/" target="_blank">🌐 Client Landing Page ↗</a>
     </div>
     <div class="card" style="overflow-x:auto;">
       <table>

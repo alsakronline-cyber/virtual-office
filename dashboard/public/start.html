@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al Sakr Virtual Office — Smart Client Onboarding &amp; AI Solutions</title>
+  <link rel="stylesheet" href="./start.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="#top" class="brand" style="color:inherit;text-decoration:none;">
+        <span class="brand-mark">VO</span>
+        <span data-i18n="brand">Al Sakr Virtual Office</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#services" data-i18n="navServices">Services</a>
+        <a href="#process" data-i18n="navProcess">How It Works</a>
+        <a href="#wizard" data-i18n="navWizard">Smart Brief</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="btnLang" class="btn" onclick="toggleLang()">العربية</button>
+        <button id="btnTheme" class="btn" onclick="toggleTheme()">☀️</button>
+        <a href="#wizard" class="btn primary" data-i18n="navCta">Start Your Project</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow" data-i18n="eyebrow">AI-First Operations · Human CEO Oversight</div>
+      <h1 data-i18n="heroTitle">Marketing, AI Agents &amp; Workflow Automation Built Around Your Business</h1>
+      <p class="lead" data-i18n="heroLead">
+        Tell us what you want to grow or automate. Our AI research, strategy, creative, and engineering specialists draft your roadmap — with mandatory human CEO approval at every milestone and a live Client Portal link from day one.
+      </p>
+      <div class="hero-cta">
+        <a href="#wizard" class="btn primary" data-i18n="heroBtnPrimary">🚀 Build Your Smart Brief</a>
+        <button class="btn gold" onclick="toggleAiWidget(true)" data-i18n="heroBtnAi">💬 Ask AI Consultant</button>
+      </div>
+      <div class="trust-strip">
+        <div class="trust-pill" data-i18n="trust1">⚡ Instant Case ID &amp; Portal</div>
+        <div class="trust-pill" data-i18n="trust2">🛡️ Human CEO Gate Approval</div>
+        <div class="trust-pill" data-i18n="trust3">🔍 Automated QA &amp; Compliance</div>
+        <div class="trust-pill" data-i18n="trust4">💬 Direct WhatsApp Updates</div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CAPABILITIES -->
+    <section id="services" class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secServicesTitle">Select What Fits Your Business</h2>
+        <p data-i18n="secServicesSub">Click any capability below to include it in your custom brief and unlock tailored estimation.</p>
+      </div>
+      <div id="capGrid" class="cap-grid"></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="process" class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secProcTitle">How Your Project Moves From Brief to Delivery</h2>
+        <p data-i18n="secProcSub">Fast multi-agent execution combined with strict human review gates.</p>
+      </div>
+      <div class="proc-grid">
+        <div class="proc-card"><div class="proc-num">1</div><h3 data-i18n="p1t">Smart Brief &amp; Portal</h3><p data-i18n="p1d">Submit your goals below to receive a unique Case ID and private live tracking link.</p></div>
+        <div class="proc-card"><div class="proc-num">2</div><h3 data-i18n="p2t">AI Research &amp; Strategy</h3><p data-i18n="p2d">Our analysts benchmark competitors and draft an actionable growth/automation plan for CEO review.</p></div>
+        <div class="proc-card"><div class="proc-num">3</div><h3 data-i18n="p3t">Build, Media &amp; QA Audit</h3><p data-i18n="p3d">Campaign assets, workflows, and visuals pass a mandatory compliance &amp; quality score before release.</p></div>
+        <div class="proc-card"><div class="proc-num">4</div><h3 data-i18n="p4t">Launch &amp; Live Telemetry</h3><p data-i18n="p4d">Receive KPI instrumentation, printable dossiers, and optional WhatsApp milestone summaries.</p></div>
+      </div>
+    </section>
+
+    <!-- ADAPTIVE SMART BRIEF WIZARD -->
+    <section id="wizard" class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secWizTitle">Smart Project Brief &amp; Instant Estimator</h2>
+        <p data-i18n="secWizSub">Our questions automatically adapt to the services you choose.</p>
+      </div>
+
+      <div class="wizard-shell">
+        <div class="card">
+          <div id="wizProgressWrap">
+            <div class="prog-head">
+              <span id="wizStepLabel">Step 1 of 4</span>
+              <span id="wizStepPct">25%</span>
+            </div>
+            <div class="prog-track"><div id="wizProgBar" class="prog-bar"></div></div>
+          </div>
+
+          <!-- STEP 1 -->
+          <div id="wizStep1">
+            <h3 style="margin-top:0;" data-i18n="s1Heading">What would you like us to build or grow?</h3>
+            <p class="muted" style="color:var(--muted);font-size:0.9rem;" data-i18n="s1Hint">Select one or more areas (you can customize details next).</p>
+            <div id="needPills" class="need-pills"></div>
+            <div id="customNeedWrap" class="field" style="display:none;">
+              <label for="inCustomNeed" data-i18n="lblCustomNeed">Describe your custom requirement *</label>
+              <textarea id="inCustomNeed" rows="2" placeholder="Describe your custom software, integration, or business need..."></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="wizStep2" style="display:none;">
+            <h3 style="margin-top:0;" data-i18n="s2Heading">Tailored Scope Questions</h3>
+            <div id="adaptiveFieldsHost"></div>
+            <div class="field">
+              <label for="inGoals" data-i18n="lblMainGoal">Main Business Goal &amp; Success Metric *</label>
+              <textarea id="inGoals" rows="3" placeholder="Example: Generate 50 qualified B2B leads/month and automate WhatsApp follow-up into our CRM."></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="wizStep3" style="display:none;">
+            <h3 style="margin-top:0;" data-i18n="s3Heading">Budget, Timeline &amp; Delivery Updates</h3>
+            <div class="field-grid">
+              <div class="field">
+                <label for="inBudget" data-i18n="lblBudget">Estimated Budget Tier *</label>
+                <select id="inBudget" onchange="refreshEstimator()">
+                  <option value="$500 - $1,500 (Starter Sprint)">$500 – $1,500 (Starter Sprint)</option>
+                  <option value="$1,500 - $3,500 (Growth Engine)" selected>$1,500 – $3,500 (Growth Engine)</option>
+                  <option value="$3,500 - $7,500 (Full Stack Automation)">$3,500 – $7,500 (Full Stack)</option>
+                  <option value="$7,500+ / Monthly Retainer">$7,500+ / Monthly Retainer</option>
+                  <option value="Flexible / Need Proposal">Flexible / Need Custom Proposal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inTimeline" data-i18n="lblTimeline">Target Timeline *</label>
+                <select id="inTimeline" onchange="refreshEstimator()">
+                  <option value="1-2 weeks (Fast Launch)">1–2 Weeks (Fast Launch)</option>
+                  <option value="3-4 weeks (Standard)" selected>3–4 Weeks (Standard)</option>
+                  <option value="1-2 months (Comprehensive)">1–2 Months (Comprehensive)</option>
+                  <option value="Ongoing Monthly Retainer">Ongoing Monthly Retainer</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:8px;color:var(--text);">
+                <input id="inDeliverWa" type="checkbox" style="width:auto;" checked />
+                <span data-i18n="lblWaUpdates">Send me direct milestone &amp; delivery notifications on WhatsApp</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="inBriefExtra" data-i18n="lblExtra">Links, Existing Website, or Competitor Examples (Optional)</label>
+              <input id="inBriefExtra" placeholder="https://yourcompany.com" />
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div id="wizStep4" style="display:none;">
+            <h3 style="margin-top:0;" data-i18n="s4Heading">Your Contact Details &amp; Confirmation</h3>
+            <div class="field-grid">
+              <div class="field">
+                <label for="inName" data-i18n="lblName">Your Full Name *</label>
+                <input id="inName" required placeholder="Ahmed Hassan" />
+              </div>
+              <div class="field">
+                <label for="inCompany" data-i18n="lblCompany">Company / Brand Name</label>
+                <input id="inCompany" placeholder="Cairo Solar Ltd." />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="inWhatsapp" data-i18n="lblWhatsapp">WhatsApp Number (with Country Code) *</label>
+                <input id="inWhatsapp" required placeholder="+2010..." />
+              </div>
+              <div class="field">
+                <label for="inEmail" data-i18n="lblEmail">Work Email *</label>
+                <input id="inEmail" type="email" required placeholder="you@company.com" />
+              </div>
+            </div>
+            <!-- Anti-spam honeypot -->
+            <input id="inHp" class="hp-field" tabindex="-1" autocomplete="off" />
+
+            <div class="adapt-group">
+              <h4 data-i18n="lblReviewTitle">Brief Summary Ready for Review</h4>
+              <div id="wizReviewBox" style="font-size:0.85rem;color:var(--muted);white-space:pre-wrap;"></div>
+            </div>
+          </div>
+
+          <!-- CONFIRMATION VIEW -->
+          <div id="wizConfirm" class="confirm-box" style="display:none;">
+            <div style="font-size:2.4rem;">🎉</div>
+            <h3 style="margin:6px 0;" data-i18n="confTitle">Your Project Case Is Live!</h3>
+            <p style="color:var(--muted);margin:0;" data-i18n="confSub">Our CEO has been alerted on Telegram &amp; WhatsApp to approve kickoff.</p>
+            <div id="confCaseId" class="confirm-id">C-2026-000</div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+              <a id="confPortalBtn" class="btn primary" href="#" target="_blank" data-i18n="confPortalBtn">🔗 Open Live Client Status Portal</a>
+              <a id="confWaBtn" class="btn ok" href="#" target="_blank" data-i18n="confWaBtn">💬 Message CEO on WhatsApp</a>
+            </div>
+            <div style="margin-top:16px;">
+              <button class="btn" onclick="resetWizard()" data-i18n="confAgainBtn">+ Submit Another Request</button>
+            </div>
+          </div>
+
+          <div id="wizError" class="err-text" style="display:none;"></div>
+
+          <div id="wizNavBtns" class="wiz-nav">
+            <button id="btnPrev" class="btn" onclick="prevStep()" style="visibility:hidden;" data-i18n="btnBack">← Back</button>
+            <div style="display:flex;gap:8px;">
+              <button id="btnNext" class="btn primary" onclick="nextStep()" data-i18n="btnNext">Next Step →</button>
+              <button id="btnSubmit" class="btn ok" onclick="submitBrief()" style="display:none;" data-i18n="btnSubmit">🚀 Launch Brief &amp; Get Portal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE SMART ESTIMATOR SIDEBAR -->
+        <aside class="card">
+          <h3 style="margin-top:0;" data-i18n="estTitle">⚡ Live Scope Estimator</h3>
+          <p style="color:var(--muted);font-size:0.86rem;margin-top:0;" data-i18n="estSub">Updates automatically as you customize your brief.</p>
+          <div class="est-row"><span data-i18n="estTrackLbl">Primary Track</span><strong id="estTrack">—</strong></div>
+          <div class="est-row"><span data-i18n="estTierLbl">Recommended Tier</span><strong id="estTier">—</strong></div>
+          <div class="est-row"><span data-i18n="estTimeLbl">Estimated Turnaround</span><strong id="estTime">—</strong></div>
+          <div class="est-row"><span data-i18n="estGatesLbl">Quality Control</span><strong data-i18n="estGatesVal">3 CEO Approval Gates</strong></div>
+          <div style="margin-top:14px;">
+            <strong style="font-size:0.82rem;color:var(--muted);" data-i18n="estTeamLbl">Assigned Virtual Office Team:</strong>
+            <div id="estTeamChips" class="est-chips"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secFaqTitle">Frequently Asked Questions</h2>
+      </div>
+      <div id="faqList" style="max-width:820px;margin:0 auto;"></div>
+    </section>
+
+    <footer>
+      <div>© 2026 <strong data-i18n="brand">Al Sakr Virtual Office</strong> — Marketing · AI/ML · Automation</div>
+      <div style="display:flex;gap:14px;">
+        <a href="https://wa.me/201023798567" target="_blank">WhatsApp: +201023798567</a>
+        <a href="https://n8n.alsakronline.com/office/" target="_blank" data-i18n="footerTeamLogin">Team Command Center</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- FLOATING AI PRE-SALES CONSULTANT -->
+  <button class="ai-fab" onclick="toggleAiWidget()" data-i18n="aiFab">💬 Ask AI Consultant</button>
+  <div id="aiPanel" class="ai-panel">
+    <div class="ai-head">
+      <span data-i18n="aiTitle">🤖 Al Sakr AI Solutions Consultant</span>
+      <button class="btn" style="padding:3px 8px;font-size:0.76rem;" onclick="toggleAiWidget(false)">✕</button>
+    </div>
+    <div id="aiMsgs" class="ai-msgs"></div>
+    <div id="aiChips" class="ai-chips"></div>
+    <form class="ai-form" onsubmit="sendAiConsult(event)">
+      <input id="aiInput" placeholder="Ask about services, timelines, or automation..." required />
+      <button id="aiSendBtn" type="submit" class="btn primary" style="padding:8px 12px;" data-i18n="aiSend">Send</button>
+    </form>
+  </div>
+
+  <script src="./start.js"></script>
+</body>
+</html>
