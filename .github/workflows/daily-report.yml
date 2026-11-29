@@ -25,6 +25,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OFFICE_AUTH_USER: ${{ secrets.OFFICE_AUTH_USER }}
+          OFFICE_AUTH_PASS: ${{ secrets.OFFICE_AUTH_PASS }}
           CEO_PHONE: "+201023798567"
         run: |
           python scripts/generate_daily_report.py
