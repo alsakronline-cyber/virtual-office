@@ -18,6 +18,7 @@
       this.cb = callbacks;
 
       this.mode = "isometric"; // 'isometric' | 'pixel'
+      this.isoView = 0; // 0: SE, 1: SW (90° CW), 2: NW (180°), 3: NE (270° CW)
       this.lighting = "auto"; // 'auto' | 'dawn' | 'day' | 'sunset' | 'night'
       this.followCeo = false;
       this.editMode = false;
@@ -83,6 +84,19 @@
     setMode(mode) {
       this.mode = mode === "pixel" ? "pixel" : "isometric";
       this.centerCamera();
+    }
+
+    setIsoView(idx) {
+      this.isoView = ((Number(idx) % 4) + 4) % 4;
+      if (this.mode !== "isometric") {
+        this.mode = "isometric";
+      }
+      this.centerCamera();
+      this.cb.onViewChange?.(this.isoView, this.mode);
+    }
+
+    rotateIsoView(delta = 1) {
+      this.setIsoView(this.isoView + delta);
     }
 
     setLighting(mode) {
@@ -485,11 +499,35 @@
     /* ------------------------------------------------------------------ */
     /* Coordinate Projections                                              */
     /* ------------------------------------------------------------------ */
+    _rotTile(tx, ty) {
+      const W = CFG.cols;
+      const H = CFG.rows;
+      if (this.isoView === 1) return { rx: H - ty, ry: tx };
+      if (this.isoView === 2) return { rx: W - tx, ry: H - ty };
+      if (this.isoView === 3) return { rx: ty, ry: W - tx };
+      return { rx: tx, ry: ty };
+    }
+
+    _unrotTile(rx, ry) {
+      const W = CFG.cols;
+      const H = CFG.rows;
+      if (this.isoView === 1) return { x: ry, y: H - rx };
+      if (this.isoView === 2) return { x: W - rx, y: H - ry };
+      if (this.isoView === 3) return { x: W - ry, y: rx };
+      return { x: rx, y: ry };
+    }
+
+    _rotDepth(tx, ty) {
+      const { rx, ry } = this._rotTile(tx, ty);
+      return rx + ry;
+    }
+
     tileToWorld(tx, ty) {
       if (this.mode === "isometric") {
+        const { rx, ry } = this._rotTile(tx, ty);
         return {
-          x: (tx - ty) * (ISO_W / 2),
-          y: (tx + ty) * (ISO_H / 2),
+          x: (rx - ry) * (ISO_W / 2),
+          y: (rx + ry) * (ISO_H / 2),
         };
       }
       return {
@@ -500,9 +538,9 @@
 
     worldToTile(wx, wy) {
       if (this.mode === "isometric") {
-        const tx = (wx / (ISO_W / 2) + wy / (ISO_H / 2)) / 2;
-        const ty = (wy / (ISO_H / 2) - wx / (ISO_W / 2)) / 2;
-        return { x: tx, y: ty };
+        const rx = (wx / (ISO_W / 2) + wy / (ISO_H / 2)) / 2;
+        const ry = (wy / (ISO_H / 2) - wx / (ISO_W / 2)) / 2;
+        return this._unrotTile(rx, ry);
       }
       return { x: wx / PX_TILE, y: wy / PX_TILE };
     }
@@ -528,6 +566,8 @@
         if (k === "e" && this.nearbyTarget && !this.editMode) {
           this._activateTarget(this.nearbyTarget);
         }
+        if (k === "[" || k === "q") this.rotateIsoView(-1);
+        if (k === "]") this.rotateIsoView(1);
         if (this.editMode && k === "r") this.rotateSelected();
         if (this.editMode && (k === "delete" || k === "backspace")) this.deleteSelected();
       });
@@ -774,10 +814,13 @@
         this.ceo.path = [];
         this.walkTarget = null;
         if (this.mode === "isometric") {
-          // Rotate screen-space WASD cleanly to isometric axes!
-          const sx = vx, sy = vy;
-          vx = sx + sy;
-          vy = sy - sx;
+          // Map screen WASD smoothly to current rotated isometric view
+          const drx = vx + vy;
+          const dry = vy - vx;
+          if (this.isoView === 1) { vx = dry; vy = -drx; }
+          else if (this.isoView === 2) { vx = -drx; vy = -dry; }
+          else if (this.isoView === 3) { vx = -dry; vy = drx; }
+          else { vx = drx; vy = dry; }
         }
         const len = Math.hypot(vx, vy) || 1;
         const speed = 4.6 * dt;
@@ -1053,11 +1096,16 @@
     /* ================================================================== */
     /* MODE A: ISOMETRIC 2.5D ILLUSTRATED STUDIO (References 1-3)          */
     /* ================================================================== */
-    _iso(tx, ty, tz = 0) {
+    _isoRaw(rx, ry, tz = 0) {
       return {
-        x: (tx - ty) * (ISO_W / 2),
-        y: (tx + ty) * (ISO_H / 2) - tz,
+        x: (rx - ry) * (ISO_W / 2),
+        y: (rx + ry) * (ISO_H / 2) - tz,
       };
+    }
+
+    _iso(tx, ty, tz = 0) {
+      const { rx, ry } = this._rotTile(tx, ty);
+      return this._isoRaw(rx, ry, tz);
     }
 
     _isoPoly(ctx, pts, fill, stroke, lw = 1) {
@@ -1077,13 +1125,22 @@
     }
 
     _isoBox(ctx, tx, ty, w, h, height, topCol, leftCol, rightCol, stroke = "#1e293b") {
-      const p00 = this._iso(tx, ty, height);
-      const p10 = this._iso(tx + w, ty, height);
-      const p11 = this._iso(tx + w, ty + h, height);
-      const p01 = this._iso(tx, ty + h, height);
-      const b10 = this._iso(tx + w, ty, 0);
-      const b11 = this._iso(tx + w, ty + h, 0);
-      const b01 = this._iso(tx, ty + h, 0);
+      const c0 = this._rotTile(tx, ty);
+      const c1 = this._rotTile(tx + w, ty);
+      const c2 = this._rotTile(tx + w, ty + h);
+      const c3 = this._rotTile(tx, ty + h);
+      const rx0 = Math.min(c0.rx, c1.rx, c2.rx, c3.rx);
+      const rx1 = Math.max(c0.rx, c1.rx, c2.rx, c3.rx);
+      const ry0 = Math.min(c0.ry, c1.ry, c2.ry, c3.ry);
+      const ry1 = Math.max(c0.ry, c1.ry, c2.ry, c3.ry);
+
+      const p00 = this._isoRaw(rx0, ry0, height);
+      const p10 = this._isoRaw(rx1, ry0, height);
+      const p11 = this._isoRaw(rx1, ry1, height);
+      const p01 = this._isoRaw(rx0, ry1, height);
+      const b10 = this._isoRaw(rx1, ry0, 0);
+      const b11 = this._isoRaw(rx1, ry1, 0);
+      const b01 = this._isoRaw(rx0, ry1, 0);
       this._isoPoly(ctx, [p01, p11, b11, b01], leftCol, stroke, 1.1);
       this._isoPoly(ctx, [p10, p11, b11, b10], rightCol, stroke, 1.1);
       this._isoPoly(ctx, [p00, p10, p11, p01], topCol, stroke, 1.1);
@@ -1118,7 +1175,7 @@
         ctx.stroke();
 
         // Angled Floor Label
-        const lblPos = this._iso(r.x + r.w * 0.5, r.y + r.h - 0.25);
+        const lblPos = this._iso(r.x + r.w * 0.5, r.y + r.h * 0.5 + (r.h > 4 ? 1.2 : 0.7));
         ctx.globalAlpha = 0.92;
         ctx.font = "700 11px Inter, sans-serif";
         ctx.textAlign = "center";
@@ -1152,36 +1209,43 @@
         ctx.restore();
       }
 
-      // 6. Depth-sorted Drawables: Walls + Furniture + Actors + Pets + Couriers
+      // 6. Depth-sorted Drawables: Trees + Walls + Furniture + Actors + Pets + Visitors + Couriers
       const drawables = [];
 
+      [[21.5, -1.0], [24.2, -1.1], [27.8, 0.8], [28.0, 3.8]].forEach(([px, py]) => {
+        drawables.push({
+          depth: this._rotDepth(px, py) - 0.1,
+          draw: () => this._drawIsoPineTree(ctx, px, py),
+        });
+      });
+
       WALLS.forEach((w) => {
-        const depth = (w.x1 + w.x2) / 2 + (w.y1 + w.y2) / 2 - 0.25;
+        const depth = this._rotDepth((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2) - 0.2;
         drawables.push({ depth, draw: () => this._drawIsoWall(ctx, w, phase) });
       });
 
       this.furniture
         .filter((f) => f.type !== "rug")
         .forEach((f) => {
-          const depth = f.x + f.w * 0.5 + f.y + f.h * 0.5;
+          const depth = this._rotDepth(f.x + f.w * 0.5, f.y + f.h * 0.5);
           drawables.push({ depth, draw: () => this._drawIsoFurniture(ctx, f, phase) });
         });
 
       const allActors = [...this.agents, this.ceo];
       allActors.forEach((a) => {
-        drawables.push({ depth: a.x + a.y + 0.15, draw: () => this._drawIsoActor(ctx, a) });
+        drawables.push({ depth: this._rotDepth(a.x, a.y) + 0.15, draw: () => this._drawIsoActor(ctx, a) });
       });
 
       this.pets.forEach((p) => {
-        drawables.push({ depth: p.x + p.y + 0.1, draw: () => this._drawIsoPet(ctx, p) });
+        drawables.push({ depth: this._rotDepth(p.x, p.y) + 0.1, draw: () => this._drawIsoPet(ctx, p) });
       });
 
       this.visitors.forEach((v) => {
-        drawables.push({ depth: v.x + v.y + 0.12, draw: () => this._drawIsoVisitor(ctx, v) });
+        drawables.push({ depth: this._rotDepth(v.x, v.y) + 0.12, draw: () => this._drawIsoVisitor(ctx, v) });
       });
 
-      this.couriers.forEach((c) => {
-        drawables.push({ depth: c.x + c.y + 0.3, draw: () => this._drawIsoCourier(ctx, c) });
+      this.couriers.slice(0, 3).forEach((c) => {
+        drawables.push({ depth: this._rotDepth(c.x, c.y) + 0.35, draw: () => this._drawIsoCourier(ctx, c) });
       });
 
       drawables.sort((a, b) => a.depth - b.depth);
@@ -1202,40 +1266,47 @@
     }
 
     _drawIsoOutdoorGarden(ctx, phase) {
-      // Grass terrace on top-right outside Coffee Lounge (x: 20..28, y: -2..1)
-      const skyFill = phase === "night" ? "#0f172a" : phase === "sunset" ? "#f97316" : phase === "dawn" ? "#8b5cf6" : "#7dd3fc";
-      const pts = [this._iso(19.5, -2.5), this._iso(29.5, -2.5), this._iso(29.5, 6.5), this._iso(19.5, 6.5)];
-      this._isoPoly(ctx, pts, "#3f6212", "#1a2e05", 1.5);
+      // Grounded 3D isometric grass terrace outside Coffee Lounge (no floating sky billboard)
+      this._isoBox(ctx, 19.5, -2.2, 9.5, 8.2, -10, "#3f6212", "#29410b", "#1a2e05", "#14532d");
+      const pts = [this._iso(20.0, -1.8, 0.5), this._iso(28.5, -1.8, 0.5), this._iso(28.5, 5.6, 0.5), this._iso(20.0, 5.6, 0.5)];
+      this._isoPoly(ctx, pts, null, "rgba(134, 239, 172, 0.25)", 1.5);
+    }
 
-      // Painted backdrop wall beyond garden
-      const backA = this._iso(19.5, -2.5, 0);
-      const backB = this._iso(29.5, -2.5, 0);
-      const backBTop = this._iso(29.5, -2.5, 110);
-      const backATop = this._iso(19.5, -2.5, 110);
-      this._isoPoly(ctx, [backATop, backBTop, backB, backA], skyFill, "#1e293b", 1);
-
-      // Pine Trees (Image 1!)
-      [[21.5, -1.2], [24.2, -1.4], [27.8, 0.8], [28.0, 3.8]].forEach(([px, py]) => {
-        const base = this._iso(px, py, 0);
-        ctx.fillStyle = "#5c3a21";
-        ctx.fillRect(base.x - 4, base.y - 16, 8, 16);
-        [["#166534", 16, 26], ["#15803d", 28, 22], ["#22c55e", 40, 16]].forEach(([col, hOff, w]) => {
-          ctx.beginPath();
-          ctx.moveTo(base.x, base.y - hOff - 28);
-          ctx.lineTo(base.x + w, base.y - hOff);
-          ctx.lineTo(base.x - w, base.y - hOff);
-          ctx.closePath();
-          ctx.fillStyle = col;
-          ctx.fill();
-          ctx.strokeStyle = "#052e16";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        });
+    _drawIsoPineTree(ctx, px, py) {
+      const base = this._iso(px, py, 0);
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 2, 16, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#5c3a21";
+      ctx.fillRect(base.x - 4, base.y - 16, 8, 16);
+      [["#166534", 16, 26], ["#15803d", 28, 22], ["#22c55e", 40, 16]].forEach(([col, hOff, w]) => {
+        ctx.beginPath();
+        ctx.moveTo(base.x, base.y - hOff - 28);
+        ctx.lineTo(base.x + w, base.y - hOff);
+        ctx.lineTo(base.x - w, base.y - hOff);
+        ctx.closePath();
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.strokeStyle = "#052e16";
+        ctx.lineWidth = 1;
+        ctx.stroke();
       });
     }
 
     _drawIsoWall(ctx, w, phase) {
-      const h = w.type === "glass" ? 42 : 46;
+      const ra = this._rotTile(w.x1, w.y1);
+      const rb = this._rotTile(w.x2, w.y2);
+      const maxRx = (this.isoView === 0 || this.isoView === 2) ? CFG.cols : CFG.rows;
+      const maxRy = (this.isoView === 0 || this.isoView === 2) ? CFG.rows : CFG.cols;
+      const isFrontPerim =
+        (Math.abs(ra.rx - (maxRx - 1)) < 0.25 && Math.abs(rb.rx - (maxRx - 1)) < 0.25) ||
+        (Math.abs(ra.ry - (maxRy - 1)) < 0.25 && Math.abs(rb.ry - (maxRy - 1)) < 0.25);
+      const isBackPerim =
+        (Math.abs(ra.rx - 1) < 0.25 && Math.abs(rb.rx - 1) < 0.25) ||
+        (Math.abs(ra.ry - 1) < 0.25 && Math.abs(rb.ry - 1) < 0.25);
+
+      const h = isFrontPerim ? (w.type === "door" ? 20 : 12) : w.type === "glass" ? 36 : 46;
       const a = this._iso(w.x1, w.y1, 0);
       const b = this._iso(w.x2, w.y2, 0);
       const at = this._iso(w.x1, w.y1, h);
@@ -1246,25 +1317,23 @@
         return;
       }
       if (w.type === "glass") {
-        this._isoPoly(ctx, [at, bt, b, a], "rgba(186, 230, 253, 0.28)", "#334155", 1.8);
-        // Glass sheen
+        this._isoPoly(ctx, [at, bt, b, a], "rgba(186, 230, 253, 0.24)", "#475569", 1.5);
         ctx.beginPath();
         ctx.moveTo(at.x, at.y);
         ctx.lineTo(bt.x, bt.y);
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         return;
       }
       const wallCol = w.y1 === w.y2 ? "#f1e4c8" : "#e2d1b0";
-      this._isoPoly(ctx, [at, bt, b, a], wallCol, "#334155", 1.4);
-      // Warm wood baseboard trim
-      const b1t = this._iso(w.x1, w.y1, 6);
-      const b2t = this._iso(w.x2, w.y2, 6);
+      this._isoPoly(ctx, [at, bt, b, a], wallCol, "#334155", 1.3);
+      const b1t = this._iso(w.x1, w.y1, isFrontPerim ? 4 : 6);
+      const b2t = this._iso(w.x2, w.y2, isFrontPerim ? 4 : 6);
       this._isoPoly(ctx, [b1t, b2t, b, a], "#92400e", null, 0);
 
-      // Wall clocks & framed art along upper North walls (y=1)
-      if (w.y1 === 1 && w.y2 === 1 && w.x1 === 1) {
+      // Wall clocks & framed art only when North wall (y=1) is a back wall (Views 0 & 1)
+      if (isBackPerim && w.y1 === 1 && w.y2 === 1 && w.x1 === 1) {
         this._drawIsoWallClock(ctx, 4.5, 1, 28);
         this._drawIsoFramedArt(ctx, 6.2, 1, 26, "#3b82f6");
         this._drawIsoWallClock(ctx, 11.2, 1, 28);
@@ -1640,22 +1709,23 @@
     }
 
     _drawIsoCourier(ctx, c) {
-      const p = this._iso(c.x, c.y, 18 + Math.sin(this.time * 5) * 4);
+      const p = this._iso(c.x, c.y, 22 + Math.sin(this.time * 5) * 3.5);
       ctx.save();
       ctx.fillStyle = c.color || "#38bdf8";
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(p.x - 10, p.y - 8, 20, 15, 3);
+      ctx.roundRect(p.x - 8, p.y - 6, 16, 12, 3);
       ctx.fill();
       ctx.stroke();
-      ctx.font = "700 9px Inter, sans-serif";
-      const tw = ctx.measureText(c.label).width + 10;
+      const shortLbl = c.isDemo ? c.label : String(c.caseId || c.label);
+      ctx.font = "700 8.5px Inter, sans-serif";
+      const tw = ctx.measureText(shortLbl).width + 10;
       ctx.fillStyle = "rgba(15,23,42,0.88)";
-      ctx.fillRect(p.x - tw / 2, p.y - 26, tw, 14);
+      ctx.fillRect(p.x - tw / 2, p.y - 22, tw, 12);
       ctx.fillStyle = "#f8fafc";
       ctx.textAlign = "center";
-      ctx.fillText(c.label, p.x, p.y - 16);
+      ctx.fillText(shortLbl, p.x, p.y - 13.5);
       ctx.restore();
     }
 

@@ -22,6 +22,13 @@
 
     <div class="hud-group">
       <button id="btnIso" class="hbtn active" onclick="setRenderMode('isometric')">🧊 Isometric 2.5D</button>
+      <div id="isoViewControls" class="view-switcher" title="Choose Isometric Camera Angle (or press [ / ])">
+        <button class="hbtn active" data-isoview="0" onclick="setIsoView(0)">1·SE</button>
+        <button class="hbtn" data-isoview="1" onclick="setIsoView(1)">2·SW</button>
+        <button class="hbtn" data-isoview="2" onclick="setIsoView(2)">3·NW</button>
+        <button class="hbtn" data-isoview="3" onclick="setIsoView(3)">4·NE</button>
+        <button class="hbtn" onclick="rotateIsoView(1)" title="Rotate 90°">⟳</button>
+      </div>
       <button id="btnPixel" class="hbtn" onclick="setRenderMode('pixel')">👾 16-Bit Pixel</button>
       <select id="lightingSelect" class="hud-select" onchange="engine.setLighting(this.value)" title="Day/Night Lighting">
         <option value="auto">🌗 Auto Sky</option>
@@ -75,7 +82,7 @@
     <div id="proximityBanner" class="prompt-banner"></div>
     <div class="ticker-card">
       <div class="ticker-row">
-        <strong>Controls: WASD / Arrows or Click Floor to Walk · Drag Pan · Wheel Zoom</strong>
+        <strong>Controls: WASD / Arrows or Click Floor · [ / ] Rotate Iso · Drag Pan · Wheel Zoom</strong>
       </div>
       <div id="activityTicker" class="muted">Initializing live floorplan telemetry…</div>
     </div>

@@ -52,9 +52,14 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
       },
       onLayoutChange: () => autoSaveLocalDraft(),
+      onViewChange: (v, mode) => updateIsoViewButtons(v, mode),
     }
   );
   window.engine = engine;
+  const savedView = Number(localStorage.getItem("vo_iso_view") || "0");
+  if (Number.isFinite(savedView) && savedView >= 0 && savedView <= 3 && savedView !== 0) {
+    engine.setIsoView(savedView);
+  }
   bindTouchPad();
   buildEditorCatalog();
   await loadSavedLayout();
@@ -129,6 +134,33 @@ function setRenderMode(mode) {
   engine.setMode(mode);
   document.getElementById("btnIso").classList.toggle("active", mode === "isometric");
   document.getElementById("btnPixel").classList.toggle("active", mode === "pixel");
+  const vc = document.getElementById("isoViewControls");
+  if (vc) vc.style.display = mode === "isometric" ? "inline-flex" : "none";
+}
+
+function setIsoView(v) {
+  engine.setIsoView(v);
+  document.getElementById("btnIso").classList.add("active");
+  document.getElementById("btnPixel").classList.remove("active");
+  const vc = document.getElementById("isoViewControls");
+  if (vc) vc.style.display = "inline-flex";
+}
+
+function rotateIsoView(delta = 1) {
+  engine.rotateIsoView(delta);
+}
+
+function updateIsoViewButtons(v, mode) {
+  try { localStorage.setItem("vo_iso_view", String(v)); } catch {}
+  document.querySelectorAll("#isoViewControls [data-isoview]").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.isoview) === Number(v));
+  });
+  if (mode === "isometric") {
+    document.getElementById("btnIso").classList.add("active");
+    document.getElementById("btnPixel").classList.remove("active");
+    const vc = document.getElementById("isoViewControls");
+    if (vc) vc.style.display = "inline-flex";
+  }
 }
 
 function toggleAudio() {
