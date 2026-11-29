@@ -32,7 +32,7 @@ if BASE_DIR not in sys.path:
 from vo_data import (  # noqa: E402
     VO_WORKFLOW_IDS,
     enrich_agents_with_n8n,
-    fetch_github_issues,
+    fetch_github_issues_cached,
     http_json,
     load_agents,
     parse_cases_from_issues,
@@ -69,7 +69,7 @@ DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "data", "virtual_offi
 BACKUP_DIR = os.environ.get("BACKUP_DIR", "/home/ubuntu/backups/virtual-office")
 
 _CACHE_LOCK = threading.Lock()
-_GITHUB_CACHE = {"ts": 0.0, "issues": []}
+_GITHUB_CACHE = {"ts": 0.0, "issues": [], "etag": ""}
 _FREETIER_CACHE = {"ts": 0.0, "data": {}}
 _RATE_LIMITS = {}
 
@@ -116,6 +116,21 @@ def init_db():
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 layout_json TEXT NOT NULL,
                 updated_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS portal_cases (
+                case_id TEXT PRIMARY KEY,
+                client_name TEXT NOT NULL,
+                contact TEXT DEFAULT '',
+                service_type TEXT DEFAULT 'Marketing + AI Automation',
+                budget TEXT DEFAULT 'TBD',
+                timeline TEXT DEFAULT 'TBD',
+                scope TEXT DEFAULT '',
+                status TEXT DEFAULT 'Awaiting CEO Approval',
+                created_at TEXT NOT NULL
             )
             """
         )
@@ -229,6 +244,90 @@ def db_delete_client(cid):
         cur = conn.execute("DELETE FROM clients WHERE id=?", (int(cid),))
         conn.commit()
         return cur.rowcount > 0
+
+
+def _portal_row_to_case(row):
+    cid = row["case_id"]
+    tok = portal_token(cid)
+    return {
+        "caseId": cid,
+        "clientName": row["client_name"],
+        "contact": row["contact"],
+        "serviceType": row["service_type"],
+        "budget": row["budget"],
+        "timeline": row["timeline"],
+        "scope": row["scope"],
+        "status": row["status"] or "Awaiting CEO Approval",
+        "currentStage": "1. Intake (Awaiting Gate 1)",
+        "progressPct": 12,
+        "completedStages": ["intake"],
+        "stageList": [
+            {
+                "stage": "intake",
+                "stageLabel": "1. Intake",
+                "issueNumber": "Pending Sync",
+                "title": f"New Client Case: {cid} - {row['client_name']}",
+                "state": "open",
+                "labels": ["client-intake"],
+                "comments": 0,
+                "htmlUrl": "",
+                "createdAt": row["created_at"],
+                "body": f"Service Track: {row['service_type']}\nBudget: {row['budget']}\nTimeline: {row['timeline']}\nScope: {row['scope']}",
+            }
+        ],
+        "portalPath": f"/portal/{cid}?t={tok}",
+        "portalUrl": f"https://n8n.alsakronline.com/portal/{cid}?t={tok}",
+        "createdAt": row["created_at"],
+        "updatedAt": row["created_at"],
+        "syncing": True,
+    }
+
+
+def db_upsert_portal_case(case_id, client_name, contact="", service_type="Marketing + AI Automation", budget="TBD", timeline="TBD", scope="", status="Awaiting CEO Approval"):
+    cid = str(case_id or "").strip()
+    if not cid:
+        return None
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute(
+            """
+            INSERT INTO portal_cases (case_id, client_name, contact, service_type, budget, timeline, scope, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(case_id) DO UPDATE SET
+                client_name=excluded.client_name,
+                contact=excluded.contact,
+                service_type=excluded.service_type,
+                budget=excluded.budget,
+                timeline=excluded.timeline,
+                scope=excluded.scope,
+                status=excluded.status
+            """,
+            (
+                cid,
+                str(client_name or "Client").strip(),
+                str(contact or ""),
+                str(service_type or "Marketing + AI Automation"),
+                str(budget or "TBD"),
+                str(timeline or "TBD"),
+                str(scope or ""),
+                str(status or "Awaiting CEO Approval"),
+                now,
+            ),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM portal_cases WHERE case_id=?", (cid,)).fetchone()
+        return _portal_row_to_case(row) if row else None
+
+
+def db_get_portal_case(case_id):
+    cid = str(case_id or "").strip()
+    if not cid:
+        return None
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM portal_cases WHERE case_id=?", (cid,)).fetchone()
+        return _portal_row_to_case(row) if row else None
 
 
 def get_oci_metrics():
@@ -399,14 +498,21 @@ def get_free_tier_status(n8n_execs_today=0, force=False):
 def get_cached_github_issues(force=False):
     now = time.time()
     with _CACHE_LOCK:
-        if not force and (now - _GITHUB_CACHE["ts"] < 120) and _GITHUB_CACHE["issues"]:
-            return _GITHUB_CACHE["issues"]
+        cached_issues = _GITHUB_CACHE["issues"]
+        cached_etag = _GITHUB_CACHE.get("etag", "")
+        if not force and (now - _GITHUB_CACHE["ts"] < 120) and cached_issues:
+            return cached_issues
     try:
-        issues = fetch_github_issues(GITHUB_REPO, GITHUB_TOKEN, state="all", per_page=100)
+        issues, new_etag, not_modified = fetch_github_issues_cached(
+            GITHUB_REPO, GITHUB_TOKEN, state="all", per_page=100, etag=cached_etag
+        )
         with _CACHE_LOCK:
             _GITHUB_CACHE["ts"] = now
-            _GITHUB_CACHE["issues"] = issues
-        return issues
+            if not not_modified and issues is not None:
+                _GITHUB_CACHE["issues"] = issues
+            if new_etag:
+                _GITHUB_CACHE["etag"] = new_etag
+            return _GITHUB_CACHE["issues"]
     except Exception:
         with _CACHE_LOCK:
             return _GITHUB_CACHE["issues"]
@@ -728,14 +834,27 @@ def render_client_portal_html(cs):
         for k, lbl in milestones
     )
     pct = int(cs.get("progressPct") or 0)
+    cid = cs.get("caseId", "")
+    tok = portal_token(cid)
+    refresh_url = f"/portal/{quote(str(cid))}?t={quote(tok)}&refresh=1"
+    is_syncing = bool(cs.get("syncing"))
+    meta_refresh = '<meta http-equiv="refresh" content="8"/>' if is_syncing else ""
+    sync_badge = (
+        '<span class="sync-badge">● Syncing live pipeline status…</span>'
+        if is_syncing else ""
+    )
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>{meta_refresh}
 <title>{html.escape(cs.get('clientName', 'Client'))} — Project Portal | Al Sakr Virtual Office</title>
 <style>
   body {{ margin: 0; font-family: Inter, system-ui, sans-serif; background: #070b14; color: #eef2ff; padding: 28px 16px; }}
   .wrap {{ max-width: 720px; margin: 0 auto; background: #121b30; border: 1px solid #243356; border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }}
+  .top-row {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }}
   .brand {{ color: #60a5fa; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }}
-  h1 {{ margin: 6px 0 4px; font-size: 1.45rem; }}
+  .refresh-btn {{ background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.45); border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; text-decoration: none; cursor: pointer; }}
+  .refresh-btn:hover {{ background: rgba(59,130,246,0.28); color: #fff; }}
+  .sync-badge {{ display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: rgba(245,158,11,0.14); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }}
+  h1 {{ margin: 8px 0 4px; font-size: 1.45rem; }}
   .muted {{ color: #94a3b8; font-size: 0.88rem; }}
   .bar {{ height: 10px; background: #090e1a; border-radius: 999px; overflow: hidden; margin: 16px 0; border: 1px solid #243356; }}
   .fill {{ height: 100%; width: {pct}%; background: linear-gradient(90deg, #3b82f6, #10b981); }}
@@ -745,9 +864,13 @@ def render_client_portal_html(cs):
   .summary {{ margin-top: 18px; padding: 14px; border-radius: 10px; background: #0b1120; border: 1px solid #243356; }}
 </style></head><body>
 <div class="wrap">
-  <div class="brand">Al Sakr Virtual Office · Live Client Status Portal</div>
+  <div class="top-row">
+    <div class="brand">Al Sakr Virtual Office · Live Client Status Portal</div>
+    <a class="refresh-btn" href="{html.escape(refresh_url)}">↻ Refresh Status</a>
+  </div>
+  {sync_badge}
   <h1>{html.escape(cs.get('clientName', 'Client Project'))}</h1>
-  <div class="muted">Case ID: <strong>{html.escape(cs.get('caseId', ''))}</strong> · Current Stage: <strong>{html.escape(cs.get('currentStage', ''))}</strong> ({pct}%)</div>
+  <div class="muted">Case ID: <strong>{html.escape(cid)}</strong> · Current Stage: <strong>{html.escape(cs.get('currentStage', ''))}</strong> ({pct}%)</div>
   <div class="bar"><div class="fill"></div></div>
   <div class="summary">
     <div><strong>Service Track:</strong> {html.escape(cs.get('serviceType') or 'Marketing + AI Automation')}</div>
@@ -801,6 +924,16 @@ def handle_public_intake(payload, client_ip=""):
     }
     try:
         db_upsert_client(crm_row)
+        db_upsert_portal_case(
+            case_id=case_id,
+            client_name=display_name,
+            contact=contact,
+            service_type=service_type,
+            budget=budget,
+            timeline=timeline,
+            scope=scope,
+            status="Awaiting CEO Approval",
+        )
     except Exception as e:
         return 500, {"ok": False, "error": f"Failed to save client: {e}"}
 
@@ -983,6 +1116,17 @@ def build_overview(force_refresh=False):
     }
 
 
+def _find_case_with_fallback(case_id, force=False):
+    ov = build_overview(force_refresh=force)
+    cs = next((c for c in ov["cases"] if c.get("caseId") == case_id), None)
+    if not cs and not force:
+        ov = build_overview(force_refresh=True)
+        cs = next((c for c in ov["cases"] if c.get("caseId") == case_id), None)
+    if not cs:
+        cs = db_get_portal_case(case_id)
+    return cs
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     server_version = "VirtualOfficeDashboard/1.0"
 
@@ -1072,14 +1216,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/agents":
             ov = build_overview(force_refresh=force)
             return self._send_json(200, {"agents": ov["agents"]})
-        if path == "/start/api/intake":
-            st, resp = handle_public_intake(payload, client_ip=self._client_ip())
-            return self._send_json(st, resp)
-
-        if path == "/start/api/consult":
-            st, resp = handle_public_consult(payload, client_ip=self._client_ip())
-            return self._send_json(st, resp)
-
         if path == "/api/clients":
             ov = build_overview(force_refresh=force)
             return self._send_json(200, {"clients": ov["clients"], "cases": ov["cases"]})
@@ -1089,8 +1225,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._send_json(200, {"approvals": fetch_live_waiting_approvals()})
         if path.startswith("/api/cases/") and path.endswith("/report.html"):
             case_id = path[len("/api/cases/"):-len("/report.html")].strip("/")
-            ov = build_overview(force_refresh=force)
-            cs = next((c for c in ov["cases"] if c.get("caseId") == case_id), None)
+            cs = _find_case_with_fallback(case_id, force=force)
             if not cs:
                 return self._send_html(404, "<h1>Case not found</h1>")
             return self._send_html(200, render_case_report_html(cs))
@@ -1100,8 +1235,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             expected = portal_token(case_id)
             if not case_id or not tok or not hmac.compare_digest(tok, expected):
                 return self._send_html(403, "<h2>Access Denied</h2><p>Valid client portal token required.</p>")
-            ov = build_overview(force_refresh=force)
-            cs = next((c for c in ov["cases"] if c.get("caseId") == case_id), None)
+            cs = _find_case_with_fallback(case_id, force=force)
             if not cs:
                 return self._send_html(404, "<h2>Project not found</h2>")
             return self._send_html(200, render_client_portal_html(cs))
@@ -1131,8 +1265,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             launched = None
             if payload.get("launchCase"):
                 try:
+                    cid_hint = str(payload.get("caseId") or "").strip()
+                    if cid_hint:
+                        db_upsert_portal_case(
+                            case_id=cid_hint,
+                            client_name=client["client_name"],
+                            contact=client["contact"],
+                            service_type=client["service_type"],
+                            budget=client["budget"],
+                            timeline=client["timeline"],
+                            scope=client["scope"] or payload.get("scope") or "",
+                        )
                     intake_payload = {
-                        "caseId": payload.get("caseId") or "",
+                        "caseId": cid_hint,
                         "clientName": client["client_name"],
                         "scope": client["scope"] or payload.get("scope") or "Marketing & AI Automation",
                         "budget": client["budget"] or "TBD",
@@ -1151,6 +1296,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/cases/launch":
             try:
                 db_upsert_client(payload)
+                if payload.get("caseId"):
+                    db_upsert_portal_case(
+                        case_id=payload.get("caseId"),
+                        client_name=payload.get("clientName") or payload.get("client_name") or "Client",
+                        contact=payload.get("contact") or "",
+                        service_type=payload.get("serviceType") or "Marketing + AI Automation",
+                        budget=payload.get("budget") or "TBD",
+                        timeline=payload.get("timeline") or "TBD",
+                        scope=payload.get("scope") or "",
+                    )
             except Exception:
                 pass
             try:

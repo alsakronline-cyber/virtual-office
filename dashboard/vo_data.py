@@ -242,6 +242,31 @@ def fetch_github_issues(repo, token="", state="all", per_page=100):
     return [i for i in issues if "pull_request" not in i]
 
 
+def fetch_github_issues_cached(repo, token="", state="all", per_page=100, etag=""):
+    """Fetch GitHub issues with optional ETag conditional check (304 costs 0 rate-limit quota)."""
+    url = f"https://api.github.com/repos/{repo}/issues?state={state}&per_page={per_page}&sort=created&direction=desc"
+    headers = {
+        "User-Agent": "VirtualOfficeDashboard/1.0",
+        "Accept": "application/vnd.github.v3+json",
+    }
+    if token:
+        headers["Authorization"] = f"token {token}"
+    if etag:
+        headers["If-None-Match"] = etag
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8")
+            issues = json.loads(raw) if raw else []
+            new_etag = resp.headers.get("ETag", "")
+            filtered = [i for i in issues if "pull_request" not in i] if isinstance(issues, list) else []
+            return filtered, new_etag, False
+    except urllib.error.HTTPError as e:
+        if e.code == 304:
+            return None, etag, True
+        raise
+
+
 def _extract_field(body, label):
     m = re.search(rf"^{re.escape(label)}:\s*(.+)$", body or "", re.MULTILINE | re.IGNORECASE)
     return m.group(1).strip() if m else ""
