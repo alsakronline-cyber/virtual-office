@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Al Sakr Online — Steady Social Templates & Draft Approval Board (C-20261130-801)</title>
+<style>
+  :root {
+    --blue: #0A3D91;
+    --navy: #061B40;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --bg: #0b1120;
+    --card: #121b30;
+    --border: #243356;
+    --text: #eef2ff;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px 60px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(135deg, var(--navy), var(--blue)); padding: 22px 26px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.14); margin-bottom: 24px; }
+  h1 { margin: 0 0 6px; font-size: 1.45rem; }
+  .sub { color: #cbd5e1; font-size: 0.9rem; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  .btn.active { background: var(--green); border-color: var(--green); color: #052e16; }
+  .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .pill.pending { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+  .sec-title { margin: 30px 0 14px; font-size: 1.15rem; border-left: 4px solid var(--blue); padding-left: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+  /* Steady Al Sakr Social Card Mockup */
+  .post-mock { background: #fff; color: #0f172a; border-radius: 14px; overflow: hidden; border: 2px solid var(--blue); box-shadow: 0 14px 36px rgba(0,0,0,0.4); display: flex; flex-direction: column; }
+  .pm-top { background: var(--blue); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pm-brand { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.03em; }
+  .pm-stock { background: var(--green); color: #052e16; font-weight: 800; font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; }
+  .pm-stage { height: 210px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 14px; position: relative; border-bottom: 1px solid #e2e8f0; }
+  .pm-stage img { max-height: 180px; max-width: 90%; object-fit: contain; }
+  .pm-tpl { position: absolute; left: 10px; bottom: 10px; background: var(--navy); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .pm-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .pm-sku { font-family: ui-monospace, Consolas, monospace; background: #e2e8f0; color: var(--navy); font-weight: 700; font-size: 0.76rem; padding: 4px 8px; border-radius: 6px; align-self: flex-start; }
+  .pm-title { font-weight: 800; font-size: 1rem; color: var(--navy); }
+  .pm-caption { font-size: 0.83rem; line-height: 1.5; color: #334155; background: #f1f5f9; padding: 10px; border-radius: 8px; }
+  .pm-foot { background: var(--navy); color: #e2e8f0; padding: 10px 14px; font-size: 0.76rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pm-foot a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); font-size: 0.84rem; }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: rgba(10,61,145,0.45); color: #bfdbfe; font-weight: 700; }
+  .ar-block { display: none; direction: rtl; text-align: right; }
+  body.lang-ar .en-block { display: none; }
+  body.lang-ar .ar-block { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Al Sakr Online — Steady Social Templates &amp; Approval Board</h1>
+      <div class="sub">Session <strong>C-20261130-801</strong> · Live In-Stock SKUs from <code>alsakronline.com</code> · Brand Blue <code>#0A3D91</code></div>
+    </div>
+    <div class="controls">
+      <span class="pill pending">AWAITING CEO APPROVAL · ZERO AUTO-POSTING</span>
+      <button class="btn active" id="btnEn" onclick="setLang('en')">English Preview</button>
+      <button class="btn" id="btnAr" onclick="setLang('ar')">معاينة عربية</button>
+    </div>
+  </header>
+
+  <h2 class="sec-title">1. Steady Post Template Mockups (Using Verified In-Stock Photos)</h2>
+  <div class="grid">
+    <div class="post-mock">
+      <div class="pm-top"><span class="pm-brand">AL SAKR ONLINE · SICK AG</span><span class="pm-stock">● IN STOCK · EGYPT</span></div>
+      <div class="pm-stage">
+        <img src="https://alsakronline.com/wp-content/uploads/2025/02/IME18-08BPSZC0S.png" alt="SICK IME18-08BPSZC0S"/>
+        <span class="pm-tpl">POST-01 · TPL-P1</span>
+      </div>
+      <div class="pm-body">
+        <span class="pm-sku">IME18-08BPSZC0S (1040966)</span>
+        <div class="pm-title">SICK Proximity Sensor — Same-Day Dispatch</div>
+        <div class="pm-caption en-block">Production line paused by a failed sensor? Genuine SICK IME18-08BPSZC0S + M12 cable DOS-1204-W ready on shelf in Egypt.</div>
+        <div class="pm-caption ar-block">خط الإنتاج واقف بسبب حساس؟ حساس التقارب الأصلي SICK IME18-08BPSZC0S متوفر الآن بمخازننا مع الكونكتور DOS-1204-W وجاهز للشحن الفوري.</div>
+      </div>
+      <div class="pm-foot"><span>alsakronline.com</span><a href="https://alsakronline.com/product/sick-ime18-08bpszc0s/" target="_blank">View Product ↗</a></div>
+    </div>
+
+    <div class="post-mock">
+      <div class="pm-top"><span class="pm-brand">AL SAKR ONLINE · SIEMENS</span><span class="pm-stock">● IN STOCK · EGYPT</span></div>
+      <div class="pm-stage">
+        <img src="https://alsakronline.com/wp-content/uploads/2025/02/6ES7214-1AG40-0XB0.webp" alt="SIEMENS S7-1200 CPU 1214C"/>
+        <span class="pm-tpl">POST-02 · TPL-P2 Carousel</span>
+      </div>
+      <div class="pm-body">
+        <span class="pm-sku">6ES7214-1AG40-0XB0</span>
+        <div class="pm-title">SIMATIC S7-1200 CPU 1214C (14 DI / 10 DO)</div>
+        <div class="pm-caption en-block">Skip 6-week customs waits. Genuine SIEMENS CPU 1214C, 1212C &amp; SINAMICS BOP-2 stocked in Egypt for panel builders.</div>
+        <div class="pm-caption ar-block">وفر انتظار ٦ أسابيع للاستيراد: وحدة التحكم SIEMENS S7-1200 CPU 1214C الأصلية متوفرة الآن مع وحدات 1212C و لوحة BOP-2.</div>
+      </div>
+      <div class="pm-foot"><span>alsakronline.com</span><a href="https://alsakronline.com/product/siemens-6es7214-1ag40-0xb0/" target="_blank">View Product ↗</a></div>
+    </div>
+
+    <div class="post-mock">
+      <div class="pm-top"><span class="pm-brand">AL SAKR ONLINE · SCHNEIDER</span><span class="pm-stock">● IN STOCK · EGYPT</span></div>
+      <div class="pm-stage">
+        <img src="https://alsakronline.com/wp-content/uploads/2025/02/ATV320u75N4c.webp" alt="Schneider ATV320U75N4C"/>
+        <span class="pm-tpl">POST-03 · TPL-P1</span>
+      </div>
+      <div class="pm-body">
+        <span class="pm-sku">ATV320U75N4C · 7.5 kW</span>
+        <div class="pm-title">Altivar Machine 380–500V Compact Drive</div>
+        <div class="pm-caption en-block">Built for packaging, conveyors &amp; OEM machines. Also in stock: 15 kW (ATV320D15N4C) &amp; 1.5 kW (ATV12HU15M2).</div>
+        <div class="pm-caption ar-block">انفرتر شنايدر ATV320 بقدرة 7.5 كيلووات 3 فاز مدمج للوحات وماكينات التعبئة — متوفر أيضاً بقدرات 1.5 و 15 كيلووات.</div>
+      </div>
+      <div class="pm-foot"><span>alsakronline.com</span><a href="https://alsakronline.com/product/schneider-electric-atv320u75n4c/" target="_blank">View Product ↗</a></div>
+    </div>
+
+    <div class="post-mock">
+      <div class="pm-top"><span class="pm-brand">AL SAKR ONLINE · ABB DRIVES</span><span class="pm-stock">● IN STOCK · EGYPT</span></div>
+      <div class="pm-stage">
+        <img src="https://alsakronline.com/wp-content/uploads/2025/02/ACS580-01-02A7-4J400-600x600.webp" alt="ABB ACS580"/>
+        <span class="pm-tpl">POST-04 · TPL-P3 Compare</span>
+      </div>
+      <div class="pm-body">
+        <span class="pm-sku">ACS580 (0.75 kW → 200 kW)</span>
+        <div class="pm-title">ABB AC Drives From 0.37 kW to 250 kW</div>
+        <div class="pm-caption en-block">Light pump or 200 kW industrial compressor? Genuine ABB ACS580 &amp; ACS880 drives stocked across power ratings.</div>
+        <div class="pm-caption ar-block">من 0.37 كيلووات حتى 250 كيلووات — سلسلة انفرترات ABB ACS580 و ACS880 متوفرة في المخزن للتوريد السريع.</div>
+      </div>
+      <div class="pm-foot"><span>alsakronline.com</span><a href="https://alsakronline.com/product/abb-acs580-5/" target="_blank">View Product ↗</a></div>
+    </div>
+
+    <div class="post-mock">
+      <div class="pm-top"><span class="pm-brand">AL SAKR ONLINE · HMI PANELS</span><span class="pm-stock">● IN STOCK · EGYPT</span></div>
+      <div class="pm-stage">
+        <img src="https://alsakronline.com/wp-content/uploads/2025/10/HMIGXU5512-600x600.png" alt="Schneider HMIGXU5512"/>
+        <span class="pm-tpl">POST-05 · TPL-P3 Compare</span>
+      </div>
+      <div class="pm-body">
+        <span class="pm-sku">HMIGXU5512 &amp; 6AV2123-2DB03-0AX0</span>
+        <div class="pm-title">10.1" Schneider &amp; SIEMENS Industrial HMIs</div>
+        <div class="pm-caption en-block">Keep operators running: 10.1" widescreen Schneider HMI (2 Serial + Ethernet) &amp; SIEMENS HMI panels on shelf.</div>
+        <div class="pm-caption ar-block">شاشة ماكينة اتحرقت؟ شاشات Schneider 10.1 بوصة و SIEMENS HMI متوفرة أصلية للتشغيل الفوري دون توقف الخط.</div>
+      </div>
+      <div class="pm-foot"><span>alsakronline.com</span><a href="https://alsakronline.com/product/schneider-electric-hmigxu5512/" target="_blank">View Product ↗</a></div>
+    </div>
+
+    <div class="post-mock">
+      <div class="pm-top"><span class="pm-brand">AL SAKR ONLINE · SANYO DENKI</span><span class="pm-stock">● IN STOCK · EGYPT</span></div>
+      <div class="pm-stage">
+        <img src="https://alsakronline.com/wp-content/uploads/2025/02/SERVOAMPLIFIER-RS3A03A0AL0W00.jpg" alt="Sanyo Denki Servo Amplifier"/>
+        <span class="pm-tpl">VID-04 · TPL-V2 45s Video</span>
+      </div>
+      <div class="pm-body">
+        <span class="pm-sku">RS3A03A0AL0W00 + TTM-i4N-R-AB</span>
+        <div class="pm-title">Packaging Line Servo, Sensors &amp; Thermal Control</div>
+        <div class="pm-caption en-block">45s engineer breakdown uniting Sanyo Denki Servo + SICK LFV200/GL6 + TOHO temperature controllers.</div>
+        <div class="pm-caption ar-block">فيديو هندسي 45 ثانية لخطوط التعبئة: سيرفو Sanyo Denki مع حساسات SICK ومنظمات حرارة TOHO كلها في مخزن واحد.</div>
+      </div>
+      <div class="pm-foot"><span>alsakronline.com</span><a href="https://alsakronline.com/product/sanyo-denki-rs3a03a0al0w00/" target="_blank">View Product ↗</a></div>
+    </div>
+  </div>
+
+  <h2 class="sec-title">2. Draft 2-Week Scheduling Matrix (Pending CEO Approval)</h2>
+  <table>
+    <thead>
+      <tr><th>Slot</th><th>Day / Cairo Time</th><th>Asset &amp; Template</th><th>Verified In-Stock SKU</th><th>Platforms</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>W1 Sun · 11:00</td><td>POST-01 (<code>TPL-P1</code>)</td><td>SICK <code>IME18-08BPSZC0S</code></td><td>FB, IG</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>2</td><td>W1 Mon · 13:00</td><td>VID-01 (<code>TPL-V1 20s</code>)</td><td>SICK <code>IME18-08BPSZC0S</code> + <code>DOS-1204-W</code></td><td>TikTok, IG Reels, YT Shorts, FB</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>3</td><td>W1 Tue · 10:30</td><td>POST-02 (<code>TPL-P2 4-Slide</code>)</td><td>SIEMENS <code>6ES7214-1AG40-0XB0</code></td><td>LinkedIn, FB, IG</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>4</td><td>W1 Wed · 14:00</td><td>POST-03 (<code>TPL-P1</code>)</td><td>Schneider <code>ATV320U75N4C</code> (7.5 kW)</td><td>FB, IG, LinkedIn</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>5</td><td>W1 Thu · 15:00</td><td>VID-02 (<code>TPL-V2 45s</code>)</td><td>SIEMENS S7-1200 + <code>SINAMICS BOP-2</code></td><td>YouTube, LinkedIn, FB/IG Reels</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>6</td><td>W2 Sun · 11:00</td><td>POST-04 (<code>TPL-P3 Compare</code>)</td><td>ABB <code>ACS580</code> (0.75 kW &amp; 200 kW)</td><td>LinkedIn, FB</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>7</td><td>W2 Mon · 13:30</td><td>VID-03 (<code>TPL-V1 20s</code>)</td><td>Schneider <code>ATV320</code> vs ABB <code>ACS580</code></td><td>TikTok, IG Reels, YT Shorts, FB</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>8</td><td>W2 Tue · 11:30</td><td>POST-05 (<code>TPL-P3 Compare</code>)</td><td><code>HMIGXU5512</code> vs <code>6AV2123-2DB03-0AX0</code></td><td>LinkedIn, FB, IG</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>9</td><td>W2 Wed · 12:00</td><td>POST-06 (<code>TPL-P2 4-Slide</code>)</td><td>SICK <code>LFV200</code> + <code>GL6</code> + TOHO <code>TTM-i4N</code></td><td>FB, IG, LinkedIn</td><td><span class="pill pending">Pending Approval</span></td></tr>
+      <tr><td>10</td><td>W2 Thu · 16:00</td><td>VID-04 (<code>TPL-V2 45s</code>)</td><td>Sanyo Denki <code>RS3A03A0AL0W00</code> Bundle</td><td>YouTube, LinkedIn, TikTok, IG</td><td><span class="pill pending">Pending Approval</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<script>
+function setLang(l) {
+  document.body.classList.toggle("lang-ar", l === "ar");
+  document.getElementById("btnEn").classList.toggle("active", l === "en");
+  document.getElementById("btnAr").classList.toggle("active", l === "ar");
+}
+</script>
+</body>
+</html>
