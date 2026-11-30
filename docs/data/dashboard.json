@@ -1,24 +1,24 @@
 {
   "mode": "snapshot",
-  "generatedAt": "2026-11-29T17:26:12.791043+00:00",
+  "generatedAt": "2026-11-30T21:57:17.757100+00:00",
   "repo": "alsakronline-cyber/virtual-office",
   "n8nUrl": "https://n8n.alsakronline.com",
   "oci": {
     "cpuCores": 4,
-    "load1": 3.77,
-    "cpuPct": 94.2,
+    "load1": 4.58,
+    "cpuPct": 100.0,
     "memTotalGb": 23.4,
-    "memUsedGb": 11.2,
-    "memPct": 47.8,
+    "memUsedGb": 13.1,
+    "memPct": 56.1,
     "diskTotalGb": 96.7,
-    "diskUsedGb": 66.8,
-    "diskFreeGb": 29.9,
-    "diskPct": 69.0,
-    "uptimeDays": 144.9
+    "diskUsedGb": 72.6,
+    "diskFreeGb": 24.1,
+    "diskPct": 75.1,
+    "uptimeDays": 146.1
   },
   "freeTier": {
     "allowed": true,
-    "n8nExecutionsToday": 131,
+    "n8nExecutionsToday": 60,
     "n8nLimit": 500,
     "n8nThreshold": 450,
     "flowCreditsToday": 0,
@@ -29,12 +29,12 @@
   "kpis": {
     "activeWorkflows": 16,
     "totalWorkflows": 16,
-    "totalClients": 1,
-    "totalCases": 1,
-    "activeCases": 1,
-    "closedCases": 0,
-    "pendingApprovals": 1,
-    "openFlowJobs": 0,
+    "totalClients": 2,
+    "totalCases": 3,
+    "activeCases": 2,
+    "closedCases": 1,
+    "pendingApprovals": 2,
+    "openFlowJobs": 1,
     "monthlyCostUsd": 0.0
   },
   "workflows": [
@@ -108,13 +108,13 @@
       "id": "research-workflow",
       "name": "Research Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T22:01:01.758Z"
+      "updatedAt": "2026-11-29T19:38:33.143Z"
     },
     {
       "id": "strategy-workflow",
       "name": "Strategy Workflow",
       "active": true,
-      "updatedAt": "2026-11-28T22:00:25.204Z"
+      "updatedAt": "2026-11-29T19:38:33.280Z"
     },
     {
       "id": "task-planning-workflow",
@@ -185,10 +185,10 @@
         "row": 0
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
+      "runsToday": 1,
       "totalRuns": 3,
       "successRate": 100,
-      "lastRunAt": "2026-11-28T12:57:35.110Z",
+      "lastRunAt": "2026-11-30T11:50:08.620Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -249,10 +249,10 @@
         "row": 0
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 5,
+      "runsToday": 2,
+      "totalRuns": 4,
       "successRate": 100,
-      "lastRunAt": "2026-11-28T12:59:23.256Z",
+      "lastRunAt": "2026-11-30T11:55:15.308Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -319,10 +319,10 @@
         "row": 0
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 14,
-      "totalRuns": 88,
+      "runsToday": 24,
+      "totalRuns": 74,
       "successRate": 100,
-      "lastRunAt": "2026-11-29T14:22:53.814Z",
+      "lastRunAt": "2026-11-30T13:37:23.832Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -389,10 +389,10 @@
         "row": 1
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 3,
-      "successRate": 67,
-      "lastRunAt": "2026-11-28T12:58:36.842Z",
+      "runsToday": 1,
+      "totalRuns": 1,
+      "successRate": 100,
+      "lastRunAt": "2026-11-30T11:54:33.944Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -444,10 +444,10 @@
         "row": 1
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
+      "runsToday": 1,
       "totalRuns": 3,
       "successRate": 100,
-      "lastRunAt": "2026-11-28T12:57:09.096Z",
+      "lastRunAt": "2026-11-30T11:49:18.947Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -502,10 +502,10 @@
         "row": 1
       },
       "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 6,
+      "runsToday": 3,
+      "totalRuns": 4,
       "successRate": 100,
-      "lastRunAt": "2026-11-28T22:01:33.769Z",
+      "lastRunAt": "2026-11-30T11:56:08.844Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -527,6 +527,539 @@
     }
   ],
   "clients": [
+    {
+      "crmId": 2,
+      "clientName": "Mohamed (Al Sakr)",
+      "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "2-Week Launch Sprint (Ongoing Schedule)",
+      "scope": "New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/",
+      "tier": "Standard",
+      "status": "Active",
+      "notes": "",
+      "mediaNeeded": true,
+      "mediaBrief": "Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com",
+      "createdAt": "2026-11-30T11:46:19.505024+00:00",
+      "updatedAt": "2026-11-30T13:36:43.334294+00:00",
+      "source": "crm+github",
+      "cases": [
+        {
+          "caseId": "C-20261130-801",
+          "clientName": "Mohamed (Al Sakr)",
+          "serviceType": "Marketing + AI Automation",
+          "budget": "$500 - $1,500 (Starter Sprint)",
+          "timeline": "2-Week Launch Sprint (Ongoing Schedule)",
+          "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+          "scope": "New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/",
+          "mediaNeeded": true,
+          "mediaBrief": "Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com",
+          "mediaStatus": "",
+          "qaScore": null,
+          "aiStatus": "",
+          "createdAt": "2026-11-30T13:36:44Z",
+          "updatedAt": "2026-11-30T13:36:45Z",
+          "stages": {
+            "gate1": {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 62,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+              "createdAt": "2026-11-30T13:36:45Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            "intake": {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 61,
+              "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
+              "createdAt": "2026-11-30T13:36:44Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            }
+          },
+          "stageList": [
+            {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 61,
+              "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
+              "createdAt": "2026-11-30T13:36:44Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            },
+            {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 62,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+              "createdAt": "2026-11-30T13:36:45Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            }
+          ],
+          "completedStages": [
+            "intake",
+            "gate1"
+          ],
+          "progressPct": 17,
+          "currentStage": "Gate 1 (Budget)",
+          "status": "Awaiting CEO Approval",
+          "portalPath": "/portal/C-20261130-801?t=46089323e099b4d8",
+          "portalUrl": "https://n8n.alsakronline.com/portal/C-20261130-801?t=46089323e099b4d8"
+        },
+        {
+          "caseId": "C-20261130-407",
+          "clientName": "Mohamed (Al Sakr)",
+          "serviceType": "Marketing + AI Automation",
+          "budget": "$500 - $1,500 (Starter Sprint)",
+          "timeline": "3-4 weeks (Standard)",
+          "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+          "scope": "Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media",
+          "mediaNeeded": true,
+          "mediaBrief": "from site and brand resources and videos on youtube — same site color",
+          "mediaStatus": "QUEUED_FOR_FLOW_MCP",
+          "qaScore": 85,
+          "aiStatus": "OK",
+          "createdAt": "2026-11-30T11:46:20Z",
+          "updatedAt": "2026-11-30T12:46:20Z",
+          "stages": {
+            "closed": {
+              "stage": "closed",
+              "stageLabel": "Closed",
+              "issueNumber": 60,
+              "title": "[CLOSED] Case C-20261130-407 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "closed"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/60",
+              "createdAt": "2026-11-30T12:46:20Z",
+              "body": "=== CASE CLOSED (ALL 3 CEO GATES APPROVED) ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nFinal Report: REP-C-20261130-407\nReport Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\nIntake Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\nClosed At: 2026-11-30T12:46:20.105Z\n\nStatus: CLOSED & DELIVERED"
+            },
+            "gate3": {
+              "stage": "gate3",
+              "stageLabel": "Gate 3 (Delivery)",
+              "issueNumber": 59,
+              "title": "[APPROVAL] Gate 3: Final Delivery & Publishing: C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/59",
+              "createdAt": "2026-11-30T11:56:23Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 3: Final Delivery & Publishing\nAction: approve-final-delivery\nPriority: critical\nRequested By: Reporting AI (FALLBACK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\n\nDescription:\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\nImpact:\nApproving closes the case and authorizes external delivery/publishing."
+            },
+            "report": {
+              "stage": "report",
+              "stageLabel": "8. Report",
+              "issueNumber": 58,
+              "title": "Final Report: REP-C-20261130-407 (Mohamed (Al Sakr)) - Awaiting CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "report"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/58",
+              "createdAt": "2026-11-30T11:56:22Z",
+              "body": "=== FINAL CLIENT REPORT (AI Status: FALLBACK) ===\nReport ID: REP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nQA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Executive Summary\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\n## Deliverables Ready\n- Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\n- Media Status: QUEUED_FOR_FLOW_MCP\n\n## KPI Highlights\n- The sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## Recommendations\n- Review deliverables and approve external delivery at Gate 3\n- Track KPIs over the first 14 days\n\n## Next Steps\n- CEO approves Gate 3 in Telegram\n- Close case and deliver package to client\n\nStatus: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING"
+            },
+            "analytics": {
+              "stage": "analytics",
+              "stageLabel": "7. Analytics",
+              "issueNumber": 57,
+              "title": "Analytics Report: A-C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "in-progress",
+                "analytics"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/57",
+              "createdAt": "2026-11-30T11:56:06Z",
+              "body": "=== Analytics & KPI Baseline (AI Status: OK) ===\nAnalytics ID: A-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nPeriod: Initial Delivery Baseline | QA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Summary\nThe sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## KPI Measurement Plan\n- **Qualified Leads Generated** — Target: 100+ qualified industrial leads in 4 weeks | Method: CRM-tracked leads scored >=70 via part-number intent signals and LinkedIn engagement thresholds\n- **Part-Number Keywords in Top 10** — Target: 25+ high-intent part-number keywords ranking in top 10 organic positions | Method: Weekly rank tracking via Ahrefs/SEMrush for targeted SKU/MPN keyword list\n- **Cost Per Qualified Lead** — Target: <$45 per qualified lead | Method: Total sprint spend (SEO content, LinkedIn ads, automation tools) divided by CRM-validated qualified leads\n- **Website Conversion Rate** — Target: 4.5% session-to-qualified-lead conversion rate | Method: GA4 events: part-number page views -> WhatsApp click / form submit -> CRM qualification\n\n## Tracking Events\n- `part_number_search`\n- `linkedin_inmail_sent`\n- `linkedin_reply_received`\n- `whatsapp_conversation_started`\n- `quote_request_submitted`\n- `lead_qualified_crm`\n\n## Baseline & ROI Outlook\nCurrent organic visibility shows only 3 part-number keywords in top 20 with zero in top 10; historical cost per lead from trade shows averages $180 with 6-week sales cycles.\nProjected 4x ROI within 8 weeks based on $45 CPL vs $180 baseline and 50% faster close rate from WhatsApp-enabled qualification."
+            },
+            "qa": {
+              "stage": "qa",
+              "stageLabel": "6. QA",
+              "issueNumber": 56,
+              "title": "QA Report: QA-C-20261130-407 (Mohamed (Al Sakr)) - 85/100 APPROVED",
+              "state": "open",
+              "labels": [
+                "qa"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/56",
+              "createdAt": "2026-11-30T11:55:46Z",
+              "body": "=== Quality Assurance Report (AI Status: FALLBACK) ===\nQA ID: QA-C-20261130-407 | Draft ID: D-C-20261130-407 | Case: C-20261130-407 (Revision: 0)\nClient: Mohamed (Al Sakr) | Draft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\n\n- **Quality Score:** 85/100\n- **Compliance Check:** PASS\n- **Verdict:** APPROVED\n\n## Summary\nDraft D-C-20261130-407 passed baseline compliance and quality checks.\n\n## Issues Found\n- None\n\n## Recommendations\n- Confirm final metrics placeholders with client before launch"
+            },
+            "flow-job": {
+              "stage": "flow-job",
+              "stageLabel": "Flow Media",
+              "issueNumber": 55,
+              "title": "[FLOW-JOB] C-20261130-407 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "google-flow-job",
+                "media"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/55",
+              "createdAt": "2026-11-30T11:55:14Z",
+              "body": "=== Google Flow MCP Job Spec ===\n\nCase ID: C-20261130-407\nDraft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\nEstimated Credits: 0/50\n\nRun locally with `python scripts/flow_mcp_bridge.py --dry-run`\n\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```"
+            },
+            "draft": {
+              "stage": "draft",
+              "stageLabel": "5. Draft",
+              "issueNumber": 54,
+              "title": "Draft: D-C-20261130-407 (Mohamed (Al Sakr)) - Needs QA Review",
+              "state": "open",
+              "labels": [
+                "draft",
+                "needs-qa"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/54",
+              "createdAt": "2026-11-30T11:55:13Z",
+              "body": "=== Draft Created (AI Status: OK) ===\nDraft ID: D-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nContent Type: strategic-sprint-proposal\n## Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\nVirtual Office proposes a focused 4-week sprint to accelerate qualified industrial lead flow for Al Sakr. The program centers on high-intent part-number SEO — targeting the exact SKUs and specifications your buyers search — combined with precision LinkedIn paid outreach to decision-makers in target verticals. We'll deploy Google Ads campaigns structured around your top 200 part-number keywords, aiming for top-10 positions and a measurable lift in organic traffic.\n\nSimultaneously, our team will build and launch AI-generated brand visuals aligned with your site's color palette and industrial aesthetic, ensuring consistent messaging across ads, landing pages, and outreach sequences. A WhatsApp automation layer will capture inbound inquiries instantly, route them to the right sales contact, and nurture prospects with pre-approved technical content — reducing response time from hours to minutes.\n\nWeek 1: Keyword mapping, campaign build, creative production, and WhatsApp flow configuration. Week 2: Launch paid campaigns, begin LinkedIn outreach sequences, publish first SEO-optimized part pages. Week 3: Optimize bids, audiences, and ad creative based on early performance data; expand keyword coverage. Week 4: Scale winning combinations, deliver lead list with qualification notes, and provide a handoff playbook for your sales team.\n\nSuccess metrics: 100+ marketing-qualified industrial leads, top-10 rankings for 200 target part-number keywords, and 30% organic traffic growth versus baseline. All deliverables include source files, campaign access, and a 30-day post-sprint support window.\n**Call to Action:** Schedule a 30-minute kickoff call this week to lock in keyword list, creative direction, and WhatsApp flow logic.\n**AI Disclosure:** AI-assisted draft prepared for human QA & CEO review.\n## Google Flow Media Handoff\nMedia Status: **QUEUED_FOR_FLOW_MCP** | Estimated Credits: 0/50 daily\nBrief: from site and brand resources and videos on youtube — same site color\nGuardrail Note: Within free-tier limits\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```\nNext step: AI QA & Compliance Specialist review"
+            },
+            "task-plan": {
+              "stage": "task-plan",
+              "stageLabel": "4. Task Plan",
+              "issueNumber": 53,
+              "title": "Task Plan: TP-C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "in-progress",
+                "task-plan"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/53",
+              "createdAt": "2026-11-30T11:54:31Z",
+              "body": "=== Task Plan (AI Status: OK) ===\nPlan ID: TP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nStrategy: S-C-20261130-407 | Timeline: 3-4 weeks (Standard)\n\n## Execution Summary\nExecute a 4-week sprint combining part-number SEO, Google Ads, LinkedIn paid outreach, AI-generated visuals, and WhatsApp automation to deliver 100+ qualified industrial leads for Al Sakr while achieving top-10 rankings for 200 keywords and 30% organic traffic growth.\n\n## Task Breakdown\n- [ ] **T1: Keyword Research & SEO Strategy for 200 High-Intent Part Numbers** — Owner: `analytics-specialist` | Deliverable: Validated keyword list with search volume, intent scores, and ranking difficulty | ETA: Week 1\n- [ ] **T2: On-Page SEO Optimization for Part-Number Landing Pages** — Owner: `content-specialist` | Deliverable: Optimized meta tags, schema markup, and content for 200 target pages | ETA: Week 1-2\n- [ ] **T3: Google Ads Campaign Setup for Part-Number Queries** — Owner: `automation-manager` | Deliverable: Live search campaigns with ad groups, negative keywords, and conversion tracking | ETA: Week 1\n- [ ] **T4: AI-Generated Brand Visuals Production** — Owner: `ai-ml-manager` | Deliverable: Approved visual asset library (hero images, carousel cards, WhatsApp templates) | ETA: Week 1-2\n- [ ] **T5: LinkedIn Sponsored Content & InMail Campaign Build** — Owner: `automation-manager` | Deliverable: Configured campaigns with audience targeting, ad creatives, and lead gen forms | ETA: Week 2\n- [ ] **T6: WhatsApp Business API Integration & Template Approval** — Owner: `automation-manager` | Deliverable: Connected WhatsApp Business account with approved message templates | ETA: Week 2\n- [ ] **T7: Lead Capture & Follow-Up Automation (WhatsApp + CRM)** — Owner: `automation-manager` | Deliverable: Automated flow: lead capture → qualification → nurture sequence → handoff | ETA: Week 2-3\n- [ ] **T8: Precision LinkedIn Outreach Automation** — Owner: `automation-manager` | Deliverable: Automated connection requests, InMail sequences, and engagement tracking for target accounts | ETA: Week 2-3\n- [ ] **T9: Performance Tracking Dashboard & Weekly Reporting** — Owner: `analytics-specialist` | Deliverable: Live dashboard (organic rankings, paid metrics, LinkedIn engagement, WhatsApp conversions, lead quality) | ETA: Week 1-4\n- [ ] **T10: Weekly Optimization & Scale Decisions** — Owner: `automation-manager` | Deliverable: Optimization log with bid adjustments, creative refreshes, audience expansions, and lead quality feedback | ETA: Week 2-4\n\n## Automation Hooks\n- seo-keyword-research\n- google-ads-setup\n- linkedin-campaign-build\n- ai-visual-generation\n- whatsapp-integration\n- lead-automation\n- performance-tracking\n\n## Dependencies\n- keyword-research-complete\n- visuals-approved\n- whatsapp-templates-approved\n- ads-approved\n\nNext step: AI Content Specialist Draft Creation"
+            },
+            "gate2": {
+              "stage": "gate2",
+              "stageLabel": "Gate 2 (Strategy)",
+              "issueNumber": 52,
+              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/52",
+              "createdAt": "2026-11-30T11:50:29Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/51\n\nDescription:\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+            },
+            "strategy": {
+              "stage": "strategy",
+              "stageLabel": "3. Strategy",
+              "issueNumber": 51,
+              "title": "Strategy: S-C-20261130-407 (Mohamed (Al Sakr)) - Pending CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "strategy"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/51",
+              "createdAt": "2026-11-30T11:50:28Z",
+              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard)\n\n## Executive Summary\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\n## Strategic Approach\nWe will optimize the website for high-intent part-number SEO and deploy targeted LinkedIn campaigns to reach industrial decision-makers in Egypt and North Africa. AI-generated visuals from existing brand assets will ensure consistent branding across all channels.\n\n## Objectives\n- Achieve top-10 rankings for 200 high-intent part-number keywords\n- Generate 100+ qualified B2B leads within 4 weeks\n- Increase organic traffic by 30% and LinkedIn engagement by 25%\n\n## Channels\n- LinkedIn Sponsored Content and InMail\n- Google Search (SEO) and Google Ads for part-number queries\n- WhatsApp Business API for lead capture and follow-up\n\n## Target KPIs\n- Number of qualified leads\n- Organic keyword rankings in top 10\n- Cost per qualified lead\n- Website conversion rate\n\n## Milestones\n- Complete SEO audit and on-page optimization for priority part numbers (Week 1)\n- Launch LinkedIn campaign with AI visuals and WhatsApp integration (Week 2)\n- Deliver performance report with lead count and ranking improvements (Week 4)\n\n## Budget Allocation\nAllocate $800 to LinkedIn sponsored campaigns targeting procurement managers and engineers, $400 to SEO tooling and content creation, and $300 to WhatsApp Business API setup and AI visual production.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+            },
+            "research": {
+              "stage": "research",
+              "stageLabel": "2. Research",
+              "issueNumber": 50,
+              "title": "Research: R-C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "research",
+                "in-progress"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/50",
+              "createdAt": "2026-11-30T11:50:06Z",
+              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/48 | Website Verified: https://alsakronline.com/\n\n## Verified Company Profile\nAl Sakr Online is an authorized distributor of industrial automation and packaging components in Egypt, offering 39,000+ products from brands like SICK, Siemens, Schneider Electric, ABB, and Sanyo Denki. Based in Egypt with 29+ years of experience, they serve B2B industrial clients across Egypt and North Africa through e-commerce, technical support, and fast delivery.\n\n## Market Overview\nThe industrial automation distribution market in Egypt and North Africa is driven by manufacturing, packaging, and process industries seeking reliable supply of genuine components. Authorized distributors provide value-added services like technical consultation, system integration, and local stock availability. Digital procurement and e-commerce adoption are accelerating among industrial buyers.\n\n## Target Audience\nIndustrial procurement managers, maintenance engineers, and automation system integrators in Egypt and North Africa who need genuine automation parts with fast delivery and technical support.\n\n## Competitor Landscape\n- RS Components Egypt\n- Farnell Middle East\n- Arabian Automation\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- Google Keyword Planner\n- Meta Business Suite\n\n## Key Opportunities\n- Leverage authorized distributor status for brand-specific SEO content targeting part numbers\n- Create technical video demos using existing YouTube assets for LinkedIn and Instagram Reels\n- Implement WhatsApp Business API for automated lead capture and quote follow-up\n\n## Key Risks\n- Limited budget ($500-1,500) may restrict paid ad reach for 100 qualified leads in 3-4 weeks\n- High competition from global distributors with larger digital marketing budgets\n\n## Recommended Focus\nPrioritize SEO optimization for high-intent part-number keywords and launch targeted LinkedIn campaigns to industrial decision-makers, using AI-generated visuals from existing brand assets to maintain consistent branding."
+            },
+            "gate1": {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 49,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/49",
+              "createdAt": "2026-11-30T11:46:21Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard) | Scope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            "intake": {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 48,
+              "title": "New Client Case: C-20261130-407 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/48",
+              "createdAt": "2026-11-30T11:46:20Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\nTimeline: 3-4 weeks (Standard)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — from site and brand resources and videos on youtube — same site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            }
+          },
+          "stageList": [
+            {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 48,
+              "title": "New Client Case: C-20261130-407 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/48",
+              "createdAt": "2026-11-30T11:46:20Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\nTimeline: 3-4 weeks (Standard)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — from site and brand resources and videos on youtube — same site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            },
+            {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 49,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/49",
+              "createdAt": "2026-11-30T11:46:21Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard) | Scope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            {
+              "stage": "research",
+              "stageLabel": "2. Research",
+              "issueNumber": 50,
+              "title": "Research: R-C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "research",
+                "in-progress"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/50",
+              "createdAt": "2026-11-30T11:50:06Z",
+              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/48 | Website Verified: https://alsakronline.com/\n\n## Verified Company Profile\nAl Sakr Online is an authorized distributor of industrial automation and packaging components in Egypt, offering 39,000+ products from brands like SICK, Siemens, Schneider Electric, ABB, and Sanyo Denki. Based in Egypt with 29+ years of experience, they serve B2B industrial clients across Egypt and North Africa through e-commerce, technical support, and fast delivery.\n\n## Market Overview\nThe industrial automation distribution market in Egypt and North Africa is driven by manufacturing, packaging, and process industries seeking reliable supply of genuine components. Authorized distributors provide value-added services like technical consultation, system integration, and local stock availability. Digital procurement and e-commerce adoption are accelerating among industrial buyers.\n\n## Target Audience\nIndustrial procurement managers, maintenance engineers, and automation system integrators in Egypt and North Africa who need genuine automation parts with fast delivery and technical support.\n\n## Competitor Landscape\n- RS Components Egypt\n- Farnell Middle East\n- Arabian Automation\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- Google Keyword Planner\n- Meta Business Suite\n\n## Key Opportunities\n- Leverage authorized distributor status for brand-specific SEO content targeting part numbers\n- Create technical video demos using existing YouTube assets for LinkedIn and Instagram Reels\n- Implement WhatsApp Business API for automated lead capture and quote follow-up\n\n## Key Risks\n- Limited budget ($500-1,500) may restrict paid ad reach for 100 qualified leads in 3-4 weeks\n- High competition from global distributors with larger digital marketing budgets\n\n## Recommended Focus\nPrioritize SEO optimization for high-intent part-number keywords and launch targeted LinkedIn campaigns to industrial decision-makers, using AI-generated visuals from existing brand assets to maintain consistent branding."
+            },
+            {
+              "stage": "strategy",
+              "stageLabel": "3. Strategy",
+              "issueNumber": 51,
+              "title": "Strategy: S-C-20261130-407 (Mohamed (Al Sakr)) - Pending CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "strategy"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/51",
+              "createdAt": "2026-11-30T11:50:28Z",
+              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard)\n\n## Executive Summary\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\n## Strategic Approach\nWe will optimize the website for high-intent part-number SEO and deploy targeted LinkedIn campaigns to reach industrial decision-makers in Egypt and North Africa. AI-generated visuals from existing brand assets will ensure consistent branding across all channels.\n\n## Objectives\n- Achieve top-10 rankings for 200 high-intent part-number keywords\n- Generate 100+ qualified B2B leads within 4 weeks\n- Increase organic traffic by 30% and LinkedIn engagement by 25%\n\n## Channels\n- LinkedIn Sponsored Content and InMail\n- Google Search (SEO) and Google Ads for part-number queries\n- WhatsApp Business API for lead capture and follow-up\n\n## Target KPIs\n- Number of qualified leads\n- Organic keyword rankings in top 10\n- Cost per qualified lead\n- Website conversion rate\n\n## Milestones\n- Complete SEO audit and on-page optimization for priority part numbers (Week 1)\n- Launch LinkedIn campaign with AI visuals and WhatsApp integration (Week 2)\n- Deliver performance report with lead count and ranking improvements (Week 4)\n\n## Budget Allocation\nAllocate $800 to LinkedIn sponsored campaigns targeting procurement managers and engineers, $400 to SEO tooling and content creation, and $300 to WhatsApp Business API setup and AI visual production.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+            },
+            {
+              "stage": "gate2",
+              "stageLabel": "Gate 2 (Strategy)",
+              "issueNumber": 52,
+              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/52",
+              "createdAt": "2026-11-30T11:50:29Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/51\n\nDescription:\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+            },
+            {
+              "stage": "task-plan",
+              "stageLabel": "4. Task Plan",
+              "issueNumber": 53,
+              "title": "Task Plan: TP-C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "in-progress",
+                "task-plan"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/53",
+              "createdAt": "2026-11-30T11:54:31Z",
+              "body": "=== Task Plan (AI Status: OK) ===\nPlan ID: TP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nStrategy: S-C-20261130-407 | Timeline: 3-4 weeks (Standard)\n\n## Execution Summary\nExecute a 4-week sprint combining part-number SEO, Google Ads, LinkedIn paid outreach, AI-generated visuals, and WhatsApp automation to deliver 100+ qualified industrial leads for Al Sakr while achieving top-10 rankings for 200 keywords and 30% organic traffic growth.\n\n## Task Breakdown\n- [ ] **T1: Keyword Research & SEO Strategy for 200 High-Intent Part Numbers** — Owner: `analytics-specialist` | Deliverable: Validated keyword list with search volume, intent scores, and ranking difficulty | ETA: Week 1\n- [ ] **T2: On-Page SEO Optimization for Part-Number Landing Pages** — Owner: `content-specialist` | Deliverable: Optimized meta tags, schema markup, and content for 200 target pages | ETA: Week 1-2\n- [ ] **T3: Google Ads Campaign Setup for Part-Number Queries** — Owner: `automation-manager` | Deliverable: Live search campaigns with ad groups, negative keywords, and conversion tracking | ETA: Week 1\n- [ ] **T4: AI-Generated Brand Visuals Production** — Owner: `ai-ml-manager` | Deliverable: Approved visual asset library (hero images, carousel cards, WhatsApp templates) | ETA: Week 1-2\n- [ ] **T5: LinkedIn Sponsored Content & InMail Campaign Build** — Owner: `automation-manager` | Deliverable: Configured campaigns with audience targeting, ad creatives, and lead gen forms | ETA: Week 2\n- [ ] **T6: WhatsApp Business API Integration & Template Approval** — Owner: `automation-manager` | Deliverable: Connected WhatsApp Business account with approved message templates | ETA: Week 2\n- [ ] **T7: Lead Capture & Follow-Up Automation (WhatsApp + CRM)** — Owner: `automation-manager` | Deliverable: Automated flow: lead capture → qualification → nurture sequence → handoff | ETA: Week 2-3\n- [ ] **T8: Precision LinkedIn Outreach Automation** — Owner: `automation-manager` | Deliverable: Automated connection requests, InMail sequences, and engagement tracking for target accounts | ETA: Week 2-3\n- [ ] **T9: Performance Tracking Dashboard & Weekly Reporting** — Owner: `analytics-specialist` | Deliverable: Live dashboard (organic rankings, paid metrics, LinkedIn engagement, WhatsApp conversions, lead quality) | ETA: Week 1-4\n- [ ] **T10: Weekly Optimization & Scale Decisions** — Owner: `automation-manager` | Deliverable: Optimization log with bid adjustments, creative refreshes, audience expansions, and lead quality feedback | ETA: Week 2-4\n\n## Automation Hooks\n- seo-keyword-research\n- google-ads-setup\n- linkedin-campaign-build\n- ai-visual-generation\n- whatsapp-integration\n- lead-automation\n- performance-tracking\n\n## Dependencies\n- keyword-research-complete\n- visuals-approved\n- whatsapp-templates-approved\n- ads-approved\n\nNext step: AI Content Specialist Draft Creation"
+            },
+            {
+              "stage": "draft",
+              "stageLabel": "5. Draft",
+              "issueNumber": 54,
+              "title": "Draft: D-C-20261130-407 (Mohamed (Al Sakr)) - Needs QA Review",
+              "state": "open",
+              "labels": [
+                "draft",
+                "needs-qa"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/54",
+              "createdAt": "2026-11-30T11:55:13Z",
+              "body": "=== Draft Created (AI Status: OK) ===\nDraft ID: D-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nContent Type: strategic-sprint-proposal\n## Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\nVirtual Office proposes a focused 4-week sprint to accelerate qualified industrial lead flow for Al Sakr. The program centers on high-intent part-number SEO — targeting the exact SKUs and specifications your buyers search — combined with precision LinkedIn paid outreach to decision-makers in target verticals. We'll deploy Google Ads campaigns structured around your top 200 part-number keywords, aiming for top-10 positions and a measurable lift in organic traffic.\n\nSimultaneously, our team will build and launch AI-generated brand visuals aligned with your site's color palette and industrial aesthetic, ensuring consistent messaging across ads, landing pages, and outreach sequences. A WhatsApp automation layer will capture inbound inquiries instantly, route them to the right sales contact, and nurture prospects with pre-approved technical content — reducing response time from hours to minutes.\n\nWeek 1: Keyword mapping, campaign build, creative production, and WhatsApp flow configuration. Week 2: Launch paid campaigns, begin LinkedIn outreach sequences, publish first SEO-optimized part pages. Week 3: Optimize bids, audiences, and ad creative based on early performance data; expand keyword coverage. Week 4: Scale winning combinations, deliver lead list with qualification notes, and provide a handoff playbook for your sales team.\n\nSuccess metrics: 100+ marketing-qualified industrial leads, top-10 rankings for 200 target part-number keywords, and 30% organic traffic growth versus baseline. All deliverables include source files, campaign access, and a 30-day post-sprint support window.\n**Call to Action:** Schedule a 30-minute kickoff call this week to lock in keyword list, creative direction, and WhatsApp flow logic.\n**AI Disclosure:** AI-assisted draft prepared for human QA & CEO review.\n## Google Flow Media Handoff\nMedia Status: **QUEUED_FOR_FLOW_MCP** | Estimated Credits: 0/50 daily\nBrief: from site and brand resources and videos on youtube — same site color\nGuardrail Note: Within free-tier limits\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```\nNext step: AI QA & Compliance Specialist review"
+            },
+            {
+              "stage": "flow-job",
+              "stageLabel": "Flow Media",
+              "issueNumber": 55,
+              "title": "[FLOW-JOB] C-20261130-407 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "google-flow-job",
+                "media"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/55",
+              "createdAt": "2026-11-30T11:55:14Z",
+              "body": "=== Google Flow MCP Job Spec ===\n\nCase ID: C-20261130-407\nDraft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\nEstimated Credits: 0/50\n\nRun locally with `python scripts/flow_mcp_bridge.py --dry-run`\n\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```"
+            },
+            {
+              "stage": "qa",
+              "stageLabel": "6. QA",
+              "issueNumber": 56,
+              "title": "QA Report: QA-C-20261130-407 (Mohamed (Al Sakr)) - 85/100 APPROVED",
+              "state": "open",
+              "labels": [
+                "qa"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/56",
+              "createdAt": "2026-11-30T11:55:46Z",
+              "body": "=== Quality Assurance Report (AI Status: FALLBACK) ===\nQA ID: QA-C-20261130-407 | Draft ID: D-C-20261130-407 | Case: C-20261130-407 (Revision: 0)\nClient: Mohamed (Al Sakr) | Draft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\n\n- **Quality Score:** 85/100\n- **Compliance Check:** PASS\n- **Verdict:** APPROVED\n\n## Summary\nDraft D-C-20261130-407 passed baseline compliance and quality checks.\n\n## Issues Found\n- None\n\n## Recommendations\n- Confirm final metrics placeholders with client before launch"
+            },
+            {
+              "stage": "analytics",
+              "stageLabel": "7. Analytics",
+              "issueNumber": 57,
+              "title": "Analytics Report: A-C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "open",
+              "labels": [
+                "in-progress",
+                "analytics"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/57",
+              "createdAt": "2026-11-30T11:56:06Z",
+              "body": "=== Analytics & KPI Baseline (AI Status: OK) ===\nAnalytics ID: A-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nPeriod: Initial Delivery Baseline | QA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Summary\nThe sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## KPI Measurement Plan\n- **Qualified Leads Generated** — Target: 100+ qualified industrial leads in 4 weeks | Method: CRM-tracked leads scored >=70 via part-number intent signals and LinkedIn engagement thresholds\n- **Part-Number Keywords in Top 10** — Target: 25+ high-intent part-number keywords ranking in top 10 organic positions | Method: Weekly rank tracking via Ahrefs/SEMrush for targeted SKU/MPN keyword list\n- **Cost Per Qualified Lead** — Target: <$45 per qualified lead | Method: Total sprint spend (SEO content, LinkedIn ads, automation tools) divided by CRM-validated qualified leads\n- **Website Conversion Rate** — Target: 4.5% session-to-qualified-lead conversion rate | Method: GA4 events: part-number page views -> WhatsApp click / form submit -> CRM qualification\n\n## Tracking Events\n- `part_number_search`\n- `linkedin_inmail_sent`\n- `linkedin_reply_received`\n- `whatsapp_conversation_started`\n- `quote_request_submitted`\n- `lead_qualified_crm`\n\n## Baseline & ROI Outlook\nCurrent organic visibility shows only 3 part-number keywords in top 20 with zero in top 10; historical cost per lead from trade shows averages $180 with 6-week sales cycles.\nProjected 4x ROI within 8 weeks based on $45 CPL vs $180 baseline and 50% faster close rate from WhatsApp-enabled qualification."
+            },
+            {
+              "stage": "report",
+              "stageLabel": "8. Report",
+              "issueNumber": 58,
+              "title": "Final Report: REP-C-20261130-407 (Mohamed (Al Sakr)) - Awaiting CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "report"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/58",
+              "createdAt": "2026-11-30T11:56:22Z",
+              "body": "=== FINAL CLIENT REPORT (AI Status: FALLBACK) ===\nReport ID: REP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nQA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Executive Summary\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\n## Deliverables Ready\n- Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\n- Media Status: QUEUED_FOR_FLOW_MCP\n\n## KPI Highlights\n- The sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## Recommendations\n- Review deliverables and approve external delivery at Gate 3\n- Track KPIs over the first 14 days\n\n## Next Steps\n- CEO approves Gate 3 in Telegram\n- Close case and deliver package to client\n\nStatus: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING"
+            },
+            {
+              "stage": "gate3",
+              "stageLabel": "Gate 3 (Delivery)",
+              "issueNumber": 59,
+              "title": "[APPROVAL] Gate 3: Final Delivery & Publishing: C-20261130-407 (Mohamed (Al Sakr))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/59",
+              "createdAt": "2026-11-30T11:56:23Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 3: Final Delivery & Publishing\nAction: approve-final-delivery\nPriority: critical\nRequested By: Reporting AI (FALLBACK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\n\nDescription:\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\nImpact:\nApproving closes the case and authorizes external delivery/publishing."
+            },
+            {
+              "stage": "closed",
+              "stageLabel": "Closed",
+              "issueNumber": 60,
+              "title": "[CLOSED] Case C-20261130-407 - Mohamed (Al Sakr)",
+              "state": "open",
+              "labels": [
+                "closed"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/60",
+              "createdAt": "2026-11-30T12:46:20Z",
+              "body": "=== CASE CLOSED (ALL 3 CEO GATES APPROVED) ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nFinal Report: REP-C-20261130-407\nReport Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\nIntake Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\nClosed At: 2026-11-30T12:46:20.105Z\n\nStatus: CLOSED & DELIVERED"
+            }
+          ],
+          "completedStages": [
+            "intake",
+            "gate1",
+            "research",
+            "strategy",
+            "gate2",
+            "task-plan",
+            "draft",
+            "qa",
+            "analytics",
+            "report",
+            "gate3",
+            "closed"
+          ],
+          "progressPct": 100,
+          "currentStage": "Closed",
+          "status": "Closed",
+          "portalPath": "/portal/C-20261130-407?t=c4cae993d0727c38",
+          "portalUrl": "https://n8n.alsakronline.com/portal/C-20261130-407?t=c4cae993d0727c38"
+        }
+      ]
+    },
     {
       "crmId": 1,
       "clientName": "Masoaud (NexuMotion)",
@@ -556,21 +1089,66 @@
           "mediaBrief": "Images / Reels / Banners — site color",
           "mediaStatus": "",
           "qaScore": null,
-          "aiStatus": "",
+          "aiStatus": "OK",
           "createdAt": "2026-11-29T14:13:57Z",
-          "updatedAt": "2026-11-29T14:13:58Z",
+          "updatedAt": "2026-11-29T19:41:08Z",
           "stages": {
-            "gate1": {
-              "stage": "gate1",
-              "stageLabel": "Gate 1 (Budget)",
-              "issueNumber": 40,
-              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+            "gate2": {
+              "stage": "gate2",
+              "stageLabel": "Gate 2 (Strategy)",
+              "issueNumber": 46,
+              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
               "state": "open",
               "labels": [
                 "needs-ceo-approval",
                 "approval"
               ],
               "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+              "createdAt": "2026-11-29T19:40:14Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+            },
+            "strategy": {
+              "stage": "strategy",
+              "stageLabel": "3. Strategy",
+              "issueNumber": 45,
+              "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "strategy"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
+              "createdAt": "2026-11-29T19:40:13Z",
+              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+            },
+            "research": {
+              "stage": "research",
+              "stageLabel": "2. Research",
+              "issueNumber": 44,
+              "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "open",
+              "labels": [
+                "research",
+                "in-progress"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
+              "createdAt": "2026-11-29T19:39:52Z",
+              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
+            },
+            "gate1": {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 40,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
               "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
               "createdAt": "2026-11-29T14:13:58Z",
               "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
@@ -612,23 +1190,71 @@
               "stageLabel": "Gate 1 (Budget)",
               "issueNumber": 40,
               "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+              "createdAt": "2026-11-29T14:13:58Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            {
+              "stage": "research",
+              "stageLabel": "2. Research",
+              "issueNumber": 44,
+              "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "open",
+              "labels": [
+                "research",
+                "in-progress"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
+              "createdAt": "2026-11-29T19:39:52Z",
+              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
+            },
+            {
+              "stage": "strategy",
+              "stageLabel": "3. Strategy",
+              "issueNumber": 45,
+              "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "strategy"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
+              "createdAt": "2026-11-29T19:40:13Z",
+              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+            },
+            {
+              "stage": "gate2",
+              "stageLabel": "Gate 2 (Strategy)",
+              "issueNumber": 46,
+              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
               "state": "open",
               "labels": [
                 "needs-ceo-approval",
                 "approval"
               ],
               "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
-              "createdAt": "2026-11-29T14:13:58Z",
-              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+              "createdAt": "2026-11-29T19:40:14Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
             }
           ],
           "completedStages": [
             "intake",
-            "gate1"
+            "gate1",
+            "research",
+            "strategy",
+            "gate2"
           ],
-          "progressPct": 17,
-          "currentStage": "Gate 1 (Budget)",
+          "progressPct": 42,
+          "currentStage": "Gate 2 (Strategy)",
           "status": "Awaiting CEO Approval",
           "portalPath": "/portal/C-20261129-539?t=a87be15c9004836c",
           "portalUrl": "https://n8n.alsakronline.com/portal/C-20261129-539?t=a87be15c9004836c"
@@ -637,6 +1263,516 @@
     }
   ],
   "cases": [
+    {
+      "caseId": "C-20261130-801",
+      "clientName": "Mohamed (Al Sakr)",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "2-Week Launch Sprint (Ongoing Schedule)",
+      "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+      "scope": "New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/",
+      "mediaNeeded": true,
+      "mediaBrief": "Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com",
+      "mediaStatus": "",
+      "qaScore": null,
+      "aiStatus": "",
+      "createdAt": "2026-11-30T13:36:44Z",
+      "updatedAt": "2026-11-30T13:36:45Z",
+      "stages": {
+        "gate1": {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 62,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+          "createdAt": "2026-11-30T13:36:45Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        },
+        "intake": {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 61,
+          "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
+          "createdAt": "2026-11-30T13:36:44Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        }
+      },
+      "stageList": [
+        {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 61,
+          "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
+          "createdAt": "2026-11-30T13:36:44Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        },
+        {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 62,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+          "createdAt": "2026-11-30T13:36:45Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        }
+      ],
+      "completedStages": [
+        "intake",
+        "gate1"
+      ],
+      "progressPct": 17,
+      "currentStage": "Gate 1 (Budget)",
+      "status": "Awaiting CEO Approval"
+    },
+    {
+      "caseId": "C-20261130-407",
+      "clientName": "Mohamed (Al Sakr)",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "3-4 weeks (Standard)",
+      "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+      "scope": "Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media",
+      "mediaNeeded": true,
+      "mediaBrief": "from site and brand resources and videos on youtube — same site color",
+      "mediaStatus": "QUEUED_FOR_FLOW_MCP",
+      "qaScore": 85,
+      "aiStatus": "OK",
+      "createdAt": "2026-11-30T11:46:20Z",
+      "updatedAt": "2026-11-30T12:46:20Z",
+      "stages": {
+        "closed": {
+          "stage": "closed",
+          "stageLabel": "Closed",
+          "issueNumber": 60,
+          "title": "[CLOSED] Case C-20261130-407 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "closed"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/60",
+          "createdAt": "2026-11-30T12:46:20Z",
+          "body": "=== CASE CLOSED (ALL 3 CEO GATES APPROVED) ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nFinal Report: REP-C-20261130-407\nReport Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\nIntake Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\nClosed At: 2026-11-30T12:46:20.105Z\n\nStatus: CLOSED & DELIVERED"
+        },
+        "gate3": {
+          "stage": "gate3",
+          "stageLabel": "Gate 3 (Delivery)",
+          "issueNumber": 59,
+          "title": "[APPROVAL] Gate 3: Final Delivery & Publishing: C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/59",
+          "createdAt": "2026-11-30T11:56:23Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 3: Final Delivery & Publishing\nAction: approve-final-delivery\nPriority: critical\nRequested By: Reporting AI (FALLBACK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\n\nDescription:\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\nImpact:\nApproving closes the case and authorizes external delivery/publishing."
+        },
+        "report": {
+          "stage": "report",
+          "stageLabel": "8. Report",
+          "issueNumber": 58,
+          "title": "Final Report: REP-C-20261130-407 (Mohamed (Al Sakr)) - Awaiting CEO Approval",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "report"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/58",
+          "createdAt": "2026-11-30T11:56:22Z",
+          "body": "=== FINAL CLIENT REPORT (AI Status: FALLBACK) ===\nReport ID: REP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nQA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Executive Summary\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\n## Deliverables Ready\n- Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\n- Media Status: QUEUED_FOR_FLOW_MCP\n\n## KPI Highlights\n- The sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## Recommendations\n- Review deliverables and approve external delivery at Gate 3\n- Track KPIs over the first 14 days\n\n## Next Steps\n- CEO approves Gate 3 in Telegram\n- Close case and deliver package to client\n\nStatus: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING"
+        },
+        "analytics": {
+          "stage": "analytics",
+          "stageLabel": "7. Analytics",
+          "issueNumber": 57,
+          "title": "Analytics Report: A-C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "in-progress",
+            "analytics"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/57",
+          "createdAt": "2026-11-30T11:56:06Z",
+          "body": "=== Analytics & KPI Baseline (AI Status: OK) ===\nAnalytics ID: A-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nPeriod: Initial Delivery Baseline | QA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Summary\nThe sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## KPI Measurement Plan\n- **Qualified Leads Generated** — Target: 100+ qualified industrial leads in 4 weeks | Method: CRM-tracked leads scored >=70 via part-number intent signals and LinkedIn engagement thresholds\n- **Part-Number Keywords in Top 10** — Target: 25+ high-intent part-number keywords ranking in top 10 organic positions | Method: Weekly rank tracking via Ahrefs/SEMrush for targeted SKU/MPN keyword list\n- **Cost Per Qualified Lead** — Target: <$45 per qualified lead | Method: Total sprint spend (SEO content, LinkedIn ads, automation tools) divided by CRM-validated qualified leads\n- **Website Conversion Rate** — Target: 4.5% session-to-qualified-lead conversion rate | Method: GA4 events: part-number page views -> WhatsApp click / form submit -> CRM qualification\n\n## Tracking Events\n- `part_number_search`\n- `linkedin_inmail_sent`\n- `linkedin_reply_received`\n- `whatsapp_conversation_started`\n- `quote_request_submitted`\n- `lead_qualified_crm`\n\n## Baseline & ROI Outlook\nCurrent organic visibility shows only 3 part-number keywords in top 20 with zero in top 10; historical cost per lead from trade shows averages $180 with 6-week sales cycles.\nProjected 4x ROI within 8 weeks based on $45 CPL vs $180 baseline and 50% faster close rate from WhatsApp-enabled qualification."
+        },
+        "qa": {
+          "stage": "qa",
+          "stageLabel": "6. QA",
+          "issueNumber": 56,
+          "title": "QA Report: QA-C-20261130-407 (Mohamed (Al Sakr)) - 85/100 APPROVED",
+          "state": "open",
+          "labels": [
+            "qa"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/56",
+          "createdAt": "2026-11-30T11:55:46Z",
+          "body": "=== Quality Assurance Report (AI Status: FALLBACK) ===\nQA ID: QA-C-20261130-407 | Draft ID: D-C-20261130-407 | Case: C-20261130-407 (Revision: 0)\nClient: Mohamed (Al Sakr) | Draft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\n\n- **Quality Score:** 85/100\n- **Compliance Check:** PASS\n- **Verdict:** APPROVED\n\n## Summary\nDraft D-C-20261130-407 passed baseline compliance and quality checks.\n\n## Issues Found\n- None\n\n## Recommendations\n- Confirm final metrics placeholders with client before launch"
+        },
+        "flow-job": {
+          "stage": "flow-job",
+          "stageLabel": "Flow Media",
+          "issueNumber": 55,
+          "title": "[FLOW-JOB] C-20261130-407 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "google-flow-job",
+            "media"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/55",
+          "createdAt": "2026-11-30T11:55:14Z",
+          "body": "=== Google Flow MCP Job Spec ===\n\nCase ID: C-20261130-407\nDraft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\nEstimated Credits: 0/50\n\nRun locally with `python scripts/flow_mcp_bridge.py --dry-run`\n\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```"
+        },
+        "draft": {
+          "stage": "draft",
+          "stageLabel": "5. Draft",
+          "issueNumber": 54,
+          "title": "Draft: D-C-20261130-407 (Mohamed (Al Sakr)) - Needs QA Review",
+          "state": "open",
+          "labels": [
+            "draft",
+            "needs-qa"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/54",
+          "createdAt": "2026-11-30T11:55:13Z",
+          "body": "=== Draft Created (AI Status: OK) ===\nDraft ID: D-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nContent Type: strategic-sprint-proposal\n## Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\nVirtual Office proposes a focused 4-week sprint to accelerate qualified industrial lead flow for Al Sakr. The program centers on high-intent part-number SEO — targeting the exact SKUs and specifications your buyers search — combined with precision LinkedIn paid outreach to decision-makers in target verticals. We'll deploy Google Ads campaigns structured around your top 200 part-number keywords, aiming for top-10 positions and a measurable lift in organic traffic.\n\nSimultaneously, our team will build and launch AI-generated brand visuals aligned with your site's color palette and industrial aesthetic, ensuring consistent messaging across ads, landing pages, and outreach sequences. A WhatsApp automation layer will capture inbound inquiries instantly, route them to the right sales contact, and nurture prospects with pre-approved technical content — reducing response time from hours to minutes.\n\nWeek 1: Keyword mapping, campaign build, creative production, and WhatsApp flow configuration. Week 2: Launch paid campaigns, begin LinkedIn outreach sequences, publish first SEO-optimized part pages. Week 3: Optimize bids, audiences, and ad creative based on early performance data; expand keyword coverage. Week 4: Scale winning combinations, deliver lead list with qualification notes, and provide a handoff playbook for your sales team.\n\nSuccess metrics: 100+ marketing-qualified industrial leads, top-10 rankings for 200 target part-number keywords, and 30% organic traffic growth versus baseline. All deliverables include source files, campaign access, and a 30-day post-sprint support window.\n**Call to Action:** Schedule a 30-minute kickoff call this week to lock in keyword list, creative direction, and WhatsApp flow logic.\n**AI Disclosure:** AI-assisted draft prepared for human QA & CEO review.\n## Google Flow Media Handoff\nMedia Status: **QUEUED_FOR_FLOW_MCP** | Estimated Credits: 0/50 daily\nBrief: from site and brand resources and videos on youtube — same site color\nGuardrail Note: Within free-tier limits\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```\nNext step: AI QA & Compliance Specialist review"
+        },
+        "task-plan": {
+          "stage": "task-plan",
+          "stageLabel": "4. Task Plan",
+          "issueNumber": 53,
+          "title": "Task Plan: TP-C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "in-progress",
+            "task-plan"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/53",
+          "createdAt": "2026-11-30T11:54:31Z",
+          "body": "=== Task Plan (AI Status: OK) ===\nPlan ID: TP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nStrategy: S-C-20261130-407 | Timeline: 3-4 weeks (Standard)\n\n## Execution Summary\nExecute a 4-week sprint combining part-number SEO, Google Ads, LinkedIn paid outreach, AI-generated visuals, and WhatsApp automation to deliver 100+ qualified industrial leads for Al Sakr while achieving top-10 rankings for 200 keywords and 30% organic traffic growth.\n\n## Task Breakdown\n- [ ] **T1: Keyword Research & SEO Strategy for 200 High-Intent Part Numbers** — Owner: `analytics-specialist` | Deliverable: Validated keyword list with search volume, intent scores, and ranking difficulty | ETA: Week 1\n- [ ] **T2: On-Page SEO Optimization for Part-Number Landing Pages** — Owner: `content-specialist` | Deliverable: Optimized meta tags, schema markup, and content for 200 target pages | ETA: Week 1-2\n- [ ] **T3: Google Ads Campaign Setup for Part-Number Queries** — Owner: `automation-manager` | Deliverable: Live search campaigns with ad groups, negative keywords, and conversion tracking | ETA: Week 1\n- [ ] **T4: AI-Generated Brand Visuals Production** — Owner: `ai-ml-manager` | Deliverable: Approved visual asset library (hero images, carousel cards, WhatsApp templates) | ETA: Week 1-2\n- [ ] **T5: LinkedIn Sponsored Content & InMail Campaign Build** — Owner: `automation-manager` | Deliverable: Configured campaigns with audience targeting, ad creatives, and lead gen forms | ETA: Week 2\n- [ ] **T6: WhatsApp Business API Integration & Template Approval** — Owner: `automation-manager` | Deliverable: Connected WhatsApp Business account with approved message templates | ETA: Week 2\n- [ ] **T7: Lead Capture & Follow-Up Automation (WhatsApp + CRM)** — Owner: `automation-manager` | Deliverable: Automated flow: lead capture → qualification → nurture sequence → handoff | ETA: Week 2-3\n- [ ] **T8: Precision LinkedIn Outreach Automation** — Owner: `automation-manager` | Deliverable: Automated connection requests, InMail sequences, and engagement tracking for target accounts | ETA: Week 2-3\n- [ ] **T9: Performance Tracking Dashboard & Weekly Reporting** — Owner: `analytics-specialist` | Deliverable: Live dashboard (organic rankings, paid metrics, LinkedIn engagement, WhatsApp conversions, lead quality) | ETA: Week 1-4\n- [ ] **T10: Weekly Optimization & Scale Decisions** — Owner: `automation-manager` | Deliverable: Optimization log with bid adjustments, creative refreshes, audience expansions, and lead quality feedback | ETA: Week 2-4\n\n## Automation Hooks\n- seo-keyword-research\n- google-ads-setup\n- linkedin-campaign-build\n- ai-visual-generation\n- whatsapp-integration\n- lead-automation\n- performance-tracking\n\n## Dependencies\n- keyword-research-complete\n- visuals-approved\n- whatsapp-templates-approved\n- ads-approved\n\nNext step: AI Content Specialist Draft Creation"
+        },
+        "gate2": {
+          "stage": "gate2",
+          "stageLabel": "Gate 2 (Strategy)",
+          "issueNumber": 52,
+          "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/52",
+          "createdAt": "2026-11-30T11:50:29Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/51\n\nDescription:\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+        },
+        "strategy": {
+          "stage": "strategy",
+          "stageLabel": "3. Strategy",
+          "issueNumber": 51,
+          "title": "Strategy: S-C-20261130-407 (Mohamed (Al Sakr)) - Pending CEO Approval",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "strategy"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/51",
+          "createdAt": "2026-11-30T11:50:28Z",
+          "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard)\n\n## Executive Summary\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\n## Strategic Approach\nWe will optimize the website for high-intent part-number SEO and deploy targeted LinkedIn campaigns to reach industrial decision-makers in Egypt and North Africa. AI-generated visuals from existing brand assets will ensure consistent branding across all channels.\n\n## Objectives\n- Achieve top-10 rankings for 200 high-intent part-number keywords\n- Generate 100+ qualified B2B leads within 4 weeks\n- Increase organic traffic by 30% and LinkedIn engagement by 25%\n\n## Channels\n- LinkedIn Sponsored Content and InMail\n- Google Search (SEO) and Google Ads for part-number queries\n- WhatsApp Business API for lead capture and follow-up\n\n## Target KPIs\n- Number of qualified leads\n- Organic keyword rankings in top 10\n- Cost per qualified lead\n- Website conversion rate\n\n## Milestones\n- Complete SEO audit and on-page optimization for priority part numbers (Week 1)\n- Launch LinkedIn campaign with AI visuals and WhatsApp integration (Week 2)\n- Deliver performance report with lead count and ranking improvements (Week 4)\n\n## Budget Allocation\nAllocate $800 to LinkedIn sponsored campaigns targeting procurement managers and engineers, $400 to SEO tooling and content creation, and $300 to WhatsApp Business API setup and AI visual production.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+        },
+        "research": {
+          "stage": "research",
+          "stageLabel": "2. Research",
+          "issueNumber": 50,
+          "title": "Research: R-C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "research",
+            "in-progress"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/50",
+          "createdAt": "2026-11-30T11:50:06Z",
+          "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/48 | Website Verified: https://alsakronline.com/\n\n## Verified Company Profile\nAl Sakr Online is an authorized distributor of industrial automation and packaging components in Egypt, offering 39,000+ products from brands like SICK, Siemens, Schneider Electric, ABB, and Sanyo Denki. Based in Egypt with 29+ years of experience, they serve B2B industrial clients across Egypt and North Africa through e-commerce, technical support, and fast delivery.\n\n## Market Overview\nThe industrial automation distribution market in Egypt and North Africa is driven by manufacturing, packaging, and process industries seeking reliable supply of genuine components. Authorized distributors provide value-added services like technical consultation, system integration, and local stock availability. Digital procurement and e-commerce adoption are accelerating among industrial buyers.\n\n## Target Audience\nIndustrial procurement managers, maintenance engineers, and automation system integrators in Egypt and North Africa who need genuine automation parts with fast delivery and technical support.\n\n## Competitor Landscape\n- RS Components Egypt\n- Farnell Middle East\n- Arabian Automation\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- Google Keyword Planner\n- Meta Business Suite\n\n## Key Opportunities\n- Leverage authorized distributor status for brand-specific SEO content targeting part numbers\n- Create technical video demos using existing YouTube assets for LinkedIn and Instagram Reels\n- Implement WhatsApp Business API for automated lead capture and quote follow-up\n\n## Key Risks\n- Limited budget ($500-1,500) may restrict paid ad reach for 100 qualified leads in 3-4 weeks\n- High competition from global distributors with larger digital marketing budgets\n\n## Recommended Focus\nPrioritize SEO optimization for high-intent part-number keywords and launch targeted LinkedIn campaigns to industrial decision-makers, using AI-generated visuals from existing brand assets to maintain consistent branding."
+        },
+        "gate1": {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 49,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/49",
+          "createdAt": "2026-11-30T11:46:21Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard) | Scope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        },
+        "intake": {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 48,
+          "title": "New Client Case: C-20261130-407 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/48",
+          "createdAt": "2026-11-30T11:46:20Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\nTimeline: 3-4 weeks (Standard)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — from site and brand resources and videos on youtube — same site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        }
+      },
+      "stageList": [
+        {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 48,
+          "title": "New Client Case: C-20261130-407 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/48",
+          "createdAt": "2026-11-30T11:46:20Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\nTimeline: 3-4 weeks (Standard)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — from site and brand resources and videos on youtube — same site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        },
+        {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 49,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/49",
+          "createdAt": "2026-11-30T11:46:21Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard) | Scope: Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media\nDigital Marketing & Growth Details: FB, Linkedin, Insta, youtube, site | 100 qualified leads\nAI Brand Visuals & Video Media Details: from site and brand resources and videos on youtube | same site color\nMain Goal: generate more than 100 qualified leads and make site seo professionally rank\nReference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        },
+        {
+          "stage": "research",
+          "stageLabel": "2. Research",
+          "issueNumber": 50,
+          "title": "Research: R-C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "research",
+            "in-progress"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/50",
+          "createdAt": "2026-11-30T11:50:06Z",
+          "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/48 | Website Verified: https://alsakronline.com/\n\n## Verified Company Profile\nAl Sakr Online is an authorized distributor of industrial automation and packaging components in Egypt, offering 39,000+ products from brands like SICK, Siemens, Schneider Electric, ABB, and Sanyo Denki. Based in Egypt with 29+ years of experience, they serve B2B industrial clients across Egypt and North Africa through e-commerce, technical support, and fast delivery.\n\n## Market Overview\nThe industrial automation distribution market in Egypt and North Africa is driven by manufacturing, packaging, and process industries seeking reliable supply of genuine components. Authorized distributors provide value-added services like technical consultation, system integration, and local stock availability. Digital procurement and e-commerce adoption are accelerating among industrial buyers.\n\n## Target Audience\nIndustrial procurement managers, maintenance engineers, and automation system integrators in Egypt and North Africa who need genuine automation parts with fast delivery and technical support.\n\n## Competitor Landscape\n- RS Components Egypt\n- Farnell Middle East\n- Arabian Automation\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- Google Keyword Planner\n- Meta Business Suite\n\n## Key Opportunities\n- Leverage authorized distributor status for brand-specific SEO content targeting part numbers\n- Create technical video demos using existing YouTube assets for LinkedIn and Instagram Reels\n- Implement WhatsApp Business API for automated lead capture and quote follow-up\n\n## Key Risks\n- Limited budget ($500-1,500) may restrict paid ad reach for 100 qualified leads in 3-4 weeks\n- High competition from global distributors with larger digital marketing budgets\n\n## Recommended Focus\nPrioritize SEO optimization for high-intent part-number keywords and launch targeted LinkedIn campaigns to industrial decision-makers, using AI-generated visuals from existing brand assets to maintain consistent branding."
+        },
+        {
+          "stage": "strategy",
+          "stageLabel": "3. Strategy",
+          "issueNumber": 51,
+          "title": "Strategy: S-C-20261130-407 (Mohamed (Al Sakr)) - Pending CEO Approval",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "strategy"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/51",
+          "createdAt": "2026-11-30T11:50:28Z",
+          "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 3-4 weeks (Standard)\n\n## Executive Summary\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\n## Strategic Approach\nWe will optimize the website for high-intent part-number SEO and deploy targeted LinkedIn campaigns to reach industrial decision-makers in Egypt and North Africa. AI-generated visuals from existing brand assets will ensure consistent branding across all channels.\n\n## Objectives\n- Achieve top-10 rankings for 200 high-intent part-number keywords\n- Generate 100+ qualified B2B leads within 4 weeks\n- Increase organic traffic by 30% and LinkedIn engagement by 25%\n\n## Channels\n- LinkedIn Sponsored Content and InMail\n- Google Search (SEO) and Google Ads for part-number queries\n- WhatsApp Business API for lead capture and follow-up\n\n## Target KPIs\n- Number of qualified leads\n- Organic keyword rankings in top 10\n- Cost per qualified lead\n- Website conversion rate\n\n## Milestones\n- Complete SEO audit and on-page optimization for priority part numbers (Week 1)\n- Launch LinkedIn campaign with AI visuals and WhatsApp integration (Week 2)\n- Deliver performance report with lead count and ranking improvements (Week 4)\n\n## Budget Allocation\nAllocate $800 to LinkedIn sponsored campaigns targeting procurement managers and engineers, $400 to SEO tooling and content creation, and $300 to WhatsApp Business API setup and AI visual production.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+        },
+        {
+          "stage": "gate2",
+          "stageLabel": "Gate 2 (Strategy)",
+          "issueNumber": 52,
+          "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/52",
+          "createdAt": "2026-11-30T11:50:29Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/51\n\nDescription:\nThe strategy combines high-intent part-number SEO with precision LinkedIn outreach to deliver over 100 qualified industrial leads in four weeks. AI-generated brand visuals and WhatsApp automation ensure consistent messaging and rapid lead conversion.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+        },
+        {
+          "stage": "task-plan",
+          "stageLabel": "4. Task Plan",
+          "issueNumber": 53,
+          "title": "Task Plan: TP-C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "in-progress",
+            "task-plan"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/53",
+          "createdAt": "2026-11-30T11:54:31Z",
+          "body": "=== Task Plan (AI Status: OK) ===\nPlan ID: TP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nStrategy: S-C-20261130-407 | Timeline: 3-4 weeks (Standard)\n\n## Execution Summary\nExecute a 4-week sprint combining part-number SEO, Google Ads, LinkedIn paid outreach, AI-generated visuals, and WhatsApp automation to deliver 100+ qualified industrial leads for Al Sakr while achieving top-10 rankings for 200 keywords and 30% organic traffic growth.\n\n## Task Breakdown\n- [ ] **T1: Keyword Research & SEO Strategy for 200 High-Intent Part Numbers** — Owner: `analytics-specialist` | Deliverable: Validated keyword list with search volume, intent scores, and ranking difficulty | ETA: Week 1\n- [ ] **T2: On-Page SEO Optimization for Part-Number Landing Pages** — Owner: `content-specialist` | Deliverable: Optimized meta tags, schema markup, and content for 200 target pages | ETA: Week 1-2\n- [ ] **T3: Google Ads Campaign Setup for Part-Number Queries** — Owner: `automation-manager` | Deliverable: Live search campaigns with ad groups, negative keywords, and conversion tracking | ETA: Week 1\n- [ ] **T4: AI-Generated Brand Visuals Production** — Owner: `ai-ml-manager` | Deliverable: Approved visual asset library (hero images, carousel cards, WhatsApp templates) | ETA: Week 1-2\n- [ ] **T5: LinkedIn Sponsored Content & InMail Campaign Build** — Owner: `automation-manager` | Deliverable: Configured campaigns with audience targeting, ad creatives, and lead gen forms | ETA: Week 2\n- [ ] **T6: WhatsApp Business API Integration & Template Approval** — Owner: `automation-manager` | Deliverable: Connected WhatsApp Business account with approved message templates | ETA: Week 2\n- [ ] **T7: Lead Capture & Follow-Up Automation (WhatsApp + CRM)** — Owner: `automation-manager` | Deliverable: Automated flow: lead capture → qualification → nurture sequence → handoff | ETA: Week 2-3\n- [ ] **T8: Precision LinkedIn Outreach Automation** — Owner: `automation-manager` | Deliverable: Automated connection requests, InMail sequences, and engagement tracking for target accounts | ETA: Week 2-3\n- [ ] **T9: Performance Tracking Dashboard & Weekly Reporting** — Owner: `analytics-specialist` | Deliverable: Live dashboard (organic rankings, paid metrics, LinkedIn engagement, WhatsApp conversions, lead quality) | ETA: Week 1-4\n- [ ] **T10: Weekly Optimization & Scale Decisions** — Owner: `automation-manager` | Deliverable: Optimization log with bid adjustments, creative refreshes, audience expansions, and lead quality feedback | ETA: Week 2-4\n\n## Automation Hooks\n- seo-keyword-research\n- google-ads-setup\n- linkedin-campaign-build\n- ai-visual-generation\n- whatsapp-integration\n- lead-automation\n- performance-tracking\n\n## Dependencies\n- keyword-research-complete\n- visuals-approved\n- whatsapp-templates-approved\n- ads-approved\n\nNext step: AI Content Specialist Draft Creation"
+        },
+        {
+          "stage": "draft",
+          "stageLabel": "5. Draft",
+          "issueNumber": 54,
+          "title": "Draft: D-C-20261130-407 (Mohamed (Al Sakr)) - Needs QA Review",
+          "state": "open",
+          "labels": [
+            "draft",
+            "needs-qa"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/54",
+          "createdAt": "2026-11-30T11:55:13Z",
+          "body": "=== Draft Created (AI Status: OK) ===\nDraft ID: D-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nContent Type: strategic-sprint-proposal\n## Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\nVirtual Office proposes a focused 4-week sprint to accelerate qualified industrial lead flow for Al Sakr. The program centers on high-intent part-number SEO — targeting the exact SKUs and specifications your buyers search — combined with precision LinkedIn paid outreach to decision-makers in target verticals. We'll deploy Google Ads campaigns structured around your top 200 part-number keywords, aiming for top-10 positions and a measurable lift in organic traffic.\n\nSimultaneously, our team will build and launch AI-generated brand visuals aligned with your site's color palette and industrial aesthetic, ensuring consistent messaging across ads, landing pages, and outreach sequences. A WhatsApp automation layer will capture inbound inquiries instantly, route them to the right sales contact, and nurture prospects with pre-approved technical content — reducing response time from hours to minutes.\n\nWeek 1: Keyword mapping, campaign build, creative production, and WhatsApp flow configuration. Week 2: Launch paid campaigns, begin LinkedIn outreach sequences, publish first SEO-optimized part pages. Week 3: Optimize bids, audiences, and ad creative based on early performance data; expand keyword coverage. Week 4: Scale winning combinations, deliver lead list with qualification notes, and provide a handoff playbook for your sales team.\n\nSuccess metrics: 100+ marketing-qualified industrial leads, top-10 rankings for 200 target part-number keywords, and 30% organic traffic growth versus baseline. All deliverables include source files, campaign access, and a 30-day post-sprint support window.\n**Call to Action:** Schedule a 30-minute kickoff call this week to lock in keyword list, creative direction, and WhatsApp flow logic.\n**AI Disclosure:** AI-assisted draft prepared for human QA & CEO review.\n## Google Flow Media Handoff\nMedia Status: **QUEUED_FOR_FLOW_MCP** | Estimated Credits: 0/50 daily\nBrief: from site and brand resources and videos on youtube — same site color\nGuardrail Note: Within free-tier limits\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```\nNext step: AI QA & Compliance Specialist review"
+        },
+        {
+          "stage": "flow-job",
+          "stageLabel": "Flow Media",
+          "issueNumber": 55,
+          "title": "[FLOW-JOB] C-20261130-407 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "google-flow-job",
+            "media"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/55",
+          "createdAt": "2026-11-30T11:55:14Z",
+          "body": "=== Google Flow MCP Job Spec ===\n\nCase ID: C-20261130-407\nDraft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\nEstimated Credits: 0/50\n\nRun locally with `python scripts/flow_mcp_bridge.py --dry-run`\n\n```json\n{\n  \"caseId\": \"C-20261130-407\",\n  \"clientName\": \"Mohamed (Al Sakr)\",\n  \"project\": \"C-20261130-407\",\n  \"estimatedCredits\": 0,\n  \"scenes\": [\n    {\n      \"prompt\": \"Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    },\n    {\n      \"prompt\": \"Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.\",\n      \"type\": \"image\",\n      \"model\": \"Nano Banana Pro\",\n      \"aspect_ratio\": \"16:9\",\n      \"max_credits\": 0\n    }\n  ]\n}\n```"
+        },
+        {
+          "stage": "qa",
+          "stageLabel": "6. QA",
+          "issueNumber": 56,
+          "title": "QA Report: QA-C-20261130-407 (Mohamed (Al Sakr)) - 85/100 APPROVED",
+          "state": "open",
+          "labels": [
+            "qa"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/56",
+          "createdAt": "2026-11-30T11:55:46Z",
+          "body": "=== Quality Assurance Report (AI Status: FALLBACK) ===\nQA ID: QA-C-20261130-407 | Draft ID: D-C-20261130-407 | Case: C-20261130-407 (Revision: 0)\nClient: Mohamed (Al Sakr) | Draft Issue: https://github.com/alsakronline-cyber/virtual-office/issues/54\n\n- **Quality Score:** 85/100\n- **Compliance Check:** PASS\n- **Verdict:** APPROVED\n\n## Summary\nDraft D-C-20261130-407 passed baseline compliance and quality checks.\n\n## Issues Found\n- None\n\n## Recommendations\n- Confirm final metrics placeholders with client before launch"
+        },
+        {
+          "stage": "analytics",
+          "stageLabel": "7. Analytics",
+          "issueNumber": 57,
+          "title": "Analytics Report: A-C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "open",
+          "labels": [
+            "in-progress",
+            "analytics"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/57",
+          "createdAt": "2026-11-30T11:56:06Z",
+          "body": "=== Analytics & KPI Baseline (AI Status: OK) ===\nAnalytics ID: A-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nPeriod: Initial Delivery Baseline | QA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Summary\nThe sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## KPI Measurement Plan\n- **Qualified Leads Generated** — Target: 100+ qualified industrial leads in 4 weeks | Method: CRM-tracked leads scored >=70 via part-number intent signals and LinkedIn engagement thresholds\n- **Part-Number Keywords in Top 10** — Target: 25+ high-intent part-number keywords ranking in top 10 organic positions | Method: Weekly rank tracking via Ahrefs/SEMrush for targeted SKU/MPN keyword list\n- **Cost Per Qualified Lead** — Target: <$45 per qualified lead | Method: Total sprint spend (SEO content, LinkedIn ads, automation tools) divided by CRM-validated qualified leads\n- **Website Conversion Rate** — Target: 4.5% session-to-qualified-lead conversion rate | Method: GA4 events: part-number page views -> WhatsApp click / form submit -> CRM qualification\n\n## Tracking Events\n- `part_number_search`\n- `linkedin_inmail_sent`\n- `linkedin_reply_received`\n- `whatsapp_conversation_started`\n- `quote_request_submitted`\n- `lead_qualified_crm`\n\n## Baseline & ROI Outlook\nCurrent organic visibility shows only 3 part-number keywords in top 20 with zero in top 10; historical cost per lead from trade shows averages $180 with 6-week sales cycles.\nProjected 4x ROI within 8 weeks based on $45 CPL vs $180 baseline and 50% faster close rate from WhatsApp-enabled qualification."
+        },
+        {
+          "stage": "report",
+          "stageLabel": "8. Report",
+          "issueNumber": 58,
+          "title": "Final Report: REP-C-20261130-407 (Mohamed (Al Sakr)) - Awaiting CEO Approval",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "report"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/58",
+          "createdAt": "2026-11-30T11:56:22Z",
+          "body": "=== FINAL CLIENT REPORT (AI Status: FALLBACK) ===\nReport ID: REP-C-20261130-407 | Case: C-20261130-407 | Client: Mohamed (Al Sakr)\nQA Score: 85/100 | Media Status: QUEUED_FOR_FLOW_MCP\n\n## Executive Summary\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\n## Deliverables Ready\n- Al Sakr 4-Week Industrial Lead Generation Sprint: Part-Number SEO + LinkedIn Precision Outreach\n- Media Status: QUEUED_FOR_FLOW_MCP\n\n## KPI Highlights\n- The sprint hinges on compounding part-number SEO authority with LinkedIn precision targeting to capture high-intent industrial buyers at the moment of need. Real-time WhatsApp integration creates a measurable acceleration layer between organic discovery and qualified pipeline entry.\n\n## Recommendations\n- Review deliverables and approve external delivery at Gate 3\n- Track KPIs over the first 14 days\n\n## Next Steps\n- CEO approves Gate 3 in Telegram\n- Close case and deliver package to client\n\nStatus: AWAITING CEO GATE 3 APPROVAL FOR CLIENT DELIVERY & PUBLISHING"
+        },
+        {
+          "stage": "gate3",
+          "stageLabel": "Gate 3 (Delivery)",
+          "issueNumber": 59,
+          "title": "[APPROVAL] Gate 3: Final Delivery & Publishing: C-20261130-407 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/59",
+          "createdAt": "2026-11-30T11:56:23Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nGate: Gate 3: Final Delivery & Publishing\nAction: approve-final-delivery\nPriority: critical\nRequested By: Reporting AI (FALLBACK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\n\nDescription:\nCase C-20261130-407 for Mohamed (Al Sakr) completed Research, Strategy, Task Planning, Draft Creation, QA (85/100), and Analytics.\n\nImpact:\nApproving closes the case and authorizes external delivery/publishing."
+        },
+        {
+          "stage": "closed",
+          "stageLabel": "Closed",
+          "issueNumber": 60,
+          "title": "[CLOSED] Case C-20261130-407 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "closed"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/60",
+          "createdAt": "2026-11-30T12:46:20Z",
+          "body": "=== CASE CLOSED (ALL 3 CEO GATES APPROVED) ===\n\nCase ID: C-20261130-407\nClient: Mohamed (Al Sakr)\nFinal Report: REP-C-20261130-407\nReport Issue: https://github.com/alsakronline-cyber/virtual-office/issues/58\nIntake Issue: https://github.com/alsakronline-cyber/virtual-office/issues/48\nClosed At: 2026-11-30T12:46:20.105Z\n\nStatus: CLOSED & DELIVERED"
+        }
+      ],
+      "completedStages": [
+        "intake",
+        "gate1",
+        "research",
+        "strategy",
+        "gate2",
+        "task-plan",
+        "draft",
+        "qa",
+        "analytics",
+        "report",
+        "gate3",
+        "closed"
+      ],
+      "progressPct": 100,
+      "currentStage": "Closed",
+      "status": "Closed"
+    },
     {
       "caseId": "C-20261129-539",
       "clientName": "Masoaud (NexuMotion)",
@@ -649,21 +1785,66 @@
       "mediaBrief": "Images / Reels / Banners — site color",
       "mediaStatus": "",
       "qaScore": null,
-      "aiStatus": "",
+      "aiStatus": "OK",
       "createdAt": "2026-11-29T14:13:57Z",
-      "updatedAt": "2026-11-29T14:13:58Z",
+      "updatedAt": "2026-11-29T19:41:08Z",
       "stages": {
-        "gate1": {
-          "stage": "gate1",
-          "stageLabel": "Gate 1 (Budget)",
-          "issueNumber": 40,
-          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+        "gate2": {
+          "stage": "gate2",
+          "stageLabel": "Gate 2 (Strategy)",
+          "issueNumber": 46,
+          "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
           "state": "open",
           "labels": [
             "needs-ceo-approval",
             "approval"
           ],
           "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+          "createdAt": "2026-11-29T19:40:14Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+        },
+        "strategy": {
+          "stage": "strategy",
+          "stageLabel": "3. Strategy",
+          "issueNumber": 45,
+          "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "strategy"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
+          "createdAt": "2026-11-29T19:40:13Z",
+          "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+        },
+        "research": {
+          "stage": "research",
+          "stageLabel": "2. Research",
+          "issueNumber": 44,
+          "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
+          "state": "open",
+          "labels": [
+            "research",
+            "in-progress"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
+          "createdAt": "2026-11-29T19:39:52Z",
+          "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
+        },
+        "gate1": {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 40,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
           "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
           "createdAt": "2026-11-29T14:13:58Z",
           "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
@@ -705,267 +1886,379 @@
           "stageLabel": "Gate 1 (Budget)",
           "issueNumber": 40,
           "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+          "createdAt": "2026-11-29T14:13:58Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        },
+        {
+          "stage": "research",
+          "stageLabel": "2. Research",
+          "issueNumber": 44,
+          "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
+          "state": "open",
+          "labels": [
+            "research",
+            "in-progress"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
+          "createdAt": "2026-11-29T19:39:52Z",
+          "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
+        },
+        {
+          "stage": "strategy",
+          "stageLabel": "3. Strategy",
+          "issueNumber": 45,
+          "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
+          "state": "open",
+          "labels": [
+            "needs-ceo-approval",
+            "strategy"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
+          "createdAt": "2026-11-29T19:40:13Z",
+          "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+        },
+        {
+          "stage": "gate2",
+          "stageLabel": "Gate 2 (Strategy)",
+          "issueNumber": 46,
+          "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
           "state": "open",
           "labels": [
             "needs-ceo-approval",
             "approval"
           ],
           "comments": 0,
-          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
-          "createdAt": "2026-11-29T14:13:58Z",
-          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+          "createdAt": "2026-11-29T19:40:14Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
         }
       ],
       "completedStages": [
         "intake",
-        "gate1"
+        "gate1",
+        "research",
+        "strategy",
+        "gate2"
       ],
-      "progressPct": 17,
-      "currentStage": "Gate 1 (Budget)",
+      "progressPct": 42,
+      "currentStage": "Gate 2 (Strategy)",
       "status": "Awaiting CEO Approval"
     }
   ],
   "pendingApprovals": [
     {
-      "issueNumber": 40,
+      "issueNumber": 62,
+      "caseId": "C-20261130-801",
+      "clientName": "Mohamed (Al Sakr)",
+      "gate": "Gate 1 (Budget)",
+      "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+      "comments": 0,
+      "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+      "createdAt": "2026-11-30T13:36:45Z"
+    },
+    {
+      "issueNumber": 46,
       "caseId": "C-20261129-539",
       "clientName": "Masoaud (NexuMotion)",
-      "gate": "Gate 1 (Budget)",
-      "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+      "gate": "Gate 2 (Strategy)",
+      "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
       "comments": 0,
-      "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
-      "createdAt": "2026-11-29T14:13:58Z"
+      "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+      "createdAt": "2026-11-29T19:40:14Z"
     }
   ],
-  "flowJobs": [],
+  "flowJobs": [
+    {
+      "issueNumber": 55,
+      "caseId": "C-20261130-407",
+      "clientName": "Al Sakr",
+      "title": "[FLOW-JOB] C-20261130-407 - Mohamed (Al Sakr)",
+      "state": "open",
+      "estimatedCredits": 0,
+      "sceneCount": 5,
+      "scenes": [
+        {
+          "prompt": "Industrial manufacturing facility interior with precision machinery, metallic textures, and Al Sakr brand colors (deep blue and silver accents) subtly integrated into equipment panels and safety markings. Clean, professional lighting. 16:9 cinematic composition.",
+          "type": "image",
+          "model": "Nano Banana Pro",
+          "aspect_ratio": "16:9",
+          "max_credits": 0
+        },
+        {
+          "prompt": "Digital marketing dashboard showing part-number keyword rankings, Google Ads performance charts, and organic traffic growth trends. UI elements in Al Sakr brand colors. Modern SaaS interface aesthetic, data visualization focus. 16:9 screen capture style.",
+          "type": "image",
+          "model": "Nano Banana Pro",
+          "aspect_ratio": "16:9",
+          "max_credits": 0
+        },
+        {
+          "prompt": "LinkedIn outreach concept: professional network graph connecting Al Sakr to target industrial buyers (procurement managers, MRO engineers, plant directors). Nodes and edges in brand colors, clean data-visualization style. 16:9 abstract business illustration.",
+          "type": "image",
+          "model": "Nano Banana Pro",
+          "aspect_ratio": "16:9",
+          "max_credits": 0
+        },
+        {
+          "prompt": "Mobile screen showing WhatsApp Business conversation flow: automated technical spec sheet delivery, quick-reply buttons for 'Request Quote' and 'Schedule Call', CRM sync indicator. Al Sakr branded chat header. 16:9 mobile mockup.",
+          "type": "image",
+          "model": "Nano Banana Pro",
+          "aspect_ratio": "16:9",
+          "max_credits": 0
+        },
+        {
+          "prompt": "Results summary infographic: 100+ qualified leads icon, 200 keywords top-10 badge, 30% traffic growth chart. Industrial blueprint background with Al Sakr color scheme. Clean typography, executive presentation ready. 16:9 landscape layout.",
+          "type": "image",
+          "model": "Nano Banana Pro",
+          "aspect_ratio": "16:9",
+          "max_credits": 0
+        }
+      ],
+      "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/55",
+      "createdAt": "2026-11-30T11:55:14Z"
+    }
+  ],
   "recentExecutions": [
     {
-      "id": "1607",
+      "id": "2234",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T14:22:53.814Z",
-      "stoppedAt": "2026-11-29T14:22:53.899Z"
+      "startedAt": "2026-11-30T13:37:23.832Z",
+      "stoppedAt": "2026-11-30T13:37:23.923Z"
     },
     {
-      "id": "1526",
+      "id": "2233",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T14:14:43.831Z",
-      "stoppedAt": "2026-11-29T14:14:43.962Z"
+      "startedAt": "2026-11-30T13:37:00.308Z",
+      "stoppedAt": "2026-11-30T13:37:00.420Z"
     },
     {
-      "id": "1525",
+      "id": "2231",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T14:14:19.953Z",
-      "stoppedAt": "2026-11-29T14:14:20.030Z"
+      "startedAt": "2026-11-30T13:36:43.482Z",
+      "stoppedAt": "2026-11-30T13:36:43.609Z"
     },
     {
-      "id": "1516",
-      "workflowId": "approval-queue",
-      "workflowName": "CEO Approval Queue",
-      "status": "waiting",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T14:13:58.320Z",
-      "stoppedAt": "2026-11-29T14:13:58.449Z"
-    },
-    {
-      "id": "1515",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T14:13:56.766Z",
-      "stoppedAt": "2026-11-29T14:13:56.848Z"
-    },
-    {
-      "id": "1514",
+      "id": "2230",
       "workflowId": "intake-workflow",
       "workflowName": "Client Intake Workflow",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T14:13:56.692Z",
-      "stoppedAt": "2026-11-29T14:13:58.460Z"
+      "startedAt": "2026-11-30T13:36:43.393Z",
+      "stoppedAt": "2026-11-30T13:36:45.157Z"
     },
     {
-      "id": "675",
+      "id": "2223",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T10:49:35.759Z",
-      "stoppedAt": "2026-11-29T10:49:35.923Z"
+      "startedAt": "2026-11-30T12:46:56.600Z",
+      "stoppedAt": "2026-11-30T12:46:56.671Z"
     },
     {
-      "id": "673",
+      "id": "2222",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T12:46:33.407Z",
+      "stoppedAt": "2026-11-30T12:46:33.468Z"
+    },
+    {
+      "id": "2218",
+      "workflowId": "iQsv9f1VWtG4azYD",
+      "workflowName": "Master Orchestrator Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T12:46:20.085Z",
+      "stoppedAt": "2026-11-30T12:46:26.036Z"
+    },
+    {
+      "id": "2193",
       "workflowId": "iEMo9RIl1TrsDpdw",
       "workflowName": "Agent Live Chat",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T10:48:30.451Z",
-      "stoppedAt": "2026-11-29T10:48:37.083Z"
+      "startedAt": "2026-11-30T12:00:39.296Z",
+      "stoppedAt": "2026-11-30T12:00:53.084Z"
     },
     {
-      "id": "672",
+      "id": "2192",
       "workflowId": "iEMo9RIl1TrsDpdw",
       "workflowName": "Agent Live Chat",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T10:48:22.178Z",
-      "stoppedAt": "2026-11-29T10:48:30.111Z"
+      "startedAt": "2026-11-30T11:59:51.709Z",
+      "stoppedAt": "2026-11-30T12:00:02.946Z"
     },
     {
-      "id": "131",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T09:15:10.702Z",
-      "stoppedAt": "2026-11-29T09:15:10.773Z"
-    },
-    {
-      "id": "130",
+      "id": "2191",
       "workflowId": "iEMo9RIl1TrsDpdw",
       "workflowName": "Agent Live Chat",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T09:13:58.022Z",
-      "stoppedAt": "2026-11-29T09:14:05.556Z"
+      "startedAt": "2026-11-30T11:59:44.332Z",
+      "stoppedAt": "2026-11-30T11:59:52.622Z"
     },
     {
-      "id": "129",
+      "id": "2184",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T09:10:18.915Z",
-      "stoppedAt": "2026-11-29T09:10:18.970Z"
+      "startedAt": "2026-11-30T11:57:00.701Z",
+      "stoppedAt": "2026-11-30T11:57:00.754Z"
     },
     {
-      "id": "128",
+      "id": "2183",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T09:09:57.475Z",
-      "stoppedAt": "2026-11-29T09:09:57.540Z"
+      "startedAt": "2026-11-30T11:56:40.695Z",
+      "stoppedAt": "2026-11-30T11:56:40.747Z"
     },
     {
-      "id": "127",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T09:09:35.895Z",
-      "stoppedAt": "2026-11-29T09:09:35.968Z"
-    },
-    {
-      "id": "126",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T09:09:14.087Z",
-      "stoppedAt": "2026-11-29T09:09:14.168Z"
-    },
-    {
-      "id": "124",
-      "workflowId": "iEMo9RIl1TrsDpdw",
-      "workflowName": "Agent Live Chat",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T09:08:42.783Z",
-      "stoppedAt": "2026-11-29T09:08:58.513Z"
-    },
-    {
-      "id": "120",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T08:48:43.617Z",
-      "stoppedAt": "2026-11-29T08:48:43.707Z"
-    },
-    {
-      "id": "119",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T08:48:02.430Z",
-      "stoppedAt": "2026-11-29T08:48:02.502Z"
-    },
-    {
-      "id": "117",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T08:45:18.053Z",
-      "stoppedAt": "2026-11-29T08:45:18.230Z"
-    },
-    {
-      "id": "116",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T08:44:54.847Z",
-      "stoppedAt": "2026-11-29T08:44:54.964Z"
-    },
-    {
-      "id": "115",
+      "id": "2181",
       "workflowId": "approval-queue",
       "workflowName": "CEO Approval Queue",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-29T08:44:40.302Z",
-      "stoppedAt": "2026-11-29T08:47:51.451Z"
+      "startedAt": "2026-11-30T11:56:22.850Z",
+      "stoppedAt": "2026-11-30T12:46:20.097Z"
     },
     {
-      "id": "114",
-      "workflowId": "iEMo9RIl1TrsDpdw",
-      "workflowName": "Agent Live Chat",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T08:44:27.163Z",
-      "stoppedAt": "2026-11-29T08:44:38.279Z"
-    },
-    {
-      "id": "113",
-      "workflowId": "iEMo9RIl1TrsDpdw",
-      "workflowName": "Agent Live Chat",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-29T08:36:45.615Z",
-      "stoppedAt": "2026-11-29T08:36:49.178Z"
-    },
-    {
-      "id": "110",
+      "id": "2180",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-28T22:02:48.125Z",
-      "stoppedAt": "2026-11-28T22:02:48.199Z"
+      "startedAt": "2026-11-30T11:56:15.464Z",
+      "stoppedAt": "2026-11-30T11:56:15.538Z"
     },
     {
-      "id": "109",
+      "id": "2178",
+      "workflowId": "reporting-workflow",
+      "workflowName": "Reporting Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:56:08.844Z",
+      "stoppedAt": "2026-11-30T11:56:22.864Z"
+    },
+    {
+      "id": "2177",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
       "status": "success",
       "mode": "webhook",
-      "startedAt": "2026-11-28T22:02:08.340Z",
-      "stoppedAt": "2026-11-28T22:02:08.400Z"
+      "startedAt": "2026-11-30T11:55:52.339Z",
+      "stoppedAt": "2026-11-30T11:55:52.391Z"
+    },
+    {
+      "id": "2176",
+      "workflowId": "analytics-workflow",
+      "workflowName": "Analytics Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:55:46.616Z",
+      "stoppedAt": "2026-11-30T11:56:08.864Z"
+    },
+    {
+      "id": "2175",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:55:27.896Z",
+      "stoppedAt": "2026-11-30T11:55:27.946Z"
+    },
+    {
+      "id": "2174",
+      "workflowId": "qa-workflow",
+      "workflowName": "Quality Assurance Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:55:15.308Z",
+      "stoppedAt": "2026-11-30T11:55:46.632Z"
+    },
+    {
+      "id": "2173",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:55:12.837Z",
+      "stoppedAt": "2026-11-30T11:55:12.930Z"
+    },
+    {
+      "id": "2172",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:55:04.077Z",
+      "stoppedAt": "2026-11-30T11:55:04.131Z"
+    },
+    {
+      "id": "2171",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:54:46.417Z",
+      "stoppedAt": "2026-11-30T11:54:46.471Z"
+    },
+    {
+      "id": "2169",
+      "workflowId": "draft-creation-workflow",
+      "workflowName": "Draft Creation Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:54:33.944Z",
+      "stoppedAt": "2026-11-30T11:55:15.321Z"
+    },
+    {
+      "id": "2168",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:54:08.262Z",
+      "stoppedAt": "2026-11-30T11:54:08.325Z"
+    },
+    {
+      "id": "2167",
+      "workflowId": "task-planning-workflow",
+      "workflowName": "Task Planning Workflow",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T11:53:54.657Z",
+      "stoppedAt": "2026-11-30T11:54:33.957Z"
     }
   ],
   "reports": [
+    {
+      "filename": "daily-2026-11-30.md",
+      "date": "2026-11-30",
+      "content": "# Virtual Office Daily Report — 2026-11-30\n\nGenerated: `2026-11-30T21:57:17.757100+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 3 (2 active, 1 closed)\n- **Pending CEO Approval Gates:** 2\n- **Open Google Flow Media Jobs:** 1\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **C-20261130-801** (Mohamed (Al Sakr)) — Gate 1 (Budget) (17%) | Status: Awaiting CEO Approval\n- **C-20261129-539** (Masoaud (NexuMotion)) — Gate 2 (Strategy) (42%) | Status: Awaiting CEO Approval\n\n## Pending CEO Approvals\n- #62 **C-20261130-801** (Gate 1 (Budget)): Mohamed (Al Sakr) — https://github.com/alsakronline-cyber/virtual-office/issues/62\n- #46 **C-20261129-539** (Gate 2 (Strategy)): Masoaud (NexuMotion) — https://github.com/alsakronline-cyber/virtual-office/issues/46\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 60/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 100.0% CPU · 56.1% RAM · 75.1% Disk (24.1 GB free)\n- **Active Workflows:** 16/16\n"
+    },
     {
       "filename": "daily-2026-11-29.md",
       "date": "2026-11-29",
