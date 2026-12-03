@@ -1,24 +1,24 @@
 {
   "mode": "snapshot",
-  "generatedAt": "2026-12-02T06:32:51.901868+00:00",
+  "generatedAt": "2026-12-03T10:58:32.808406+00:00",
   "repo": "alsakronline-cyber/virtual-office",
   "n8nUrl": "https://n8n.alsakronline.com",
   "oci": {
     "cpuCores": 4,
-    "load1": 5.5,
-    "cpuPct": 100.0,
+    "load1": 3.04,
+    "cpuPct": 76.0,
     "memTotalGb": 23.4,
-    "memUsedGb": 11.4,
-    "memPct": 48.6,
+    "memUsedGb": 11.9,
+    "memPct": 51.0,
     "diskTotalGb": 96.7,
-    "diskUsedGb": 73.3,
-    "diskFreeGb": 23.4,
-    "diskPct": 75.8,
-    "uptimeDays": 147.5
+    "diskUsedGb": 73.7,
+    "diskFreeGb": 23.0,
+    "diskPct": 76.2,
+    "uptimeDays": 148.7
   },
   "freeTier": {
     "allowed": true,
-    "n8nExecutionsToday": 0,
+    "n8nExecutionsToday": 11,
     "n8nLimit": 500,
     "n8nThreshold": 450,
     "flowCreditsToday": 0,
@@ -33,7 +33,7 @@
     "totalCases": 3,
     "activeCases": 2,
     "closedCases": 1,
-    "pendingApprovals": 1,
+    "pendingApprovals": 0,
     "openFlowJobs": 1,
     "monthlyCostUsd": 0.0
   },
@@ -320,9 +320,9 @@
       },
       "liveState": "ACTIVE_IDLE",
       "runsToday": 0,
-      "totalRuns": 52,
+      "totalRuns": 44,
       "successRate": 100,
-      "lastRunAt": "2026-12-01T19:40:36.471Z",
+      "lastRunAt": "2026-12-02T13:37:05.271Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -558,19 +558,19 @@
           "qaScore": null,
           "aiStatus": "",
           "createdAt": "2026-11-30T13:36:44Z",
-          "updatedAt": "2026-11-30T13:36:45Z",
+          "updatedAt": "2026-12-02T13:36:48Z",
           "stages": {
             "gate1": {
               "stage": "gate1",
               "stageLabel": "Gate 1 (Budget)",
               "issueNumber": 62,
               "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
-              "state": "open",
+              "state": "closed",
               "labels": [
                 "needs-ceo-approval",
                 "approval"
               ],
-              "comments": 0,
+              "comments": 1,
               "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
               "createdAt": "2026-11-30T13:36:45Z",
               "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
@@ -612,12 +612,12 @@
               "stageLabel": "Gate 1 (Budget)",
               "issueNumber": 62,
               "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
-              "state": "open",
+              "state": "closed",
               "labels": [
                 "needs-ceo-approval",
                 "approval"
               ],
-              "comments": 0,
+              "comments": 1,
               "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
               "createdAt": "2026-11-30T13:36:45Z",
               "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
@@ -629,7 +629,7 @@
           ],
           "progressPct": 17,
           "currentStage": "Gate 1 (Budget)",
-          "status": "Awaiting CEO Approval",
+          "status": "In Progress",
           "portalPath": "/portal/C-20261130-801?t=46089323e099b4d8",
           "portalUrl": "https://n8n.alsakronline.com/portal/C-20261130-801?t=46089323e099b4d8"
         },
@@ -1264,6 +1264,93 @@
   ],
   "cases": [
     {
+      "caseId": "C-20261130-801",
+      "clientName": "Mohamed (Al Sakr)",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "2-Week Launch Sprint (Ongoing Schedule)",
+      "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+      "scope": "New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/",
+      "mediaNeeded": true,
+      "mediaBrief": "Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com",
+      "mediaStatus": "",
+      "qaScore": null,
+      "aiStatus": "",
+      "createdAt": "2026-11-30T13:36:44Z",
+      "updatedAt": "2026-12-02T13:36:48Z",
+      "stages": {
+        "gate1": {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 62,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+          "createdAt": "2026-11-30T13:36:45Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        },
+        "intake": {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 61,
+          "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
+          "createdAt": "2026-11-30T13:36:44Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        }
+      },
+      "stageList": [
+        {
+          "stage": "intake",
+          "stageLabel": "1. Intake",
+          "issueNumber": 61,
+          "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
+          "state": "open",
+          "labels": [
+            "client-intake",
+            "needs-ceo-approval"
+          ],
+          "comments": 0,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
+          "createdAt": "2026-11-30T13:36:44Z",
+          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+        },
+        {
+          "stage": "gate1",
+          "stageLabel": "Gate 1 (Budget)",
+          "issueNumber": 62,
+          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
+          "state": "closed",
+          "labels": [
+            "needs-ceo-approval",
+            "approval"
+          ],
+          "comments": 1,
+          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
+          "createdAt": "2026-11-30T13:36:45Z",
+          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+        }
+      ],
+      "completedStages": [
+        "intake",
+        "gate1"
+      ],
+      "progressPct": 17,
+      "currentStage": "Gate 1 (Budget)",
+      "status": "In Progress"
+    },
+    {
       "caseId": "C-20261129-539",
       "clientName": "Masoaud (NexuMotion)",
       "serviceType": "Marketing + AI Automation",
@@ -1442,93 +1529,6 @@
       "progressPct": 42,
       "currentStage": "Gate 2 (Strategy)",
       "status": "In Progress"
-    },
-    {
-      "caseId": "C-20261130-801",
-      "clientName": "Mohamed (Al Sakr)",
-      "serviceType": "Marketing + AI Automation",
-      "budget": "$500 - $1,500 (Starter Sprint)",
-      "timeline": "2-Week Launch Sprint (Ongoing Schedule)",
-      "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
-      "scope": "New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/",
-      "mediaNeeded": true,
-      "mediaBrief": "Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com",
-      "mediaStatus": "",
-      "qaScore": null,
-      "aiStatus": "",
-      "createdAt": "2026-11-30T13:36:44Z",
-      "updatedAt": "2026-11-30T13:36:45Z",
-      "stages": {
-        "gate1": {
-          "stage": "gate1",
-          "stageLabel": "Gate 1 (Budget)",
-          "issueNumber": 62,
-          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
-          "state": "open",
-          "labels": [
-            "needs-ceo-approval",
-            "approval"
-          ],
-          "comments": 0,
-          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
-          "createdAt": "2026-11-30T13:36:45Z",
-          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
-        },
-        "intake": {
-          "stage": "intake",
-          "stageLabel": "1. Intake",
-          "issueNumber": 61,
-          "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
-          "state": "open",
-          "labels": [
-            "client-intake",
-            "needs-ceo-approval"
-          ],
-          "comments": 0,
-          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
-          "createdAt": "2026-11-30T13:36:44Z",
-          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
-        }
-      },
-      "stageList": [
-        {
-          "stage": "intake",
-          "stageLabel": "1. Intake",
-          "issueNumber": 61,
-          "title": "New Client Case: C-20261130-801 - Mohamed (Al Sakr)",
-          "state": "open",
-          "labels": [
-            "client-intake",
-            "needs-ceo-approval"
-          ],
-          "comments": 0,
-          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/61",
-          "createdAt": "2026-11-30T13:36:44Z",
-          "body": "=== Client Case Created ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nService Track: Marketing + AI Automation\nScope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\nTimeline: 2-Week Launch Sprint (Ongoing Schedule)\nBudget: $500 - $1,500 (Starter Sprint)\nContact: +201023798567 | Mohamed.mostafa@alsakronline.com\nMedia Needed (Google Flow): Yes — Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com\nSource: virtual-office-session\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
-        },
-        {
-          "stage": "gate1",
-          "stageLabel": "Gate 1 (Budget)",
-          "issueNumber": 62,
-          "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
-          "state": "open",
-          "labels": [
-            "needs-ceo-approval",
-            "approval"
-          ],
-          "comments": 0,
-          "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
-          "createdAt": "2026-11-30T13:36:45Z",
-          "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261130-801\nClient: Mohamed (Al Sakr)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/61\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: 2-Week Launch Sprint (Ongoing Schedule) | Scope: New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
-        }
-      ],
-      "completedStages": [
-        "intake",
-        "gate1"
-      ],
-      "progressPct": 17,
-      "currentStage": "Gate 1 (Budget)",
-      "status": "Awaiting CEO Approval"
     },
     {
       "caseId": "C-20261130-407",
@@ -1954,18 +1954,7 @@
       "status": "Closed"
     }
   ],
-  "pendingApprovals": [
-    {
-      "issueNumber": 62,
-      "caseId": "C-20261130-801",
-      "clientName": "Mohamed (Al Sakr)",
-      "gate": "Gate 1 (Budget)",
-      "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261130-801 (Mohamed (Al Sakr))",
-      "comments": 0,
-      "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/62",
-      "createdAt": "2026-11-30T13:36:45Z"
-    }
-  ],
+  "pendingApprovals": [],
   "flowJobs": [
     {
       "issueNumber": 55,
@@ -2018,6 +2007,24 @@
   ],
   "recentExecutions": [
     {
+      "id": "2929",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-12-02T13:37:05.271Z",
+      "stoppedAt": "2026-12-02T13:37:05.612Z"
+    },
+    {
+      "id": "2689",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-12-02T07:06:03.093Z",
+      "stoppedAt": "2026-12-02T07:06:03.181Z"
+    },
+    {
       "id": "2646",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
@@ -2052,6 +2059,15 @@
       "mode": "webhook",
       "startedAt": "2026-11-30T13:37:00.308Z",
       "stoppedAt": "2026-11-30T13:37:00.420Z"
+    },
+    {
+      "id": "2232",
+      "workflowId": "approval-queue",
+      "workflowName": "CEO Approval Queue",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2026-11-30T13:36:45.124Z",
+      "stoppedAt": "2026-12-02T13:36:49.590Z"
     },
     {
       "id": "2231",
@@ -2214,36 +2230,14 @@
       "mode": "webhook",
       "startedAt": "2026-11-30T11:55:12.837Z",
       "stoppedAt": "2026-11-30T11:55:12.930Z"
-    },
-    {
-      "id": "2172",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:55:04.077Z",
-      "stoppedAt": "2026-11-30T11:55:04.131Z"
-    },
-    {
-      "id": "2171",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:54:46.417Z",
-      "stoppedAt": "2026-11-30T11:54:46.471Z"
-    },
-    {
-      "id": "2169",
-      "workflowId": "draft-creation-workflow",
-      "workflowName": "Draft Creation Workflow",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:54:33.944Z",
-      "stoppedAt": "2026-11-30T11:55:15.321Z"
     }
   ],
   "reports": [
+    {
+      "filename": "daily-2026-12-03.md",
+      "date": "2026-12-03",
+      "content": "# Virtual Office Daily Report — 2026-12-03\n\nGenerated: `2026-12-03T10:58:32.808406+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 3 (2 active, 1 closed)\n- **Pending CEO Approval Gates:** 0\n- **Open Google Flow Media Jobs:** 1\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **C-20261130-801** (Mohamed (Al Sakr)) — Gate 1 (Budget) (17%) | Status: In Progress\n- **C-20261129-539** (Masoaud (NexuMotion)) — Gate 2 (Strategy) (42%) | Status: In Progress\n\n## Pending CEO Approvals\n- 0 approvals pending.\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 11/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 76.0% CPU · 51.0% RAM · 76.2% Disk (23.0 GB free)\n- **Active Workflows:** 16/16\n"
+    },
     {
       "filename": "daily-2026-12-02.md",
       "date": "2026-12-02",
