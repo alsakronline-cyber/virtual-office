@@ -1,35 +1,35 @@
 {
   "mode": "snapshot",
-  "generatedAt": "2026-12-07T22:28:32.841967+00:00",
+  "generatedAt": "2026-12-08T21:08:31.700830+00:00",
   "repo": "alsakronline-cyber/virtual-office",
   "n8nUrl": "https://n8n.alsakronline.com",
   "oci": {
     "cpuCores": 4,
-    "load1": 5.22,
-    "cpuPct": 100.0,
-    "memTotalGb": 23.4,
-    "memUsedGb": 13.2,
-    "memPct": 56.2,
-    "diskTotalGb": 96.7,
-    "diskUsedGb": 75.0,
-    "diskFreeGb": 21.8,
-    "diskPct": 77.5,
-    "uptimeDays": 153.1
+    "load1": 0,
+    "cpuPct": 0,
+    "memTotalGb": 23.0,
+    "memUsedGb": 0,
+    "memPct": 0,
+    "diskTotalGb": 97.0,
+    "diskUsedGb": 0,
+    "diskFreeGb": 0,
+    "diskPct": 0,
+    "uptimeDays": 0
   },
   "freeTier": {
     "allowed": true,
-    "n8nExecutionsToday": 29,
+    "n8nExecutionsToday": 0,
     "n8nLimit": 500,
     "n8nThreshold": 450,
     "flowCreditsToday": 0,
     "flowLimit": 50,
     "flowThreshold": 45,
-    "warning": "Within free-tier limits"
+    "warning": "Live guardrail unreachable during snapshot"
   },
   "kpis": {
     "activeWorkflows": 16,
     "totalWorkflows": 16,
-    "totalClients": 2,
+    "totalClients": 3,
     "totalCases": 3,
     "activeCases": 2,
     "closedCases": 1,
@@ -39,100 +39,84 @@
   },
   "workflows": [
     {
-      "id": "iEMo9RIl1TrsDpdw",
-      "name": "Agent Live Chat",
-      "active": true,
-      "updatedAt": "2026-11-29T09:08:42.208Z"
+      "id": "Mg05HCGSeLZUnyoJ",
+      "name": "Mg05HCGSeLZUnyoJ",
+      "active": true
     },
     {
       "id": "analytics-workflow",
-      "name": "Analytics Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:24.568Z"
+      "name": "analytics-workflow",
+      "active": true
     },
     {
       "id": "approval-queue",
-      "name": "CEO Approval Queue",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:24.025Z"
-    },
-    {
-      "id": "intake-workflow",
-      "name": "Client Intake Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:26.106Z"
+      "name": "approval-queue",
+      "active": true
     },
     {
       "id": "draft-creation-workflow",
-      "name": "Draft Creation Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:25.883Z"
+      "name": "draft-creation-workflow",
+      "active": true
     },
     {
       "id": "emergency-stop-workflow",
-      "name": "Emergency Stop Workflow",
-      "active": true,
-      "updatedAt": "2026-11-29T08:44:19.862Z"
-    },
-    {
-      "id": "xM0NGZV634M9H9AQ",
-      "name": "Free Tier Guardrail",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:24.784Z"
-    },
-    {
-      "id": "iQsv9f1VWtG4azYD",
-      "name": "Master Orchestrator Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:26.341Z"
-    },
-    {
-      "id": "orchestrator-workflow",
-      "name": "Orchestrator Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:26.533Z"
-    },
-    {
-      "id": "qa-workflow",
-      "name": "Quality Assurance Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:23.744Z"
-    },
-    {
-      "id": "reporting-workflow",
-      "name": "Reporting Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:25.004Z"
-    },
-    {
-      "id": "research-workflow",
-      "name": "Research Workflow",
-      "active": true,
-      "updatedAt": "2026-11-29T19:38:33.143Z"
-    },
-    {
-      "id": "strategy-workflow",
-      "name": "Strategy Workflow",
-      "active": true,
-      "updatedAt": "2026-11-29T19:38:33.280Z"
-    },
-    {
-      "id": "task-planning-workflow",
-      "name": "Task Planning Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:25.427Z"
+      "name": "emergency-stop-workflow",
+      "active": true
     },
     {
       "id": "gSbaZfzzzjoQGvlc",
-      "name": "Telegram CEO Intake",
-      "active": true,
-      "updatedAt": "2026-11-28T22:01:04.096Z"
+      "name": "gSbaZfzzzjoQGvlc",
+      "active": true
     },
     {
-      "id": "Mg05HCGSeLZUnyoJ",
-      "name": "Weekly CEO Review Workflow",
-      "active": true,
-      "updatedAt": "2026-11-28T22:00:25.629Z"
+      "id": "iEMo9RIl1TrsDpdw",
+      "name": "iEMo9RIl1TrsDpdw",
+      "active": true
+    },
+    {
+      "id": "iQsv9f1VWtG4azYD",
+      "name": "iQsv9f1VWtG4azYD",
+      "active": true
+    },
+    {
+      "id": "intake-workflow",
+      "name": "intake-workflow",
+      "active": true
+    },
+    {
+      "id": "orchestrator-workflow",
+      "name": "orchestrator-workflow",
+      "active": true
+    },
+    {
+      "id": "qa-workflow",
+      "name": "qa-workflow",
+      "active": true
+    },
+    {
+      "id": "reporting-workflow",
+      "name": "reporting-workflow",
+      "active": true
+    },
+    {
+      "id": "research-workflow",
+      "name": "research-workflow",
+      "active": true
+    },
+    {
+      "id": "strategy-workflow",
+      "name": "strategy-workflow",
+      "active": true
+    },
+    {
+      "id": "task-planning-workflow",
+      "name": "task-planning-workflow",
+      "active": true
+    },
+    {
+      "id": "xM0NGZV634M9H9AQ",
+      "name": "xM0NGZV634M9H9AQ",
+      "active": true
     }
   ],
   "agents": [
@@ -183,20 +167,7 @@
       "gridPos": {
         "col": 0,
         "row": 0
-      },
-      "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 1,
-      "successRate": 100,
-      "lastRunAt": "2026-11-30T11:50:08.620Z",
-      "lastStatus": "success",
-      "linkedWorkflows": [
-        {
-          "id": "strategy-workflow",
-          "name": "Strategy Workflow",
-          "active": true
-        }
-      ]
+      }
     },
     {
       "name": "ai-ml-manager",
@@ -247,25 +218,7 @@
       "gridPos": {
         "col": 1,
         "row": 0
-      },
-      "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 2,
-      "successRate": 100,
-      "lastRunAt": "2026-11-30T11:55:15.308Z",
-      "lastStatus": "success",
-      "linkedWorkflows": [
-        {
-          "id": "qa-workflow",
-          "name": "Quality Assurance Workflow",
-          "active": true
-        },
-        {
-          "id": "research-workflow",
-          "name": "Research Workflow",
-          "active": true
-        }
-      ]
+      }
     },
     {
       "name": "automation-manager",
@@ -317,35 +270,7 @@
       "gridPos": {
         "col": 2,
         "row": 0
-      },
-      "liveState": "ACTIVE_IDLE",
-      "runsToday": 2,
-      "totalRuns": 34,
-      "successRate": 100,
-      "lastRunAt": "2026-12-07T09:00:41.083Z",
-      "lastStatus": "success",
-      "linkedWorkflows": [
-        {
-          "id": "task-planning-workflow",
-          "name": "Task Planning Workflow",
-          "active": true
-        },
-        {
-          "id": "xM0NGZV634M9H9AQ",
-          "name": "Free Tier Guardrail",
-          "active": true
-        },
-        {
-          "id": "orchestrator-workflow",
-          "name": "Orchestrator Workflow",
-          "active": true
-        },
-        {
-          "id": "iQsv9f1VWtG4azYD",
-          "name": "Master Orchestrator Workflow",
-          "active": true
-        }
-      ]
+      }
     },
     {
       "name": "content-specialist",
@@ -387,20 +312,7 @@
       "gridPos": {
         "col": 0,
         "row": 1
-      },
-      "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 1,
-      "successRate": 100,
-      "lastRunAt": "2026-11-30T11:54:33.944Z",
-      "lastStatus": "success",
-      "linkedWorkflows": [
-        {
-          "id": "draft-creation-workflow",
-          "name": "Draft Creation Workflow",
-          "active": true
-        }
-      ]
+      }
     },
     {
       "name": "research-analyst",
@@ -442,20 +354,7 @@
       "gridPos": {
         "col": 1,
         "row": 1
-      },
-      "liveState": "ACTIVE_IDLE",
-      "runsToday": 0,
-      "totalRuns": 1,
-      "successRate": 100,
-      "lastRunAt": "2026-11-30T11:49:18.947Z",
-      "lastStatus": "success",
-      "linkedWorkflows": [
-        {
-          "id": "research-workflow",
-          "name": "Research Workflow",
-          "active": true
-        }
-      ]
+      }
     },
     {
       "name": "analytics-specialist",
@@ -500,49 +399,25 @@
       "gridPos": {
         "col": 2,
         "row": 1
-      },
-      "liveState": "ACTIVE_IDLE",
-      "runsToday": 1,
-      "totalRuns": 4,
-      "successRate": 100,
-      "lastRunAt": "2026-12-07T09:00:00.043Z",
-      "lastStatus": "success",
-      "linkedWorkflows": [
-        {
-          "id": "analytics-workflow",
-          "name": "Analytics Workflow",
-          "active": true
-        },
-        {
-          "id": "reporting-workflow",
-          "name": "Reporting Workflow",
-          "active": true
-        },
-        {
-          "id": "Mg05HCGSeLZUnyoJ",
-          "name": "Weekly CEO Review Workflow",
-          "active": true
-        }
-      ]
+      }
     }
   ],
   "clients": [
     {
-      "crmId": 2,
+      "crmId": null,
       "clientName": "Mohamed (Al Sakr)",
       "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
       "serviceType": "Marketing + AI Automation",
       "budget": "$500 - $1,500 (Starter Sprint)",
       "timeline": "2-Week Launch Sprint (Ongoing Schedule)",
       "scope": "New Session: Social Media Promotional Campaign for In-Stock Products on https://alsakronline.com/ (SICK, SIEMENS, Schneider Electric, ABB, Sanyo Denki, TOHO). Phase 1: Competitor social-channel audit in Egypt industrial automation (Electech, Gila Electric, ATCS, Controware, EMTech, RS Components). Phase 2: Steady brand templates for FB, IG, LinkedIn, TikTok, YouTube Shorts. Phase 3: Drafted bilingual AR/EN posts & video scripts ready to schedule ONLY after CEO approval. Reference URL: https://alsakronline.com/",
-      "tier": "Standard",
-      "status": "Active",
-      "notes": "",
+      "tier": "GitHub Case",
+      "status": "In Progress",
       "mediaNeeded": true,
       "mediaBrief": "Steady brand templates (#0A3D91 Royal Blue) for static posts, carousels, and 20s/45s vertical & horizontal videos featuring live in-stock products from alsakronline.com",
-      "createdAt": "2026-11-30T11:46:19.505024+00:00",
-      "updatedAt": "2026-11-30T13:36:43.334294+00:00",
-      "source": "crm+github",
+      "createdAt": "2026-11-30T13:36:44Z",
+      "updatedAt": "2026-12-02T13:36:48Z",
+      "source": "github",
       "cases": [
         {
           "caseId": "C-20261130-801",
@@ -629,10 +504,224 @@
           ],
           "progressPct": 17,
           "currentStage": "Gate 1 (Budget)",
-          "status": "In Progress",
-          "portalPath": "/portal/C-20261130-801?t=46089323e099b4d8",
-          "portalUrl": "https://n8n.alsakronline.com/portal/C-20261130-801?t=46089323e099b4d8"
-        },
+          "status": "In Progress"
+        }
+      ]
+    },
+    {
+      "crmId": null,
+      "clientName": "Masoaud (NexuMotion)",
+      "contact": "01559404399 | technical@nexumotion.com",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "Ongoing Monthly Retainer",
+      "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems",
+      "tier": "GitHub Case",
+      "status": "In Progress",
+      "mediaNeeded": true,
+      "mediaBrief": "Images / Reels / Banners — site color",
+      "createdAt": "2026-11-29T14:13:57Z",
+      "updatedAt": "2026-12-01T19:40:19Z",
+      "source": "github",
+      "cases": [
+        {
+          "caseId": "C-20261129-539",
+          "clientName": "Masoaud (NexuMotion)",
+          "serviceType": "Marketing + AI Automation",
+          "budget": "$500 - $1,500 (Starter Sprint)",
+          "timeline": "Ongoing Monthly Retainer",
+          "contact": "01559404399 | technical@nexumotion.com",
+          "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems",
+          "mediaNeeded": true,
+          "mediaBrief": "Images / Reels / Banners — site color",
+          "mediaStatus": "",
+          "qaScore": null,
+          "aiStatus": "OK",
+          "createdAt": "2026-11-29T14:13:57Z",
+          "updatedAt": "2026-12-01T19:40:19Z",
+          "stages": {
+            "gate2": {
+              "stage": "gate2",
+              "stageLabel": "Gate 2 (Strategy)",
+              "issueNumber": 46,
+              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+              "createdAt": "2026-11-29T19:40:14Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+            },
+            "strategy": {
+              "stage": "strategy",
+              "stageLabel": "3. Strategy",
+              "issueNumber": 45,
+              "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "strategy"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
+              "createdAt": "2026-11-29T19:40:13Z",
+              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+            },
+            "research": {
+              "stage": "research",
+              "stageLabel": "2. Research",
+              "issueNumber": 44,
+              "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "open",
+              "labels": [
+                "research",
+                "in-progress"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
+              "createdAt": "2026-11-29T19:39:52Z",
+              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
+            },
+            "gate1": {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 40,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+              "createdAt": "2026-11-29T14:13:58Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            "intake": {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 39,
+              "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
+              "createdAt": "2026-11-29T14:13:57Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            }
+          },
+          "stageList": [
+            {
+              "stage": "intake",
+              "stageLabel": "1. Intake",
+              "issueNumber": 39,
+              "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
+              "state": "open",
+              "labels": [
+                "client-intake",
+                "needs-ceo-approval"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
+              "createdAt": "2026-11-29T14:13:57Z",
+              "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
+            },
+            {
+              "stage": "gate1",
+              "stageLabel": "Gate 1 (Budget)",
+              "issueNumber": 40,
+              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
+              "createdAt": "2026-11-29T14:13:58Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
+            },
+            {
+              "stage": "research",
+              "stageLabel": "2. Research",
+              "issueNumber": 44,
+              "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "open",
+              "labels": [
+                "research",
+                "in-progress"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
+              "createdAt": "2026-11-29T19:39:52Z",
+              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
+            },
+            {
+              "stage": "strategy",
+              "stageLabel": "3. Strategy",
+              "issueNumber": 45,
+              "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
+              "state": "open",
+              "labels": [
+                "needs-ceo-approval",
+                "strategy"
+              ],
+              "comments": 0,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
+              "createdAt": "2026-11-29T19:40:13Z",
+              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
+            },
+            {
+              "stage": "gate2",
+              "stageLabel": "Gate 2 (Strategy)",
+              "issueNumber": 46,
+              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
+              "state": "closed",
+              "labels": [
+                "needs-ceo-approval",
+                "approval"
+              ],
+              "comments": 1,
+              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
+              "createdAt": "2026-11-29T19:40:14Z",
+              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
+            }
+          ],
+          "completedStages": [
+            "intake",
+            "gate1",
+            "research",
+            "strategy",
+            "gate2"
+          ],
+          "progressPct": 42,
+          "currentStage": "Gate 2 (Strategy)",
+          "status": "In Progress"
+        }
+      ]
+    },
+    {
+      "crmId": null,
+      "clientName": "Mohamed (Al Sakr)",
+      "contact": "+201023798567 | Mohamed.mostafa@alsakronline.com",
+      "serviceType": "Marketing + AI Automation",
+      "budget": "$500 - $1,500 (Starter Sprint)",
+      "timeline": "3-4 weeks (Standard)",
+      "scope": "Selected Services: Digital Marketing & Growth, AI Brand Visuals & Video Media",
+      "tier": "GitHub Case",
+      "status": "Closed",
+      "mediaNeeded": true,
+      "mediaBrief": "from site and brand resources and videos on youtube — same site color",
+      "createdAt": "2026-11-30T11:46:20Z",
+      "updatedAt": "2026-11-30T12:46:20Z",
+      "source": "github",
+      "cases": [
         {
           "caseId": "C-20261130-407",
           "clientName": "Mohamed (Al Sakr)",
@@ -1054,210 +1143,7 @@
           ],
           "progressPct": 100,
           "currentStage": "Closed",
-          "status": "Closed",
-          "portalPath": "/portal/C-20261130-407?t=c4cae993d0727c38",
-          "portalUrl": "https://n8n.alsakronline.com/portal/C-20261130-407?t=c4cae993d0727c38"
-        }
-      ]
-    },
-    {
-      "crmId": 1,
-      "clientName": "Masoaud (NexuMotion)",
-      "contact": "01559404399 | technical@nexumotion.com",
-      "serviceType": "Marketing + AI Automation",
-      "budget": "$500 - $1,500 (Starter Sprint)",
-      "timeline": "Ongoing Monthly Retainer",
-      "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/",
-      "tier": "Starter Sprint",
-      "status": "New Lead",
-      "notes": "Lang: en | Needs: marketing, automation, ai, media, web_ecom",
-      "mediaNeeded": true,
-      "mediaBrief": "Images / Reels / Banners — site color",
-      "createdAt": "2026-11-29T14:13:56.657744+00:00",
-      "updatedAt": "2026-11-29T14:13:56.657744+00:00",
-      "source": "crm+github",
-      "cases": [
-        {
-          "caseId": "C-20261129-539",
-          "clientName": "Masoaud (NexuMotion)",
-          "serviceType": "Marketing + AI Automation",
-          "budget": "$500 - $1,500 (Starter Sprint)",
-          "timeline": "Ongoing Monthly Retainer",
-          "contact": "01559404399 | technical@nexumotion.com",
-          "scope": "Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems",
-          "mediaNeeded": true,
-          "mediaBrief": "Images / Reels / Banners — site color",
-          "mediaStatus": "",
-          "qaScore": null,
-          "aiStatus": "OK",
-          "createdAt": "2026-11-29T14:13:57Z",
-          "updatedAt": "2026-12-01T19:40:19Z",
-          "stages": {
-            "gate2": {
-              "stage": "gate2",
-              "stageLabel": "Gate 2 (Strategy)",
-              "issueNumber": 46,
-              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
-              "state": "closed",
-              "labels": [
-                "needs-ceo-approval",
-                "approval"
-              ],
-              "comments": 1,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
-              "createdAt": "2026-11-29T19:40:14Z",
-              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
-            },
-            "strategy": {
-              "stage": "strategy",
-              "stageLabel": "3. Strategy",
-              "issueNumber": 45,
-              "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
-              "state": "open",
-              "labels": [
-                "needs-ceo-approval",
-                "strategy"
-              ],
-              "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
-              "createdAt": "2026-11-29T19:40:13Z",
-              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
-            },
-            "research": {
-              "stage": "research",
-              "stageLabel": "2. Research",
-              "issueNumber": 44,
-              "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
-              "state": "open",
-              "labels": [
-                "research",
-                "in-progress"
-              ],
-              "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
-              "createdAt": "2026-11-29T19:39:52Z",
-              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
-            },
-            "gate1": {
-              "stage": "gate1",
-              "stageLabel": "Gate 1 (Budget)",
-              "issueNumber": 40,
-              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
-              "state": "closed",
-              "labels": [
-                "needs-ceo-approval",
-                "approval"
-              ],
-              "comments": 1,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
-              "createdAt": "2026-11-29T14:13:58Z",
-              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
-            },
-            "intake": {
-              "stage": "intake",
-              "stageLabel": "1. Intake",
-              "issueNumber": 39,
-              "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
-              "state": "open",
-              "labels": [
-                "client-intake",
-                "needs-ceo-approval"
-              ],
-              "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
-              "createdAt": "2026-11-29T14:13:57Z",
-              "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
-            }
-          },
-          "stageList": [
-            {
-              "stage": "intake",
-              "stageLabel": "1. Intake",
-              "issueNumber": 39,
-              "title": "New Client Case: C-20261129-539 - Masoaud (NexuMotion)",
-              "state": "open",
-              "labels": [
-                "client-intake",
-                "needs-ceo-approval"
-              ],
-              "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/39",
-              "createdAt": "2026-11-29T14:13:57Z",
-              "body": "=== Client Case Created ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nService Track: Marketing + AI Automation\nScope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\nTimeline: Ongoing Monthly Retainer\nBudget: $500 - $1,500 (Starter Sprint)\nContact: 01559404399 | technical@nexumotion.com\nMedia Needed (Google Flow): Yes — Images / Reels / Banners — site color\nSource: smart-landing-page\n\nStatus: Awaiting CEO Gate 1 (Budget & Scope) approval before Research starts."
-            },
-            {
-              "stage": "gate1",
-              "stageLabel": "Gate 1 (Budget)",
-              "issueNumber": 40,
-              "title": "[APPROVAL] Gate 1: Budget & Scope: C-20261129-539 (Masoaud (NexuMotion))",
-              "state": "closed",
-              "labels": [
-                "needs-ceo-approval",
-                "approval"
-              ],
-              "comments": 1,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/40",
-              "createdAt": "2026-11-29T14:13:58Z",
-              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 1: Budget & Scope\nAction: approve-case-intake\nPriority: high\nRequested By: Client Intake Workflow\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/39\n\nDescription:\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer | Scope: Selected Services: Digital Marketing & Growth, Workflow & CRM Automation, AI Agents & Chatbots, AI Brand Visuals & Video Media, E-Commerce, Web & ERP Systems\nDigital Marketing & Growth Details: SEO, LinkedIn, Meta, Google Ads | 50\nWorkflow & CRM Automation Details: ERPNext, Google Sheet, Whatsapp | Sync incoming leads\nAI Agents & Chatbots Details: WhatsApp, Website  | Arabic, English\nAI Brand Visuals & Video Media Details: Images / Reels / Banners | site color\nE-Commerce, Web & ERP Systems Details: Custome | Quotes, Whatsapp messages\nMain Goal: generate 50 qualified leads and send them to whatsapp and insert them into erpnext a\nReference URL: https://nexumotion.com/\n\nImpact:\nApproving starts AI Research -> AI Strategy pipeline."
-            },
-            {
-              "stage": "research",
-              "stageLabel": "2. Research",
-              "issueNumber": 44,
-              "title": "Research: R-C-20261129-539 (Masoaud (NexuMotion))",
-              "state": "open",
-              "labels": [
-                "research",
-                "in-progress"
-              ],
-              "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/44",
-              "createdAt": "2026-11-29T19:39:52Z",
-              "body": "=== Research Findings (AI Status: OK) ===\nResearch ID: R-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nParent Case: https://github.com/alsakronline-cyber/virtual-office/issues/39 | Website Verified: https://nexumotion.com/\n\n## Verified Company Profile\nNexuMotion supplies original industrial automation spare parts including PLCs, VFDs, HMIs, sensors, and safety devices across Egypt, the Middle East, and Africa from its base in 10th of Ramadan City, Egypt. The company targets panel builders, equipment manufacturers, and maintenance teams in sectors such as food & beverage, pharmaceuticals, automotive, and oil & gas with a searchable catalog of 24,000+ technical specifications.\n\n## Market Overview\nThe industrial automation parts distribution market in MENA is driven by manufacturing expansion, factory automation upgrades, and the need for genuine components with verified technical data. Distributors compete on brand authorization, catalog depth, technical support, and logistics speed across diverse sectors. Digital procurement and AI-assisted part selection are emerging differentiators for B2B buyers.\n\n## Target Audience\nPrimary buyers are procurement engineers, maintenance managers, and automation specialists at mid-to-large industrial firms in Egypt, GCC, and North Africa who need genuine PLCs, drives, HMIs, and sensors with full datasheets and cross-reference codes. They value fast delivery, technical validation, and integration with ERP or WhatsApp workflows.\n\n## Competitor Landscape\n- RS Components\n- Farnell (element14)\n- Mouser Electronics\n\n## Recommended Free/Low-Cost Tools\n- Google Search Console\n- WhatsApp Business App\n- ERPNext Community Edition\n\n## Key Opportunities\n- Leverage the AI smart assistant to capture high-intent part queries and convert them into qualified WhatsApp leads\n- Build SEO-optimized product pages for 24,000+ SKUs to capture long-tail industrial search traffic in Arabic and English\n- Automate lead sync from WhatsApp and website chat directly into ERPNext to reduce manual entry and speed follow-up\n\n## Key Risks\n- Low budget ($500-1,500) may limit paid ad reach and custom development scope for ERPNext/WhatsApp integration\n- High competition from global distributors with larger marketing budgets and established logistics networks\n\n## Recommended Focus\nPrioritize setting up the WhatsApp-ERPNext lead pipeline and optimizing the AI assistant for Arabic/English part queries to hit the 50-qualified-lead target, while launching a focused SEO sprint on high-margin product categories."
-            },
-            {
-              "stage": "strategy",
-              "stageLabel": "3. Strategy",
-              "issueNumber": 45,
-              "title": "Strategy: S-C-20261129-539 (Masoaud (NexuMotion)) - Pending CEO Approval",
-              "state": "open",
-              "labels": [
-                "needs-ceo-approval",
-                "strategy"
-              ],
-              "comments": 0,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/45",
-              "createdAt": "2026-11-29T19:40:13Z",
-              "body": "=== Strategy Document (AI Status: OK) ===\nStrategy ID: S-C-20261129-539 | Case: C-20261129-539 | Client: Masoaud (NexuMotion)\nBudget: $500 - $1,500 (Starter Sprint) | Timeline: Ongoing Monthly Retainer\n\n## Executive Summary\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\n## Strategic Approach\nEstablish a WhatsApp-ERPNext lead pipeline powered by an Arabic-English AI assistant that captures high-intent part queries from the 24,000+ SKU catalog. Launch a focused SEO sprint on high-margin PLC, VFD, and HMI categories to drive organic traffic from procurement engineers and maintenance managers across Egypt, GCC, and North Africa.\n\n## Objectives\n- Configure and deploy WhatsApp Business API integration with ERPNext to auto-sync 50 qualified leads per month\n- Optimize AI chatbot for Arabic/English technical part queries covering PLCs, VFDs, HMIs, sensors, and safety devices\n- Publish SEO-optimized product pages for top 500 high-margin SKUs targeting long-tail industrial search terms in Arabic and English\n\n## Channels\n- WhatsApp Business API with AI assistant for lead capture and qualification\n- Organic search via SEO-optimized product catalog pages in Arabic and English\n- LinkedIn outreach to procurement engineers and maintenance managers in target sectors\n\n## Target KPIs\n- Number of qualified leads synced to ERPNext via WhatsApp (target: 50/month)\n- AI chatbot query resolution rate for Arabic/English part specifications\n- Organic traffic growth to high-margin product category pages\n- Lead-to-quote conversion rate from WhatsApp inquiries\n\n## Milestones\n- Week 1-2: Deploy WhatsApp-ERPNext integration and configure AI assistant with product knowledge base\n- Week 3-4: Launch SEO sprint on 500 priority SKUs and initiate LinkedIn outreach to panel builders and OEMs\n- Month 2: Achieve 50 qualified leads/month benchmark and iterate based on conversion data\n\n## Budget Allocation\nAllocate 60% to WhatsApp-ERPNext integration development and AI assistant training, 30% to SEO content creation for high-margin SKUs, and 10% to LinkedIn sponsored content targeting procurement roles in Egypt and GCC.\n\nStatus: AWAITING CEO GATE 2 APPROVAL before Task Planning begins."
-            },
-            {
-              "stage": "gate2",
-              "stageLabel": "Gate 2 (Strategy)",
-              "issueNumber": 46,
-              "title": "[APPROVAL] Gate 2: Strategy Approval: C-20261129-539 (Masoaud (NexuMotion))",
-              "state": "closed",
-              "labels": [
-                "needs-ceo-approval",
-                "approval"
-              ],
-              "comments": 1,
-              "htmlUrl": "https://github.com/alsakronline-cyber/virtual-office/issues/46",
-              "createdAt": "2026-11-29T19:40:14Z",
-              "body": "=== CEO APPROVAL REQUIRED ===\n\nCase ID: C-20261129-539\nClient: Masoaud (NexuMotion)\nGate: Gate 2: Strategy Approval\nAction: approve-strategy\nPriority: high\nRequested By: Marketing Manager AI (OK)\nParent Issue: https://github.com/alsakronline-cyber/virtual-office/issues/45\n\nDescription:\nNexuMotion will capture 50 qualified industrial automation leads monthly by deploying a WhatsApp-ERPNext pipeline with an Arabic-English AI assistant trained on 24,000+ SKUs. A concurrent SEO sprint on high-margin PLC, VFD, and HMI categories will build sustainable organic demand from procurement engineers across Egypt, GCC, and North Africa.\n\nImpact:\nApproving triggers AI Task Planning -> AI Draft -> AI QA -> AI Analytics -> Final Report."
-            }
-          ],
-          "completedStages": [
-            "intake",
-            "gate1",
-            "research",
-            "strategy",
-            "gate2"
-          ],
-          "progressPct": 42,
-          "currentStage": "Gate 2 (Strategy)",
-          "status": "In Progress",
-          "portalPath": "/portal/C-20261129-539?t=a87be15c9004836c",
-          "portalUrl": "https://n8n.alsakronline.com/portal/C-20261129-539?t=a87be15c9004836c"
+          "status": "Closed"
         }
       ]
     }
@@ -2005,234 +1891,13 @@
       "createdAt": "2026-11-30T11:55:14Z"
     }
   ],
-  "recentExecutions": [
-    {
-      "id": "3979",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-07T09:00:41.083Z",
-      "stoppedAt": "2026-12-07T09:00:41.205Z"
-    },
-    {
-      "id": "3975",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-07T09:00:18.620Z",
-      "stoppedAt": "2026-12-07T09:00:18.699Z"
-    },
-    {
-      "id": "3974",
-      "workflowId": "Mg05HCGSeLZUnyoJ",
-      "workflowName": "Weekly CEO Review Workflow",
-      "status": "success",
-      "mode": "trigger",
-      "startedAt": "2026-12-07T09:00:00.043Z",
-      "stoppedAt": "2026-12-07T09:00:03.365Z"
-    },
-    {
-      "id": "3915",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-06T18:02:08.821Z",
-      "stoppedAt": "2026-12-06T18:02:08.928Z"
-    },
-    {
-      "id": "3528",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-05T18:15:19.694Z",
-      "stoppedAt": "2026-12-05T18:15:19.909Z"
-    },
-    {
-      "id": "3358",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-04T18:12:13.078Z",
-      "stoppedAt": "2026-12-04T18:12:13.156Z"
-    },
-    {
-      "id": "3196",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-03T11:49:40.353Z",
-      "stoppedAt": "2026-12-03T11:49:40.448Z"
-    },
-    {
-      "id": "2929",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-02T13:37:05.271Z",
-      "stoppedAt": "2026-12-02T13:37:05.612Z"
-    },
-    {
-      "id": "2689",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-02T07:06:03.093Z",
-      "stoppedAt": "2026-12-02T07:06:03.181Z"
-    },
-    {
-      "id": "2646",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-01T19:40:36.471Z",
-      "stoppedAt": "2026-12-01T19:40:36.552Z"
-    },
-    {
-      "id": "2393",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T22:44:48.767Z",
-      "stoppedAt": "2026-11-30T22:44:48.875Z"
-    },
-    {
-      "id": "2234",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T13:37:23.832Z",
-      "stoppedAt": "2026-11-30T13:37:23.923Z"
-    },
-    {
-      "id": "2233",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T13:37:00.308Z",
-      "stoppedAt": "2026-11-30T13:37:00.420Z"
-    },
-    {
-      "id": "2232",
-      "workflowId": "approval-queue",
-      "workflowName": "CEO Approval Queue",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T13:36:45.124Z",
-      "stoppedAt": "2026-12-02T13:36:49.590Z"
-    },
-    {
-      "id": "2231",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T13:36:43.482Z",
-      "stoppedAt": "2026-11-30T13:36:43.609Z"
-    },
-    {
-      "id": "2230",
-      "workflowId": "intake-workflow",
-      "workflowName": "Client Intake Workflow",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T13:36:43.393Z",
-      "stoppedAt": "2026-11-30T13:36:45.157Z"
-    },
-    {
-      "id": "2223",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T12:46:56.600Z",
-      "stoppedAt": "2026-11-30T12:46:56.671Z"
-    },
-    {
-      "id": "2222",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T12:46:33.407Z",
-      "stoppedAt": "2026-11-30T12:46:33.468Z"
-    },
-    {
-      "id": "2218",
-      "workflowId": "iQsv9f1VWtG4azYD",
-      "workflowName": "Master Orchestrator Workflow",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T12:46:20.085Z",
-      "stoppedAt": "2026-11-30T12:46:26.036Z"
-    },
-    {
-      "id": "2193",
-      "workflowId": "iEMo9RIl1TrsDpdw",
-      "workflowName": "Agent Live Chat",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T12:00:39.296Z",
-      "stoppedAt": "2026-11-30T12:00:53.084Z"
-    },
-    {
-      "id": "2192",
-      "workflowId": "iEMo9RIl1TrsDpdw",
-      "workflowName": "Agent Live Chat",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:59:51.709Z",
-      "stoppedAt": "2026-11-30T12:00:02.946Z"
-    },
-    {
-      "id": "2191",
-      "workflowId": "iEMo9RIl1TrsDpdw",
-      "workflowName": "Agent Live Chat",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:59:44.332Z",
-      "stoppedAt": "2026-11-30T11:59:52.622Z"
-    },
-    {
-      "id": "2184",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:57:00.701Z",
-      "stoppedAt": "2026-11-30T11:57:00.754Z"
-    },
-    {
-      "id": "2183",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:56:40.695Z",
-      "stoppedAt": "2026-11-30T11:56:40.747Z"
-    },
-    {
-      "id": "2181",
-      "workflowId": "approval-queue",
-      "workflowName": "CEO Approval Queue",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-11-30T11:56:22.850Z",
-      "stoppedAt": "2026-11-30T12:46:20.097Z"
-    }
-  ],
+  "recentExecutions": [],
   "reports": [
+    {
+      "filename": "daily-2026-12-08.md",
+      "date": "2026-12-08",
+      "content": "# Virtual Office Daily Report — 2026-12-08\n\nGenerated: `2026-12-08T21:08:31.700830+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 3 (2 active, 1 closed)\n- **Pending CEO Approval Gates:** 0\n- **Open Google Flow Media Jobs:** 1\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **C-20261130-801** (Mohamed (Al Sakr)) — Gate 1 (Budget) (17%) | Status: In Progress\n- **C-20261129-539** (Masoaud (NexuMotion)) — Gate 2 (Strategy) (42%) | Status: In Progress\n\n## Pending CEO Approvals\n- 0 approvals pending.\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 0/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 0% CPU · 0% RAM · 0% Disk (0 GB free)\n- **Active Workflows:** 16/16\n"
+    },
     {
       "filename": "daily-2026-12-07.md",
       "date": "2026-12-07",
