@@ -1,24 +1,24 @@
 {
   "mode": "snapshot",
-  "generatedAt": "2027-01-01T17:06:04.845401+00:00",
+  "generatedAt": "2027-01-02T15:58:20.900841+00:00",
   "repo": "alsakronline-cyber/virtual-office",
   "n8nUrl": "https://n8n.alsakronline.com",
   "oci": {
     "cpuCores": 4,
-    "load1": 1.2,
-    "cpuPct": 30.0,
+    "load1": 1.25,
+    "cpuPct": 31.2,
     "memTotalGb": 23.4,
-    "memUsedGb": 11.2,
-    "memPct": 47.8,
+    "memUsedGb": 11.0,
+    "memPct": 46.8,
     "diskTotalGb": 96.7,
-    "diskUsedGb": 71.5,
-    "diskFreeGb": 25.2,
-    "diskPct": 73.9,
-    "uptimeDays": 12.8
+    "diskUsedGb": 71.6,
+    "diskFreeGb": 25.1,
+    "diskPct": 74.1,
+    "uptimeDays": 13.8
   },
   "freeTier": {
     "allowed": true,
-    "n8nExecutionsToday": 9,
+    "n8nExecutionsToday": 11,
     "n8nLimit": 500,
     "n8nThreshold": 450,
     "flowCreditsToday": 0,
@@ -322,7 +322,7 @@
       "runsToday": 0,
       "totalRuns": 17,
       "successRate": 100,
-      "lastRunAt": "2026-12-31T17:24:25.696Z",
+      "lastRunAt": "2027-01-01T17:37:42.006Z",
       "lastStatus": "success",
       "linkedWorkflows": [
         {
@@ -2007,6 +2007,15 @@
   ],
   "recentExecutions": [
     {
+      "id": "8352",
+      "workflowId": "xM0NGZV634M9H9AQ",
+      "workflowName": "Free Tier Guardrail",
+      "status": "success",
+      "mode": "webhook",
+      "startedAt": "2027-01-01T17:37:42.006Z",
+      "stoppedAt": "2027-01-01T17:37:42.095Z"
+    },
+    {
       "id": "8327",
       "workflowId": "xM0NGZV634M9H9AQ",
       "workflowName": "Free Tier Guardrail",
@@ -2167,18 +2176,14 @@
       "mode": "webhook",
       "startedAt": "2026-12-20T15:21:34.010Z",
       "stoppedAt": "2026-12-20T15:21:34.118Z"
-    },
-    {
-      "id": "5261",
-      "workflowId": "xM0NGZV634M9H9AQ",
-      "workflowName": "Free Tier Guardrail",
-      "status": "success",
-      "mode": "webhook",
-      "startedAt": "2026-12-19T15:05:15.615Z",
-      "stoppedAt": "2026-12-19T15:05:15.690Z"
     }
   ],
   "reports": [
+    {
+      "filename": "daily-2027-01-02.md",
+      "date": "2027-01-02",
+      "content": "# Virtual Office Daily Report — 2027-01-02\n\nGenerated: `2027-01-02T15:58:20.900841+00:00` | CEO: `+201023798567` | Repo: `alsakronline-cyber/virtual-office`\n\n## Executive Summary\n- **Total Cases Tracked:** 3 (2 active, 1 closed)\n- **Pending CEO Approval Gates:** 0\n- **Open Google Flow Media Jobs:** 1\n- **Error Reports:** 0\n- **Monthly Infrastructure Cost:** $0.00 (Always Free tiers)\n\n## Active Cases\n- **C-20261130-801** (Mohamed (Al Sakr)) — Gate 1 (Budget) (17%) | Status: In Progress\n- **C-20261129-539** (Masoaud (NexuMotion)) — Gate 2 (Strategy) (42%) | Status: In Progress\n\n## Pending CEO Approvals\n- 0 approvals pending.\n\n## Free-Tier & OCI Resource Usage\n- **n8n Executions Today:** 11/500 (90% guardrail @ 450)\n- **Google Flow Credits Today:** 0/50 (90% guardrail @ 45)\n- **OCI VM CPU / RAM / Disk:** 31.2% CPU · 46.8% RAM · 74.1% Disk (25.1 GB free)\n- **Active Workflows:** 16/16\n"
+    },
     {
       "filename": "daily-2027-01-01.md",
       "date": "2027-01-01",
